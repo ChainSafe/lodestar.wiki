@@ -1,4 +1,4 @@
-# Welcome to Lodestar 🌟: TypeScript Implementation of the Beacon Chain
+# Welcome to Lodestar 🌟 <br/> TypeScript Implementation of the Beacon Chain
 Lodestar is an open-source Ethereum Consensus (Eth2) client and Typescript ecosystem, maintained by ChainSafe Systems.
 
 ***

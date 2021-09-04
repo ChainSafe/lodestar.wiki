@@ -5,3 +5,6 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 [2021 Weekly Standups](https://hackmd.io/zgRBuRM_QTqkLC_sCsE6CA)
 
 
+# Planning Meetings
+The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Time. These meetings allow the team to plan for the week, prioritise tasks and roadmap discussions related to Lodestar planning and outlook. <br/>
+[2021 Planning Meetings](https://hackmd.io/XBzvaQgMTyyMJuToWAEDjw)

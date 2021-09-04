@@ -29,6 +29,23 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 **Afri**
 - Docker issue is fixed: Images are in the correct version.
 
+## Additional Notes
+- [Lodestar Zenhub board](https://app.zenhub.com/workspaces/eth20-5c46babc258a903ed6f71597/board?repos=138313497) has been cleaned and updated with proper sorting
+- Lodestar will start doing 2 week sprint cycles aimed towards a 2 week release cycle. Issues
+
+Discussion:
+- Lion: Invalid state root, is that across all nodes?
+- Lion: Should we release v0.30.0?
+- Tuyen: I'm not confident to release without fixing it
+
+Recommendations from Afri for longevity of the project:
+- Breaking up the monorepo to allow for more modular deployment
+- Break release cycle of different modules from the main client = better way to evaluate each module's state.
+- Pedantic on all module dependencies\
+- Dependency bot seems overwhelmed from complexity of the monorepos
+- Refactoring or rewriting towards more stable releases
+- Allocate more resources to this team.
+
 ## Milestones and Priorities
 
 **Priority 1:  [Light Client Initiative](https://github.com/ChainSafe/lodestar/issues/2986)**

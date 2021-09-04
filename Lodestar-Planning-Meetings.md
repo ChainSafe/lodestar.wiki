@@ -31,7 +31,7 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ## Additional Notes
 - [Lodestar Zenhub board](https://app.zenhub.com/workspaces/eth20-5c46babc258a903ed6f71597/board?repos=138313497) has been cleaned and updated with proper sorting
-- Lodestar will start doing 2 week sprint cycles aimed towards a 2 week release cycle. Issues
+- Lodestar will start doing 2 week sprint cycles aimed towards a 2 week release cycle.
 
 Discussion:
 - Lion: Invalid state root, is that across all nodes?

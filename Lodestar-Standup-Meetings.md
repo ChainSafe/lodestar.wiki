@@ -6,12 +6,6 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 
 ***
 
-# Standup Meetings
-The Lodestar team hosts standup meetings weekly on Tuesdays at 9:45am Eastern Time. These meetings allow the team to sync up on what updates they have and to coordinate work for the week. <br/>
-[Previous 2021 Planning Meetings](https://hackmd.io/XBzvaQgMTyyMJuToWAEDjw)
-
-***
-
 # September 7 Standup Meeting
 ## Attendance
 Cayman

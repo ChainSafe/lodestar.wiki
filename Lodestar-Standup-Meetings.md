@@ -5,14 +5,52 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 [Previous 2021 Weekly Standups](https://hackmd.io/zgRBuRM_QTqkLC_sCsE6CA)
 
 ***
+# September 14, 2021 Standup Meeting
 
-# September 7 Standup Meeting
-## Attendance
-Cayman
-Tuyen
-Lion 
-Gajinder
-Phil
+## Updates
+**Cayman**
+- Gossipsub update: Getting old/late blocks. Screwed with our ability to get blocks.
+    - Changed the way messages were being processed.
+    - PR open 
+- PR open to open more config abilities to be fully aligned with the spec
+    - Ex. heartbeat interval
+
+**Lion**
+- Focusing on merge spec
+- Late/Old Blocks:
+    - Anything that comes in 2-3s will mess with the rewards & performance. 
+- Random issues still persistent like gossipsub messages sometimes being received, processing to not processing.
+- Prater nodes:
+    - Memory issue still ongoing with Contabo servers
+- PR: [Refactoring signaifanctly how gossip interacts with hex string data](https://github.com/ChainSafe/lodestar/pull/3118)
+- Proof of Concept SSZ: Process attestations is very slow because of how we interact with the trie. To be done later. 
+- [Added op pool for slashings and exits](https://github.com/ChainSafe/lodestar/pull/3134)
+
+**Tuyen**
+- Implementing gossip topic scoring params
+- Will try to take a profile of what is causing the OOM issue 
+
+**Gajinder**
+- Cleanup on metrics for issue not found
+- Testing new case library to see if it will work better
+- Will continue with interoperability with other clients
+
+**Afri**
+- Organized Github Labels
+- Preparing internal strategy for Lodestar for helping to allocate resources
+
+
+## Additional Notes
+
+- Gitcoin grant was stopped by ChainSafe, but we are still very much active but will not have a prescence in asking the community for financial donations.
+
+- Triggering the POST route `/drop-state-cache` to drop the cache which drops `stateCache` cache size and `checkpointStateCache` makes a huge difference in memory. It proves that our memory issues come from the states.
+
+- If the memory is too high, you should check `gc pause timerate`. If it's about 60-70%, everything starts to break down. Anything time sensitive starts to slow down. 
+
+***
+
+# September 7, 2021 Standup Meeting
 
 ## Updates
 **Tuyen**

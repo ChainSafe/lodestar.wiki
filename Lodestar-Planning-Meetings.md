@@ -3,8 +3,74 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 [Previous 2021 Planning Meetings](https://hackmd.io/XBzvaQgMTyyMJuToWAEDjw)
 
 ***
+# September 17, 2021 Planning Meeting
 
-# Sept 3 Planning Meeting
+## Updates
+**Cayman**
+- [Fix gossipsub concurrency of processing pubsub rpc messages.](https://discord.com/channels/593655374469660673/605818244036821012/888426256742371418)
+- an merge two discv5 PRs and release
+- Next up: Forkable light client that can sync up to the head
+- Still working  BLS monorepo, hiccup with dependencies.
+
+**Lion**
+- Greg's nodes are doing 100% right now according to beaconcha.in. Getting everything right on the head.
+- How do our nodes perform in bad environments is the next step.
+- Node is stable so focused on the merge
+- 5 out of 7 items implemented
+    - Types, forkChoice, forkProcedure and stateTransition.
+    - BlockReduction is currently being worked on
+    - Small update on P2P layer and should be good to test. 
+
+**Tuyen**
+- Gossip block issue 
+    - Validator is still voting for the incorrect head
+- Fixed the heartbeat in gossip regarding the routing issue 
+- Improving processing. 3x improvement and 5-7x improvement in Altair
+- Removing balanceList proxy in Lodestar
+
+**Gajinder**
+- Did some metrics dashboard cleanup 
+- Draft PR for exemplar check via jsonpath inspection of our lodestar.json config for grafana dash (had thought we can use jsonpath for doing more validation later on plus its more semantic and meaningful), however will incorporate lion's feedback on doing it via simple regex 3. 
+    - Thought over and suggested a container type declaration signature for providing casingMap with couple of optimization paths.  Will try to push this one out over the weekend.
+
+**Phil**
+- Node Setup Article publishing on Monday
+
+**Afri**
+- Shared strategy structure approach to Lodestar 
+- We are not running all consensus spec tests
+- Which tests are available
+    - In consensus-specs repo there is for called test/formats
+- Created gist
+
+## Additional Notes
+
+- Lion: What we accept as params in beacon state transition is:
+    - beaconState
+    - cacheBeaconState
+    - epochContext
+
+What we should do in the future is accept a tree view of the beacon state type and that's it. Not the beacon state and epoch context.
+
+## Milestones and Priorities
+
+### Highest Impact Node Issues
+1. Validator monitor metrics: 20-30% we are missing the head
+2. Haven't been able to propose blocks
+
+#### Cayman Goals
+- Light client sync coordination and demo update
+
+#### Lion Goals
+- Completing the merge
+
+#### Tuyen Goals
+- Keeping the node stable
+
+
+***
+
+# September 3, 2021 Planning Meeting
 ## Updates
 **Cayman**
 - **Never shrink your root partition** 

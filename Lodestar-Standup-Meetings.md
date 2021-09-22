@@ -5,6 +5,44 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 [Previous 2021 Weekly Standups](https://hackmd.io/zgRBuRM_QTqkLC_sCsE6CA)
 
 ***
+
+# September 21, 2021 Standup Meeting
+
+## Updates
+**Tuyen**
+- Gossip block issue:
+    - Message ID was incorrect after discussion with Lighthouse
+    - 20% our validator cannot vote for the correct head
+- Working on double-vote attestation issue. Previously had these issues before.
+
+**Gajinder**
+- Implemented prohibit exemplar use in grafana
+- Declaration type casing mapped in SSZ containers
+- [Investigating getAttesterDuties being called multiple times in epoch](https://github.com/ChainSafe/lodestar/issues/3201)
+- [Investigating getState related all regenFNs' metrics. Currently showing empty data](https://github.com/ChainSafe/lodestar/issues/3120)
+- Resolving [Insufficient BLS signature validation for lodestar+bls/herumi](https://github.com/ChainSafe/lodestar/issues/2645)
+    - Lion: Whatever we choose, we need to achieve a high level of code readability and certainty of proper implementation.
+    - Will set flag to default `true` and throw error that skipping validation is not supported.
+    - Confirm with asanso that everything is fixed
+
+**Lion**
+- Halted merge spec work due to awaiting critical decisions by Eth R&D. 
+- Reviewing legacy issues with beacon node organization
+    - [Refactor unknown block sync](https://github.com/ChainSafe/lodestar/pull/3212) 
+    - Found serious issue where we don't verify block signatures. We are first importing blocks on the chain, then verify them. 
+    - Found DDOS vector 
+- When code is production stable, we should spend a week to self-audit and re-read existing code. Some code has been there for ~3 years when strictness was not as high.
+
+**Phil**
+- Job description for Protocol Engineer coming up this week
+- Released v1 of a Lodestar setup guide. Working to incorporate feedback for a v2 update.
+
+## Additional Notes
+
+- Lion: In reference to publishing attestations early, the cache which used to store attestations from a block that wasn't known yet was removed because it had no protection from attacks.
+    - Keep in mind that in networks where it is mostly Lodestar nodes, it will likely miss. All the other nodes will drop attestations because they cannot process early attestations.
+
+***
 # September 14, 2021 Standup Meeting
 
 ## Updates

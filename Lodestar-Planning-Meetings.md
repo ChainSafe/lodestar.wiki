@@ -3,6 +3,43 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 [Previous 2021 Planning Meetings](https://hackmd.io/XBzvaQgMTyyMJuToWAEDjw)
 
 ***
+# September 24, 2021 Planning Meeting
+
+## Updates
+
+**Tuyen**
+- Big refactor this week. Lion to review Range sync PR.
+- Tried fix locally and able to sync to head
+- Validator double vote issue:
+    - If running docker on different networks, validator db is always fixed so it makes an invalid attestation double vote when switching from one network to another (#3219)
+    - getAttesterDuties should throw error instead of returning unreliable duties when head epoch is behind (#3242)
+- PR open for adding unknown block sync metrics to Grafana (#3244)
+- Improve the way we processs attestations in the block (#3084)
+- Unknown block sync 
+
+**Gajinder**
+- Feedback changes for declarative case, case mapping in SSZ.
+- getState investigation: not printing data in metrics
+    - Once we get data, we can decide then to separate
+- G2 issue that was raised by EF
+- False positive for 4 validator processes calling the same beacon node at the same time. It was 4 validators calling the same beacon node at the same time. (#3201)
+    - How is this impacting the performance? 
+    - Included recommendations
+- Investigating BlocksByRange (#2556) and Backfill issues (#2637).
+
+**Phil**
+- Monday will be speaking with ChainSafe hiring to further define goals for hiring 2 core devs.
+- Looking to schedule interviews in mid-October.
+
+## Additional Notes
+
+- Gajinder: Do you find the testnet updates meaningful?
+    - Phil: For me, yes as it does allow me to compare what I'm seeing locally to our other nodes.
+    - Any feedback from other team members?
+
+
+***
+
 # September 17, 2021 Planning Meeting
 
 ## Updates

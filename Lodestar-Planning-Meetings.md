@@ -3,6 +3,62 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 [Previous 2021 Planning Meetings](https://hackmd.io/XBzvaQgMTyyMJuToWAEDjw)
 
 ***
+
+# October 1, 2021 Planning Meeting
+
+## Updates
+**Cayman**
+- Light client refactoring
+    - Init proof is keyed on the database
+    - Keying them by block root
+- [Issue for Amphora up with milestones](https://github.com/ChainSafe/lodestar/issues/3275)
+
+**Tuyen**
+- Merge spec is done. Double-checked implementation.
+- Worked on handling attester duties reorg
+- [Merged improve computeDeltas](https://github.com/ChainSafe/lodestar/pull/3270)
+- [Investigating multiple epoch transitions per epoch](https://github.com/ChainSafe/lodestar/issues/3276)
+
+**Gajinder**
+- Going through API test specs
+
+- Monorepo release workflow: Experimented on own forked repo. Changelog was not updating as expected
+    - Waiting on Cayman's response for 
+- Finishing pending issues
+    - Updating SSZ in main lodestar including casing map update
+    - Updating BLS in main lodestar including update from signature functions
+- Working on adding ByteList type
+
+## Additional Notes
+- Self-Audit: 
+    - Lion did a validator audit to ensure no slashing will happen.
+    - Lion: Would be better for us focus on other list of priorities before we get to a code cleanup.
+
+## Merge Interop
+- Mostly will be done online
+- Geth should be ready to interop with us
+- Run the testnets and keep finding issues
+- Networking is only tiny updates, just a couple extra conditions for the merge.
+- Spec tests have passed 
+- Not tested:
+    - Execution engine
+
+### M0: 
+- Complete
+
+### M1: 
+- First part complete. Second part should be done ideally today or tomorrow (Pre-interop)
+
+### M2: 
+- Ideal goal to complete before Interop
+- Test against Geth, mergemock or on your own and play around with different settings, Besu, Nethermind 
+- We can do a lot of this parallelized
+
+### M3/M4/M5:
+- Expected to be completed during the week.
+
+***
+
 # September 24, 2021 Planning Meeting
 
 ## Updates

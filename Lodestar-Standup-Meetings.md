@@ -6,6 +6,34 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 
 ***
 
+# October 12, 2021 Standup Meeting
+
+## Updates
+
+**Lion**
+- bootnodes were wrong, fixed now with Tuyen's PR
+- Milestones hit on Amphora
+- Goal of the community is to do what we did with Altair. Setup a long lasting merged testnet that would have nodes, explorer and to run it for testing. 
+- Expect more testnets to pop up where we go through the transition multiple times
+
+- Refactoring SSZ, some problems need to be fixed before Altair fork
+    - Block processing is too inefficient
+    - Uses too much memory
+    - Because of the way our cache is structured
+    - Implementing fixes to this with help from Teku
+    - Requires more testing to make sure nothing breaks 
+
+**Tuyen**
+- Investigated issue with the bootEnrs option which was looking for peers.
+    - Deploying to environment provided by Peri after
+
+**Gajinder**
+- Bring up nodes and join testnets and merge milestones
+- SSZ casing is correctly mapped. Created PR for this.
+- Looking into doing the byteList PR for SSZ.
+
+***
+
 # September 21, 2021 Standup Meeting
 
 ## Updates

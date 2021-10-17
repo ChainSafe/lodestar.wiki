@@ -4,6 +4,41 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# October 15 Planning Meeting
+
+## Updates
+**Cayman**
+- Init proof into consensus proof
+- Implement PR for the beacon API 
+
+**Lion**
+- Mostly working on SSZ
+- Optimizations that have fork everything upstream to SSZ
+- Overall design simpler, easier for devs
+- Cayman: Anything I can look at?
+    - Lion: You can take a look at my branch
+- Filtering questions for first interview, take-home assignments 
+
+**Tuyen**
+- Setup new testnet 
+- PR for ESLint
+- Fixed small issue with scoring prams
+- Persistent merkle tree, apply it, etc.
+- 1:1 on rorg to fix proposing issues
+- Lion: Open issue for proposing on the 1st block. Last slot on epoch, if no block received within 8 seconds, it moves to transition to the next head
+
+**Gajinder**
+- Worked on casingmap, 
+- Worked on ssz bytelist
+- Working on validator interop with lighthouse beacon. 
+- Casing issue is resolved few other issues are coming up, by hacking the code a bit was able to hookup the validator, problems in producing blocks. 
+- Created a master tracker for the same
+
+**Phil**
+- Create updated planning roadmap for Lodestar. Will update Github with updated issue.
+
+***
+
 # October 1, 2021 Planning Meeting
 
 ## Updates

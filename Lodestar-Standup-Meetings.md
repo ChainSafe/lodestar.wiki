@@ -6,6 +6,37 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 
 ***
 
+# October 26, 2021 Standup Meeting
+
+## Updates
+**Cayman**
+- Backreviewing PRs
+- Starting PR for consensus specs today for beacon API submission
+
+**Tuyen**
+- Fixed the skipped slot weak subjectivity state sync issue
+- Handle attester duties reorg: PR is under review
+- Early epoch transition: it works nice if we have a look at gossip block metric, PR is under review
+    - Next task would be to submit attestations as soon as validator sees new head
+- Pithos:
+    - lodestar-besu sync issue: besu had some update at their side and restarted the instance, it works well there but they said to keep monitoring it to make sure
+    - lodestar-geth: there's performance issue there that cause the node to take >5s to process a gossip block (not always happen). My best guess is we can't handle 1000 validators in pithos well since it's quite a big ratio of validators and the validator client has duties very frequently. I'm working on validating attestations/aggregate and proofs/sync committee messages/contribution and proofs in batch at api endpoint for an improvement.
+
+**Gajinder**
+- Validator interop with Lighthouse:
+    -  [Block fix for validator, awaiting response (#3376)](https://github.com/ChainSafe/lodestar/pull/3376)
+- Unhandled Promise Rejections approved and merged.
+- Optimising [Backfill sync from anchor checkpoint state (#3384)](https://github.com/ChainSafe/lodestar/pull/3384) 
+- Started draftPR [WeakSubjectivity Checks (#3391)](https://github.com/ChainSafe/lodestar/pull/3391)
+- Request for comments: [SSZ Bytelist Implementation](https://github.com/ChainSafe/ssz/pull/209)
+
+**Phil**
+- CSCON[1] looking for presentation ideas for Dec 1-3.
+- Keeping an eye out for upcoming ETH events: ETH Denver, ETH Barcelona and DevCon on the radar.
+- Lodestar Setup Guide v2 in the works to include Docker Compose setup and version for NPM install.
+
+***
+
 # October 12, 2021 Standup Meeting
 
 ## Updates

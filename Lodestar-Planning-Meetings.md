@@ -4,6 +4,84 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# October 29, 2021 Planning Meeting
+
+## Updates
+**Cayman**
+- External contributor d4nte from Status.im ENR, discv5 using for Waku. Extending our ENR to include multi address keys. Asking to push upstream. 
+    - [Add multiaddr to ENR](https://github.com/ChainSafe/discv5/pull/142)
+- Haven't merged some PRs with discv5
+    - Asking for multiple ENR requests, so we can get more results at once. We aren't doing that currently.
+- Fixed up small paragraph to consensus specs (`init proof` piece). 
+    - Lion: Contribute what you think you think make sense. Let's make recommendations. 
+    - Example: "Soft consensus" example is rateLimiting discussion. There are some things that you absolutely mandated to do in a certain way or you would fork away. "Soft consensus" you can technically not follow but if you don't follow them, bad things happen. Light clients would follow this spec. You *should* follow this but you don't have to. Start with that.
+
+**Lion**
+- Light clients overview:
+    - Implemented basic consensus spec level-like client that fetch the head.
+    - It's still dependent on a server.
+    - Problem: We can get the head, we cannot prove execution. 
+    - Portal Network is only solving the networking part of the problem.
+    - If we still have to rely on Patricia merkle proofs, it's still heavy. You need the full bytecode constantly.
+    - It won't be immediately useful, but will other people use our layer to make it useful for them?
+    - Proof of concept Metamask with light client is not something we can deliver on our own. It will require extensive research with execution side. 
+    - We could provide a light client that follows the head, with good networking guarantees, spectacular security. 
+- We should focus on doing network experimentations and solving the head problem. Going beyond that is way out of scope.
+- Discv5. consumer layer need improvement. Currently implementing fixes.
+    - Hopefully that will give us more metrics, more visibility of what's going on. And finding peers quicker and more metrics
+    - Reached out to Nimbus to see how they do their networking. We need to do more metrics research on this.
+- Cayman: The number of peers will keep growing, including sync committee subnets and eventually sharding subnets. 
+    - We should experiment and quantify what the cost of having a peer in Lodestar is. More metrics!
+    - We have the lowest peer counts of all the clients.
+    - Cayman: One thing that will help is the discv5 topic advertisement & discovery. 
+
+**Tuyen**
+- Performance in pithos network:
+    - Lodestar-Geth, subscribed to all subnets, performance is good with 1000 validators.
+- Investigating performance issue
+- Improving validator performance
+    - PR for pre-compute. Lion please look at discussion: [Precompute epoch transition #3383](https://github.com/ChainSafe/lodestar/pull/3383)
+- Started draft PR [Validator to submit attestations when seeing new head](https://github.com/ChainSafe/lodestar/pull/3397)
+- Lion: I want to get a bunch of metrics to see why the subnet subscriptions are so erratic.
+    - Something valuable that can be done is improve/expand validator monitor to have resolution on if the heartbeat was not sent, or the head was wrong or was late.
+    - What we did in Phase 0, let's do it again. 
+    - We need to find a way to do it and not slow the performance down.
+
+**Gajinder**
+- Working on [weak subjecitivity checks](https://github.com/ChainSafe/lodestar/pull/3391)
+- Working on [backfill sync from an anchor checkpoint state](https://github.com/ChainSafe/lodestar/pull/3384)
+- Our validator was able to interop with Lighthouse :confetti_ball: 
+
+
+**Phil**
+- Hiring ongoing. More candidates being screened.
+- CSCON[1] presentation to include Lisbon talk with additional updates.
+    - Connect light client to mainnet
+    - Make it more accessible and in a more stable environment
+    - Sync to head? 
+    - Some networking experiments?
+    - Lightweight type of explorer? Compare getting data through us instead of beaconcha.in?
+
+## Additional Notes
+
+### Light client takeaways:
+- Full dream is a long ways away. Problems with execution later are different from the consensus layer.
+- Execution side has lots of legacy crap and problems we are unfamiliar with. 
+- Make our light client robust, productionized, secure. What are the major features or things that we want to create?
+    - Head sync
+    - Networking
+    - Exploration
+    - Security, 
+    - Specs, standard
+    - Make it sustainable 
+- No mechanism for trust when consuming data. 
+    - Trust someone else's node or your own node.
+- There are still many other points of untrusted data proofs. Light clients only solve one between node <> light client
+- Is there any benefit to us putting in a light client server into Lodestar.
+- We should do some universal plugin like for running a light client server that works between the clients?
+
+***
+
 # October 15 Planning Meeting
 
 ## Updates

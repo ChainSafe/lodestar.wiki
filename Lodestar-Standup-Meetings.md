@@ -5,6 +5,43 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 [Previous 2021 Weekly Standups](https://hackmd.io/zgRBuRM_QTqkLC_sCsE6CA)
 
 ***
+# January 4, 2022 Planning Meeting
+
+## Updates
+**Cayman**
+- Updating Gossipsub to use latest pubsub implementation
+- Type compatibility issues being worked on. L
+
+**Lion**
+- Rethinking SSZ library
+    - Brainstorming ideas about tree view. 
+    - Investigating how Teku is doing it
+    - Early benchmarks look good. Processing of blocks are faster. Memory efficient data structures.
+- Nodes are doing great so far, no proposals being skipped. Very few attestations being missed. 
+
+**Tuyen**
+- js-libp2p-gossipsub fast message id: almost done, waiting for Cayman to review
+- libp2p + gossipsub migration: in progress, waiting for libp2p to fix 1 type issue regarding abort-controller
+- Lodestar gossip queues: done, wrap processMessageRpc instead of the validate function. This is a good improvement when we subscribe to all subnets and have to drop a lot of messages.
+- Reprocess unknown block root attestations: just submitted a PR
+- Track gossip peer score in lodestar metric: done
+- New pubsub interface to return sent peers: PR is waiting for someone to review
+- Very few peers on Kinsugi
+    - Gajinder: Errors from Exeuction client causing peers to be downscored until very few are left. Currently being discussed within merge debug group. Issue #3537 to follow up on this. PR #3545 to handle the errors properly.
+
+**Gajinder**
+- Working on handle errors thrown by EL's executePayload (#3545)
+- Woring on backfill sync PR (#3384)
+
+**Phil**
+- v0.33.0
+    - Issue in github actions workflow for release.
+    - Issue resolved and v0.33.0 is released. 
+    - Small issue with changelogs not compiling properly for new release process.
+- Lodestar Setup Guide v2 draft is complete: https://hackmd.io/@philknows/rk5cDvKmK
+- Looking for Eth Consensus (eth2) specialists to audit slashing protection on Lodestar! 
+
+***
 
 # October 26, 2021 Standup Meeting
 

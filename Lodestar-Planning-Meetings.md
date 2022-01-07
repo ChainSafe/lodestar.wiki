@@ -4,6 +4,54 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# January 7, 2022 Planning Meeting
+
+## Updates
+**Cayman**
+- Working also on computing message-id once per message for js-libp2p-gossipsub
+- Getting libp2p-pubsub upstream and found the type issue.
+- Internal chainsafe meeting about libp2p-webrtc project next week
+- Discv5 rateLimiter next big task
+
+**Lion**
+- SSZ Refactor almost complete
+    - Good economics, fast
+    - Two modes: Behaves like current implementation, one "performance mode" for state transitions.
+    - Gajinder to review one of the algorithms 
+- Cayman: How do we plan to test this?
+    - Lion: Lots of unit tests to ensure functionality. We need to link library to Lodestar, change the stateTransition to the new format, make sure spec tests pass, do the PR, observe benchmarks.
+- We should setup a session when complete to introduce the idea.
+
+**Tuyen**
+- Kingstugi logs showed a duplicate attestation error
+- Incident of non-finality in Prater:
+    - Why we had a lot of epoch in checkpointStateCache? Implemented short term solution PR (#3586)
+    - Lion: We were not calling prune. Bigger issue is that it was not properly bounded. There can be so much that it causes OOM.
+    - Lion: We force the finalized state to reside in the cache (Not ideal for periods of long non-finality - We should define a threshold for reorgs)
+    - Lion: Lighthouse is persisting the states that are not finalized every epoch. If you have a deep reorg, you can just go to the DB and not keep the state in cache. 
+    - Lion: Generating hashing cache from scratch is better than having an old finalized state and doing regen on many slots.  
+    - For some nodes, the node is so busy it can't even handle ping request of other peers
+    - Loses a lot of peers and takes a while to recover
+- Adding  gossip attestations to fork choice. We haven't worked on that in a while. 
+    - Lion: We know we should do, but choose not to because we want to nodes to work. 
+    - Lion: We want to run the branch and benchmark it.
+    - Lion:Need to understand the costs of this because we don't have multi-threading.
+
+**Gajinder**
+- Multiple reviews on error handling and backfill sync
+- Adding another validation
+- Add 1.1.6 and 1.1.8 spec changes in queue 
+- Add CL spec 1.1.7 correction to proposer boost 
+- Following Kintsugi testnet issues 3-way fork
+
+**Phil**
+- Pushing forward with nodeJS consulting
+- Push RELEASES.md for persisting process
+- In discussions with Ethereum Foundation about adding Lodestar to their bug bounty program for ETH consensus clients (eth2)
+- Be specific about what types of bugs are covered and not covered in a ChainSafe bug bounty for Lodestar.
+
+***
+
 # October 29, 2021 Planning Meeting
 
 ## Updates
@@ -64,7 +112,7 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ## Additional Notes
 
-### Light client takeaways:
+**Light client takeaways:**
 - Full dream is a long ways away. Problems with execution later are different from the consensus layer.
 - Execution side has lots of legacy crap and problems we are unfamiliar with. 
 - Make our light client robust, productionized, secure. What are the major features or things that we want to create?
@@ -156,18 +204,18 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 - Not tested:
     - Execution engine
 
-### M0: 
+**M0: **
 - Complete
 
-### M1: 
+**M1: **
 - First part complete. Second part should be done ideally today or tomorrow (Pre-interop)
 
-### M2: 
+**M2: **
 - Ideal goal to complete before Interop
 - Test against Geth, mergemock or on your own and play around with different settings, Besu, Nethermind 
 - We can do a lot of this parallelized
 
-### M3/M4/M5:
+**M3/M4/M5:**
 - Expected to be completed during the week.
 
 ***
@@ -260,17 +308,17 @@ What we should do in the future is accept a tree view of the beacon state type a
 
 ## Milestones and Priorities
 
-### Highest Impact Node Issues
+**Highest Impact Node Issues**
 1. Validator monitor metrics: 20-30% we are missing the head
 2. Haven't been able to propose blocks
 
-#### Cayman Goals
+**Cayman Goals**
 - Light client sync coordination and demo update
 
-#### Lion Goals
+**Lion Goals**
 - Completing the merge
 
-#### Tuyen Goals
+**Tuyen Goals**
 - Keeping the node stable
 
 

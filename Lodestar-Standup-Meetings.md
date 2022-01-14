@@ -5,6 +5,49 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 [Previous 2021 Weekly Standups](https://hackmd.io/zgRBuRM_QTqkLC_sCsE6CA)
 
 ***
+
+# January 11, 2022 Standup Meeting
+
+## Updates
+**Cayman**
+- ES modules stuff now supported by default in Node 14+. We should consider or look into because it's compatible with the web, where as common modules are not compatible.
+- Libp2p was looking to write their libraries in TypeScript and they are only going to support ESM. 
+- Forked varInt library (@chainsafe/varint)
+- Debugging recent libp2p-noise release (5.0.1) 
+    - **Highlights need to do integration against other libp2p implementations before release**
+    - There's a libp2p/interop repo that handles this testing
+- Lion: **Looking at some of our libraries, they are dangerously undertested, please add as much coverage as possible. Not just sanity checks.**
+    - Send ideas for scenarios and tests if you can.
+- Measuring the performances of ESM & Common modules. (ESM can do smarter things than commonJS)
+- Continuing work on discv5 rateLimiter
+
+**Lion**
+- Fixed changelog for releases with a new script.
+- SSZ work looking good, will do PR with nice write-up. 
+- Reviews and 
+
+**Tuyen**
+- Fixed issue with not publishing proper nightlys on NPM (PR #3601)
+- [Added new findings to applying gossip attestation into forkChoice](https://github.com/ChainSafe/lodestar/pull/3585#issuecomment-1009658865)
+    - With this improvement, total time to process gossip attestations in forkchoice is reduced from 30ms to more than 16ms (almost double the speed)
+- Gossipsub fastmessage id cache needs comments/review
+- Cayman: Benefits of discv5 may be overwhelmed by packets we get in total
+
+**Gajinder**
+- Kintsugi devnet is broken. peers are not syncing
+- Completing backfill sync PR
+    - We can do backfill sync with checkpoints
+- Want to complete spec changes implementation
+- Blocks in some ELs are not valid in other ELs, creating issues in Kintsugi.
+
+**Dadaepo**
+- Setting up and familiarizing with Lodestar
+- Provisioning contabo server
+- Looking into KeyManager API implementation
+- Fixing `dev` command: The documentation is not accurate and broken. Fixing cases and will update the documentation.
+
+***
+
 # January 4, 2022 Planning Meeting
 
 ## Updates

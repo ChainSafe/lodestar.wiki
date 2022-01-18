@@ -4,6 +4,36 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# January 14, 2022 Planning Meeting
+**Cayman**
+- Made some final edits & merged Tuyen's [fast msg id](https://github.com/ChainSafe/js-libp2p-gossipsub/pull/179) 
+  - We can cut a release now and include in lodestar
+- Trying to unblock https://github.com/ChainSafe/lodestar/pull/3534 
+  - Proposed a temporary workaround while upgrading to the latest libp2p-interfaces is blocked
+- Working on debugging libp2p-noise v5.0.1, current status is the issue is narrowed down to the PR, but root cause not yet found 
+  - https://github.com/ChainSafe/js-libp2p-noise/issues/127
+- Scoped a libp2p webrtc project with ChainSafe solutions team that ChainSafe will be working on in a few months
+- Started work on the discv5 packet filter
+- Code reviews
+
+**Tuyen**
+- Gossipsub-js: latest update is to support undefined fastMsgId function, Cayman merged it.
+- Reprocess attestations: works well in contabo-20, need to rebase due to conflicting to the other PR
+- Pass gossip attestations to forkchoice: fixed type issue, merged
+- Look into ssz v2 to get familiar with TreeView
+- Follow proposer boost spec and lighthouse implementation
+- Figure out that we need to trigger block search if unknown gossip attestations received, created #3613, will work on that next
+
+**Gajinder**
+- Implemented merge spec upgrades for v1.1.6 and v1.1.7
+- PR in for v1.1.8 spec
+- Working on proposer boost, looking to merge early next week.
+
+**Lion**
+- Continuing on SSZ. Spec tests have passed. Released PR: https://github.com/ChainSafe/ssz/pull/223
+
+***
+
 # January 7, 2022 Planning Meeting
 
 ## Updates

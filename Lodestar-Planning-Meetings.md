@@ -4,6 +4,86 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# January 21, 2022 Planning Meeting
+
+## Updates
+**Cayman**
+- Reviewing SSZ PR, adding documentation
+    - Adding readme on why we're doing things this way
+    - Phil: Suggest a blog post as well
+- Libp2p working on Vasco to push a new release with async peerStore
+- Libp2p Typescript rewrite ongoing
+- Libp2p Plan is to update all the libraries that are interoperable to v4 of interfaces > TypeScript work > Upgrade to interfaces v5.
+- Next version of libp2p coming up
+    - We can upgrade or wait until TypeScript rewrite
+- We will have to figure out how to avoid the queue that is built into pubsub by default
+- Gossipsub: Update causing tests to start breaking. Made no progress for now.
+    - Tests aren't failing locally, only fail in the CI and don't always fail the same way.
+    - Things like timers aren't actually correct. Timeout milliseconds are not accurate. 
+- Discv5 packet filter work ongoing. 
+    - Tuyen cut a release of discv5 working on getting performance metrics.
+- Tuyen: In order to use latest version of gossipsub, we need the new version of libp2p as well. 
+- Libp2p Interface has a breaking change
+    - Cayman: We will need to upgrade in lockstep, that change cascades down to all others who depend on libp2p.
+
+**Lion**
+- Push new beta with discv5 update
+- Remote validator signer support merged! 
+- Cleaned up and adding documentation to SSZ.
+- Tried the new SSZ with Lodestar locally.
+    - Thinking about getting rid of SSZ in params and config. PR to come.
+- Should we get rid of the rule where interfaces should be prefixed with `i`? 
+    - Some regular objects are getting prefixed with `i` because of this linking rule. (ex. `ibeaconconfig`)
+    - We should drop the rule. 
+
+**Tuyen**
+- Had issue with low peers on a Prater node.
+- New Discv5 version released - looks better, more peers than previously. 
+- Ansible now works with Mac and can deploy with it on testnets and nightly
+- Submitted PR for trigger block search when receiving unknown block root gossip attestations. Please review.
+- Upgrade the libp2p interface.  
+- Cayman: Have you noticed same performance issues with Discv5 update?
+    - Checked profiler and see no issues so far. Good so far, will leave node running for another day.
+
+**Gajinder** 
+- Bug discovered where setting up 2 beacon nodes of Lodestar, and at the Bellatrix fork the nodes were diverging.
+    - Block by 1 node did not reach the other
+    - Blocks were subscribed to the correct topics but none were subscribed to them: https://github.com/ChainSafe/lodestar/issues/3639
+- Pari moved our nodes to v1.1.8 spec and node froze there
+    - Nightly builds were failing because we had an issue with `:next` pushes
+    - PR merged to fix: https://github.com/ChainSafe/lodestar/pull/3637
+    - We need to make sure the next release is an annotated tag
+- Lion: If we have 0 peers, it should push an error like Lighthouse. If you are publishing a block, people should be picking it up. If no one is subscribed we should throw that error too.
+- Cayman: We need to update libp2p interfaces > Update gossipsub > Then libp2p publish will return number of peers it published to, then in Lodestar if recipents = 0 we can see that.
+
+**Dadaepo**
+- Working on keymanager API, did work on some of the endpoints
+    - DELETE and POST completed
+    - TODO: Persistent slashing protection data
+- Remote signer contribution merge conflicts need to be resolved
+- Monitoring with docker-compose (Promoetheus + Grafana). 
+    - Configuration for Mac doesn't work out of the box
+    - Will work with Tuyen on this.
+
+**Phil**
+- EF's Eth2 client bug bounty requires security assessment. Estimated completion April/May timeframe.
+- For now we are going to have our own bug bounty with ChainSafe and raise some funds via Gitcoin to contribute to bounties. Excess funds after we transition to the Eth2 client bug bounty will be reinvested back into Gitcoin community focused on client diversity initiatives.
+- Callout for website update ideas. We have until April.
+    - Dade will post issue for us to collaborate
+- Ideas include:
+    - Node operators running Lodestar
+    - Some additional metrics
+    - What are some of our unique propositions compared to the other clients?
+    - Accessibility of Typescript (browser-friendliness/compatibility, large community of developers)
+    - Light client focus (browser-based decentralized applications)
+- Initiate conversations to get Rocketpool to include Lodestar as a client for their node operators
+
+## Milestones and Priorities
+- We should major bump our production releases to `v1.0.0` shortly to signal client maturity. 
+    - Thinking of sometime after gossipsub and new SSZ implemented.
+
+***
+
 # January 14, 2022 Planning Meeting
 **Cayman**
 - Made some final edits & merged Tuyen's [fast msg id](https://github.com/ChainSafe/js-libp2p-gossipsub/pull/179) 

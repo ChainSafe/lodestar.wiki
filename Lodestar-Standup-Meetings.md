@@ -6,6 +6,66 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 
 ***
 
+# January 25, 2022 Standup Meeting
+
+## Updates
+**Cayman**
+- Sync with js-libp2p
+    - Getting acquainted with their process + releases
+- Cutting new release of libp2p after connectionGater feature is merged.
+    - p2p deny list: blacklist for bad peers that you won't dial or service any requests from
+    - Adding hooks into dialer (callback) 
+    - Implementing this before TypeScript rewrite
+- Lion: The problem we have is the nodes have no clue what their public address is, but know their internal address
+    - Should we turn off Identify completely?
+    - Not letting IPs get down to the dialler
+- Another feature a deny list, but not at the dialler step, but at the point when you add an address to the address book.
+- Cayman: It's better to disallow at the earliest possible time to prevent doing extra work.
+- Merge in Tuyen's PR and re-releasing gossipsub
+- SSZ Rewrite:
+    - Important to focus on documentation here and it's likely that people will use and have used this library
+    - Potentially bump SSZ to 1.0 as a way to prep for Lodestar. Might be good to minor bump it first just to ensure eveything is good, then move to 1.0
+        - When you're pre v0, every minor bump is a major
+        - The SSZ api is massive and many methods. Everything needs to make sense and longetivity of the information is important. Polished.
+    - Dade: Make some noise with 1.0 bump for Lodestar.
+- Libp2p has an interesting release process that may warrant us looking back at our libraries for revamp & consistency
+    - For lower level libraries, after every PR it'll cut a new release candidate. Uses PR titles and commit messages to determine how to update the version. All automated.
+    - Automatic major bump if it's breaking, minor for feature, etc.
+    - At the higher level, we will gate the releases.
+- Lion: Using conventional titles for PRs. We should start using it. Nice way to express intention and changelogs look better.
+    - Someone would need to develop the CI for this and populate the packages.
+
+**Lion**
+- SSZ PR looking stable
+    - Started the integration, way more changes than anticipated
+    - Large assumptions about structures 
+    - About half way done
+    - Cannot run spec tests until fixed
+
+**Tuyen**
+- Discovered from nightly group that low peer count shows it takes 8% CPU to serialized due to backfill sync: https://github.com/ChainSafe/lodestar/issues/3657
+    - hashTreeRoot also takes 9% and will hopefully be better with new SSZ.
+- Libp2p migration, getting through typing issue in master. New libp2p version releasing later today.
+    - https://github.com/ChainSafe/lodestar/pull/3534 is blocked by this
+- Looking into new error adding gossip attestations to forkchoice: https://github.com/ChainSafe/lodestar/issues/3665
+
+**Gajinder**
+- Nimbus Insecura testing: https://github.com/ChainSafe/lodestar/issues/3658
+    - Able to sync on attacking/invalid chain from compromised bootnode.
+    - Node doesn't sync from `wss` because pyrmont is not finalizing
+    - Lodestar started syncing from blank db without `wss`
+- Merged PR that fixes terminal block finding logic: https://github.com/ChainSafe/lodestar/pull/3655
+- Investigate weak subjectivity checkpoint improper use
+- Work on skip serializing blocks when persisting to DB.
+- Unable to reproduce 3597: https://github.com/ChainSafe/lodestar/issues/3597
+    - Maybe some configuration issue on their end?
+
+**Dadaepo**
+- Integrate Remote Signer into Key manager branch, touch base with Lion and then write tests.
+- Going back looking at diffhandler. It's out of sync. Update the documentation
+
+***
+
 # January 11, 2022 Standup Meeting
 
 ## Updates
@@ -24,7 +84,6 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 **Lion**
 - Fixed changelog for releases with a new script.
 - SSZ work looking good, will do PR with nice write-up. 
-- Reviews and 
 
 **Tuyen**
 - Fixed issue with not publishing proper nightlys on NPM (PR #3601)

@@ -4,6 +4,77 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# January 28, 2022 Planning Meeting
+
+## Updates
+**Cayman**
+- Helping out with SSZ integration.
+    - Proof generation, various refactorings, added comments 
+    - Documentation is looking good, cross-linking documentation in your IDE
+- Lion: SSZ may not have as large of a performance boost as we would like, could be good for memory (ex. state cache)
+- Libp2p-crypto: Think about looking at different crypto implementations where we may have an opportunity to optimize.
+- Worked with Dade to go over peerDiscovery flow
+
+**Lion**
+- SSZ Integration:
+    - PR for Lodestar is at 6000 lines. 
+    - Test all possible proofs
+    - Branchnodestruct proof requires all the data
+    - Cayman: One thing we can do is request one part of a branchnodestruct and it'll return you all the siblings of that
+    - The only thing 
+- Light client demo side down. Looking to get ChainSafe devops to maintain this.
+
+**Tuyen**
+- Libp2p migration
+    - js-libp2p v0.36.0 released
+    - Use datastore-core 7.0.1
+    - Need to test on a node 
+- Completed the LightClientUpdate headers fix: https://github.com/ChainSafe/lodestar/pull/3656
+- Lower peer scores issue 
+    - Adrian from Lighthouse mentioned most peers are positive and hit the max of 100. Need to investigate why peer scores are so low in Lodestar
+    - https://github.com/ChainSafe/lodestar/issues/3555
+- We just need to update logLevel when we pass gossip attestations to fork choice.
+    - https://github.com/ChainSafe/lodestar/pull/3671
+
+**Gajinder**
+- PR to add flag for kintsugi network
+- Optimized backfill sync PR
+    - https://github.com/ChainSafe/lodestar/pull/3669
+    - Profiler from Tuyen said it takes 9% of CPU time for `hashTreeRoot()` which is now gone.
+- Insecura Testing:
+    - Blank db: Synced up to the network
+- Deposit root bug resolved!
+    - https://github.com/ChainSafe/lodestar/issues/3597
+- Duplicate deposit logs issue raised
+    - https://github.com/ChainSafe/lodestar/issues/3674
+
+**Dadaepo**
+- Working on peerDiscovery
+- Possible to use dev command to form network
+- In libp2p, if we are not using any peer discovery mechanisms, we should not even configure it. It's confusing.
+    - https://github.com/ChainSafe/lodestar/issues/3673
+- Keymanager:
+    - Make sure that the code in validator packages are node.js agnostic. Should work in both browser and server environments.
+    - Confirm that the keys that are added are actually used for validator signing.
+
+
+## Additional Notes
+
+- Lion: Validator will need to have a server to serve the routes of the keymanager. We want to keep validator code strictly agnostic, there must be some wrapping somewhere. 
+    - Right now we wrap in the CLI. CLI is aware of the keystores in filesystem, but when it has key material required, it passes it to the validator instance.
+    - Now we need this validator server that's getting more complex. Putting it in the CLI would be ugly. We really want to have validator metrics at some point. Where is the best place to put this logic?
+    - Should we create a validator package? Best architecture? How can we name these packages?
+    - Keymanager tells the validator what keys are available and how they will sign messages (local vs remote url to call for signatures)
+- We want to add metrics soon as well
+- Putting everything together in CLI is still an option. The CLI will in the future manage the metrics server for the validator as well.
+- Giving `v0.34.0` the weekend to collect more test metrics before releasing
+- Nightly is still breaking.
+    - CLI is pulling previous version, not nightly version
+    - https://github.com/ChainSafe/lodestar/issues/3676
+- Retro: Planning usually gets pushed because updates take long. Starting next week we will flip planning and updates and timebox planning ahead.
+
+***
+
 # January 21, 2022 Planning Meeting
 
 ## Updates

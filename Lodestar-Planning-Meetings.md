@@ -4,6 +4,104 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# February 8, 2022 Standup Meeting
+
+## Updates
+**Cayman**
+- Added multi-arch build to the CI for Rocketpool Integration
+    - docker-build x handles it for you
+    - Docker build is breaking though because blst isn't prebuilt for arm64. [Resolve blst-ts#51](https://github.com/chainsafe/blst-ts/issues/51) then apply [PR #3734 to disable arm64 docker build](https://github.com/ChainSafe/lodestar/pull/3734)
+- Talking to @zsfelfoldi, from LES Geth who is working on a Geth-eth2 light client
+    - Used our API and helped with out a bug
+- Onboarding Marin to help with libp2p side
+- Pushed more commmits on Tuyen's libp2p branch: https://github.com/ChainSafe/lodestar/pull/3661
+    - Tuyen: Ran into issues with old peerstore. Potentially libp2p data store structure has changed. 
+    - Lion: Can we just use a new key and abandon the old data? No requirement to prune that.
+
+**Lion**
+- SSZ integrated in Lodestar, PR is massive. 
+- Will deploy SSZ branch in another repo and complete integration 
+
+**Tuyen**
+- Gossip process delay seems to be bigger than before: https://github.com/ChainSafe/lodestar/issues/3732
+    - It went from 2 seconds to around 4 seconds
+    - Will continue investigating.
+- Working with Dade to demonstrate how gossip works.
+    - Looking at Lighthouse to see how we can improve peerScore on the gossip side
+
+**Gajinder**
+- Added missing Bellatrix spec test and to spec runner
+- Debugging the missed proposal issue with duplicate log. Merged in PR #3716 to check, validate and skip deposit events already present in DB.
+- CL 1.1.9 spec (Kiln Testnet launch this week/next week). Tracker: https://github.com/ChainSafe/lodestar/issues/3731
+    - Will work with Marek and Nethermind to test. 
+- Lion: On our validator, duplicate log issue caused by Infura being down and our node lost track of the deposits, threw errors and could not propose block. Checks implemented in PR #3716 but what should the node do if the duplicate log is actually incorrect? 
+    - If it's a reset, no issues - everything should go great.
+    - It makes sense for catastrophic error if it is a re-org because you're on the wrong chain.
+- Post-merge, will the follow distance be reduced?
+    - Kintsugi has 16 blocks of follow distance
+    - Will discuss async
+
+**Dadaepo**
+- Keymanager logic to purge duties when signer keys are removed and adding tests
+- Working with Tuyen on gossipsub
+- Got metrics setup on local server
+- Investigating missing validator keys
+    - Beacon chain knows of a public key not used by the validator while public key a validator using beacon chain does not know about it.
+    - Investigation inconclusive: Will recreate the key and try again.
+- Digging into p2p specs to understand the network and other beacon/validator specs
+
+**Phil**
+- Tracking Ethereum bug bounty website update: https://github.com/ethereum/ethereum-org-website/pull/5361
+- Weak subjectivity checkpoints discussion: To make the network safer and more robust from a long-range attack perspective, WSS checkpoints should be distributed by client teams.
+    - https://github.com/ChainSafe/lodestar/issues/3696
+    - Looking for input from others!
+- Releasing SSZ code share on ChainSafe Youtube which explains some of the updates from Dapplion.
+
+***
+
+# February 1, 2022 Standup Meeting
+
+## Updates
+**Cayman**
+- Reviewed libraries cleaning up dependencies
+- ETH crypto library released 1.0
+    - Got it audited and worked with Nomic Labs to re-release it.
+    - Need to see performance impact on switching from bcrypto
+    - They have hex to bytes and bytes to hex utility functions we may use
+- SSZ pieces:
+    - Fixing proofs and reviewing PRs
+    - CIs are passing
+
+**Lion**
+SSZ:
+- Path for hashing structs can be optimized further but is maybe not necessary
+- Got to the point where I can run spec tests
+
+**Gajinder**
+- Spec 1.1.9 is out, Created tracker: https://github.com/ChainSafe/lodestar/issues/3677
+- Fixed nightly builds:  https://github.com/ChainSafe/lodestar/issues/3676
+- Increase default timeout of api instances except for validator duties: https://github.com/ChainSafe/lodestar/pull/3684
+- Update year notice on CLI: https://github.com/ChainSafe/lodestar/pull/3681
+- No issues with testing proposer boost: https://github.com/ChainSafe/lodestar/issues/3678
+- Backfill optimisation
+    - Removing proxies when SSZ refactor is merged
+    - weakMap: ES6 data structure you can index by object and is a way of attaching data to objects without actually attaching data to objects.
+
+**Dadaepo**
+- Checked added keys are actually used for the validatorDuties
+- Writing tests for the implementation
+- Final review from Lion to wrap up
+
+**Phil**
+- Metrics for `v0.34.0` look stable. Going forward with release.
+    - Lion: Some block delays. Blocks coming to gossip much later (~5s late) on Prater. Other versions seem to be showing the same behaviour, so it might just be a network issue.
+    - Gajinder will investigate.
+- Ethereum Foundation is adding us to their consensus layer bug bounty program
+- Light client summit planned for DevConnect Amsterdam on April 20, 2022. More details to follow as planning continues.
+- Rocketpool Integration: Doppelganger protection + multi-arch Docker images required before integration into testing.
+
+***
+
 # January 28, 2022 Planning Meeting
 
 ## Updates

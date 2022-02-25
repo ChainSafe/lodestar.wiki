@@ -4,6 +4,57 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# February 25, 2022 Planning Meeting
+
+## Updates
+**Lion**
+- We should come up with a better way to permanently fix issues
+    - Networking layer is untested (discv5 + libp2p), also much harder to test
+- Shared [Investigating Node.js Performance: Event Loop and Network I/O ](https://medium.com/airtable-eng/investigating-node-js-performance-event-loop-and-network-i-o-part-2-e9d1a8d4da8a)
+    - Could explain why our REST API is so slow
+    - We should investigate this soon with more metrics to test hypothesis with queue being broken or having a bug
+- Charts gap: Gap is because we are dividing by 0. Sometimes we process 0 jobs, so computing rate sometimes shows gap.
+
+**Tuyen**
+- SSZ-v2 investigation of performance of gossip job wait time
+    - Not an issue with BLS investigation
+- Next epoch proposer duties with Dade, reviewing some feedback
+- Gossipsub:
+    - PR to use dev dependencies of Libp2p 0.36.1 build issue. Requires Cayman to review.
+- Heap snapshots boosting to 9GB with node still running
+- Invalid gossip messages & mesh peers are better 
+
+**Gajinder**
+- Pari has some templates for running Kurtosis in CI, we should run it too.
+- Next devnet version likely starting next week Tuesday/Wednesday
+- EL/CLs will constantly call each other on a heartbeat to keep matching on whether or not TTD has been hit and logging it to the user
+- JWT auth completed
+- Renaming of `RANDOM` to `PREVRANDAO` complete
+- CI is running well with Nethermind
+
+**Dadaepo**
+- PR reviews: 50% with keymanager
+- Responded to comments in review for next epoch validator duties
+- Working on [Add retry mechanism in executionEngine for executePayload]()
+- Lion: Would be awesome if you can help with extending the contributions guide to include information you discovered that are informally known within the team. Whitespace, comments, etc. we need to persist this info.
+- Please hold off on the PR until we merge SSZ.
+
+## Milestones and Priorities
+Short Term Goals:
+- Continue merge ready initiatives
+- Troubleshoot core libp2p peering issues. Status update on Tuesday.
+- Merge libp2p
+- Test + Release v0.35
+- Merge SSZ
+- Test + Release v0.36
+- Rocketpool Integration
+- Light client demo ideas to pursue:
+    - Query data from execution PoC
+    - Light client on P2P from Etan
+- We should aim to have a production ready v1.0.0 deployment for the merge. #goals
+
+***
+
 # February 8, 2022 Standup Meeting
 
 ## Updates

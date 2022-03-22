@@ -4,6 +4,77 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# March 18, 2022 Planning Meeting
+
+## Updates
+**Cayman**
+- 0.34.2 tagged and released
+    - Gossip hotfix included
+    - All older versions deprecated on NPM
+- If there's a dependency on ESM, everything needs to be updated. 
+    - Already a blocker for libp2p.
+    - Libp2p interfaces 4.0, we need to upgrade to ESM.
+    - Issue #3863 opened to update to ES modules   
+    - No significant differences so far in performance from preliminary tests
+- This will be a major bump for all.
+- Do we need to persist the peerStore at all?
+    - It is important for figuring out bad peers from good ones. Especially if being DDOSed and reconnecting to the same bad peers.
+- Multiple issues here for networking:
+    - Urgent issue of rebooting and it slowing down peer discovery
+    - Figuring out peer persistence strategy
+    - Mixing libp2p persistence & our own metadata system which has none.
+- Lion: Any opposition to SSZ upgrade merge?
+    - Cayman: Does it create more problems? 
+    - Lion: I think the problems we're seeing are not related to SSZ.
+    - Tuyen: Don't think it's related to gossip issues
+    - Cayman: It seems like we're fixing the underlying gossip issues and what's causing our scores to break down. Chance of failure there is low.
+    - Lion: There's also a clear path of how we can figure out our own scores from other peers.
+    - Cayman: Relook at API for things such as naming. Good opportunity to get the interface right. 
+
+**Lion**
+- Gossipsub stuff 
+    - Adding metrics and deploying
+    - Suspicion that P7 penalties is causing this
+    - 97% if messages are late, not broken. Might be some slow I/O bottleneck delaying processing of packets.
+    - Promise time is set at 3000ms. 
+    - Branch to test trying not to penalize broken promises and see how that goes.
+    - Investigating P3 penalties if that's true and why it's happening.
+- As soon as as-sha256 is converted to Typescript, Lodestar will be free of vanilla JavaScript. Tracking PR: [ssz/#244](https://github.com/ChainSafe/ssz/pull/244)
+- API tests can use improvement in short-medium term:
+    - Have a real beacon node, with real data, with real state and query things from it like the API.
+    - Fast e2e test. No stubs, no fake data.
+    - Tracking in [Add good full coverage beacon API tests](https://github.com/ChainSafe/lodestar/issues/3682)
+    - Cayman: Is there a testing suite/tool for teams for base level of compliance?
+    - Lion: I don't think this exists for HTTP APIs.
+
+**Tuyen**
+- Stabilized [go-gossipsub tests](https://github.com/ChainSafe/js-libp2p-gossipsub/pull/201)
+- Working on [CI: browser test failed](https://github.com/ChainSafe/js-libp2p-gossipsub/issues/209)
+- [Libp2p migration: cannot rename peerstore dir](https://github.com/ChainSafe/lodestar/issues/3847) should be done in this sprint.
+    - We should do a try catch, if you cannot rename then just delete. There's no value in keeping a backup.
+    - Tuyen: We cannot delete unless we do a recursive. Must test.
+- Piggyback control
+- CI
+- Fixing low gossipsub score test, missing array in the code. Made PR to add strict boolean expression
+- Libp2p: After we handle peer connect event, causing our test to fail. Emit peer connect event after libp2p after adding it to the peer connection manager.
+- Finished AgentVersion PR in Lodestar. 
+    - One concern with naming: network-global
+
+**Gajinder**
+- ERC20 balances now work on the light client browser demo
+    - DAI contract on kiln network and tested balances and updates on the browser
+- Integrated functionality into merge script
+    - Deploying contracts,
+- Lion: Should look into Consensus optimistic updates through P2P from Nimbus
+
+**Dadaepo**
+- Doppelganger Protection
+    - Added endpoints to get the liveness status of the validator indices 
+    - Moving onto the validator logic to use data from validator indices
+- Some open PRs to finish
+
+***
+
 # February 25, 2022 Planning Meeting
 
 ## Updates

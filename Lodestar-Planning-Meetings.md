@@ -4,6 +4,49 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# April 1, 2022 Planning Meeting
+
+## Updates
+**Cayman**
+- Feature test group is now testing gossipsub.
+    - Performance is probably worse, but we will see better scores.
+- Libp2p has some additional metrics we can turn on. Will take a look to see if there's anything useful.
+
+**Tuyen**
+- There was an issue with handling unknown topics in gossipsub metrics. Merged today to fix metrics API: https://github.com/ChainSafe/lodestar/pull/3877
+- Gossipsub scoring is looking better 
+    - Consistently more than 20 mesh peers = good
+- Experiencing performance issues with more peers & better scores now that more messages are sent and received.
+    - [Tested in contabo, we had to limit mesh peers: Dhi, D, Dlo to be 4, 3, 2 where as default os 12, 8, 6.](https://app.zenhub.com/workspaces/eth-consensus---lodestar-5c46babc258a903ed6f71597/issues/chainsafe/lodestar/3858#issuecomment-1084048724)
+    - For contabo-19, I can only have 20 validators, whereas we usually have 50.
+- Gossipsub peer PR need some more cleanup and will be ready to merge.
+- Checking profiles when the performance is really bad is a problem. Before when there were less performance issues, we could concurrently run and check profile at the same time. Any ideas?
+
+**Gajinder**
+- Added approval to the standard keymanager API PR. Merged!
+- Will refocus on running libp2p in the browser
+- Troubleshooting with Lighthouse to decode our snappy and call data
+- Small changes in Goerli shadow fork 2. Going well so far on consensus side.
+
+**Dadaepo**
+- Doppelganger Protection
+    - Adding tests, once it's done will open for first reviews
+
+**Phil**
+- v0.34.3 hotfix release
+    - Metrics look fine with Tuyen's analysis
+    - Will be reviewed by Cayman as well and will release if good
+- Testing infrastrucure + QA Automation engineer
+    - Dade: For testing infrastructure, issues don't usually show up unless we run for a couple of days, could affect velocity. How should we manage this? 
+    - Phil: We should define how an ideal testing infrastructure should look like. We want to put the work into a good process, but make sure it's accurately giving us metrics/data that helps find potential issues.
+    - Phil: Do we need a controlled devnet environment to do testing in where we can influence parameters to simulate potential issues? Or is that too much work which doesn't reflect realities of public testnets and mainnet?
+    - Cayman: Devnets are too small, things scale with validators and it's difficult to reproduce this on our own devnet. Should we focus on how a devnet would be beneficial for preliminary type tests such as sending/receive messages and not getting banned immediately, Beacon API endpoints, etc? Would this infrastructure be worth it? Will take additional servers and such.
+    - Cayman: Maybe there's a way to set slots per second higher? Compress the amount of work? Change chain params to have it happen quicker?
+    - Dade: The problem is not necessarily functional bugs, but rather performance regression. These are usually seen in a longer period of time. We should invest more in metrics monitoring. Should be some balance resources in setting up better metrics alongside testing infrastructure.
+    - Phil: True. We should ensure the work we put into a testing infrastructure yields good data and results for it to be worth the work. If we do setup a testnet in a controlled environment, it should probably focus more on functional type testing to ensure our Beacon APIs are not broken for example. And push more of the testing infrastructure to help test against a more real-world environment like Prater. It should be focused to help relieve some grunt work (automation).
+
+***
+
 # March 18, 2022 Planning Meeting
 
 ## Updates

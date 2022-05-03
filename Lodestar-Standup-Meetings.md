@@ -6,6 +6,46 @@ Previous notes of these meetings are on HackMD and archived here for maximum vis
 
 ***
 
+# May 3, 2022 Standup Meeting
+
+## Updates
+**Tuyen**
+- We lacked a lot of long lived subnets. This was the main issue for missing attestations.
+    - 4 or less is a problem. New fix keeps up 10+
+- [Validator metrics CLI PR](https://github.com/ChainSafe/lodestar/pull/3964) for comparing and monitoring validator 
+- [Light client server should only import blocks if it's a new head](https://github.com/ChainSafe/lodestar/pull/3967)
+
+**Gajinder**
+Merge tracker issues:
+- Prepare to send information from validator to beacon node with feeRecipient 
+- Issue advanced fcUs
+    - When there is a produceBlock call, it asks engine to build payload and when the call completes, there was no time to give the payload.
+    - Update the fee recipient info with engine info, then issue advanced fcUs.
+    - Kept logic separate and easy for review
+    - Few test cases to write and edge cases to work on. Working on builder API for MEV-boost. 
+    - Started writing the types and coding the builder endpoint.
+    - There is some flux with the state of the APIs that need to be called.
+    - Engine & builder will be side by side. BN might concurrently run these two and if it gets good enough payload to maximize MEV, then it might pick the builder block or go with engine. 
+    - Publishing endpoints.
+    - Mergemock can be used to be the receiving point of all this. 
+
+**Dadaepo**
+- NextProposer issue was blocked from SSZ, now proceeding. 
+    - Changes made from feedback
+    - Revisiting for optimization
+- Doppelganger missing scenario 
+    - Remaining issue in gossipcache to check if particular validator gets synced. It gets pruned, will need to see impact.
+- Filename syntax
+    - Conflict between code and documentation
+    - Stick with filename format or conform code to documentation with leniency.
+
+**Phil**
+- About 1 month away from code freeze. Reorganizing the board and tracking issues
+- Be aware of what you're spending your time on.
+- Likely will be another release in 2 weeks before the final code freeze.
+
+***
+
 # January 25, 2022 Standup Meeting
 
 ## Updates

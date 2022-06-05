@@ -4,6 +4,80 @@ The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Ti
 
 ***
 
+# June 3, 2022 Planning Meeting
+
+## Updates
+**Cayman**
+- Yamux implementation progressing, they want to deprecate mplex.
+    - Performance, but especially security will be top of mind 
+- Libp2p-gossipsub released. Opening up PR with libp2p update progress.
+
+**Lion**
+- Release strategy imrpovements. Seems solid.
+- Developing tools for research and security to use on Lodestar
+- Resource leak found on Validator. It was a typo: [callback being un-subscribed is not the same as the one being subscribed](https://github.com/ChainSafe/lodestar/issues/4087#issuecomment-1145640129)
+- [Remote key signer API implementation](https://github.com/ChainSafe/lodestar/pull/4106). Last step to getting DappNode support.
+- [PR to deprecate accounts CLI](https://github.com/ChainSafe/lodestar/pull/4104). Request for comments. `validator` namespace is new for key management.
+- Goal to make Lodestar compatible with the Gnosis Chain
+    - We need to find ways to change params without changing the source.
+
+**Tuyen**
+- Update `beacon_aggregate_and_proof` gossip scoring params
+- [Gossipsub heartbeat](https://github.com/ChainSafe/js-libp2p-gossipsub/issues/256): Improving performance test
+- [Skip checking known participants when publishing ContributionAndProof](https://github.com/ChainSafe/lodestar/pull/4097)
+
+**Gajinder**
+- Eth1 Deposit Tracker issue on Ropsten. We were affected in the same issue alongside Lighthouse and Prysm.
+- Our cache was not up to date, even while voting, we were applying the right time ranges for figuring out eth1 deposits.
+- MEV mergemock PR changes are coming. Rebasing and WIP.
+
+**Dadaepo**
+- Doppelganger: 
+    - Started testing it in Prater. It wasn't picking up indexes included via attestations in the block.
+    - Fix for that was breaking the benchmark test
+    - Process of updating the data structure we used to attract that is slow because the attestations to include is a lot.
+    - Will fix and continue with real life testing. 
+
+**Phil**
+- Audit Block 1 starts June 7. 
+    - Pitching for call at 4pm UTC
+- Audit Points for Inclusion
+    - [Lion created milestones to add for audit inclusion Batch 1 due June 7](https://github.com/ChainSafe/lodestar/milestone/15)
+        - Review docs this weekend + Monday ideally to ensure instructions they can pull are not stale
+        - We [should not encourage anyone to install from NPM due to supply chain attack risks](https://github.com/ChainSafe/lodestar/issues/4113) except for experimentation only.
+    - [Batch 2 inclusions for Audit due June 27](https://github.com/ChainSafe/lodestar/milestone/16)
+        - Once these are merged, likely no other large refactors for the validator client
+        - Once [remote key manager](https://github.com/ChainSafe/lodestar/issues/3886) is merged, we can continue with DappNode integration
+- `v0.38.0`: In RC2 testing, we've added critical fixes to Ropsten. Now in beta for regression testing. Release decision scheduled for Monday.
+- https://twitter.com/lodestar_eth credentials to be in our possession shortly for Project specific content.
+- QA Engineer job posting is finalized. Open for applications starting next week.
+- Grant page for Gitcoin GR14 CLR round for ETH Core Infra is now up: https://gitcoin.co/grants/6034/lodestar-typescript-eth-consensus-client-by-chains
+
+
+
+## Additional Notes
+- Good target for v1.0.0 is pre-merge.
+- Supporting Gnosis chain: When we load SSZ types, if there's anything that imports from `lodestar/types`, it will automatically bake in the preset mainnet vs minimal. In order to support the Gnosis chain, we have to create another preset because they change some of the parameters which breaks. How do we support it in a way where it makes sense?
+
+
+## Milestones and Priorities
+Post v1.0.0 Priorities (To be updated on our Roadmap Issue):
+- Any DOS Issues and Networking
+    - Example: Discv5 rate limiting
+- Fixing Vision Strategy
+    - Example: We probably wouldn't survive a high forking environment
+- Testing improvements
+- Light Client
+    - API and spec implementation
+- Beacon API
+    - Compatible and conforming to the `beacon-APIs` standard. [See issue here](https://github.com/ChainSafe/lodestar/issues/4063).
+    - Lion: We should always be aiming for whatever the latest released spec is. Currently we should strive for https://github.com/ethereum/beacon-APIs/releases/tag/v2.3.0
+    - Opportunity to finalize structure to prevent major breaking changes after `v1.0.0` release.
+
+Should update the [Lodestar Roadmap](https://github.com/ChainSafe/lodestar/issues/3373) with these.
+
+***
+
 # April 1, 2022 Planning Meeting
 
 ## Updates

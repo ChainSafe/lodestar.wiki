@@ -1,1 +1,1 @@
-Test
+The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 1:30pm Universal Standard Time. These meetings allow the team to conduct release planning, prioritise tasks, sync on current issues, implementations and provide status updates on the Lodestar roadmap.

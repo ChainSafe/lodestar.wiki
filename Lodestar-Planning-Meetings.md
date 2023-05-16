@@ -1,4 +1,6 @@
 # Planning Meetings
+## ## ⚠️ This section has been deprecated for https://github.com/ChainSafe/lodestar/wiki/Lodestar-Planning-&-Standup-Meetings
+
 The Lodestar team hosts planning meetings weekly on Fridays at 9:45am Eastern Time. These meetings allow the team to plan for the week, prioritise tasks and roadmap discussions related to Lodestar planning and outlook. <br/>
 [Previous 2021 Planning Meetings](https://hackmd.io/XBzvaQgMTyyMJuToWAEDjw)
 

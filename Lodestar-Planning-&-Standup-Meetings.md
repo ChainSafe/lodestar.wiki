@@ -2,6 +2,60 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 1:30pm U
 
 ***
 
+# May 30, 2023 Planning & Standup Meeting
+
+## Planning
+
+The primary discussion centered around the team's challenges with the 1.9 release, specifically relating to a memory leak issue that's preventing the release.
+The memory leak issue seems to have been narrowed down by Tuyen, who found that the external memory jumped since May 23rd.
+A peculiar fact is that this seems related to the work of [change archiving strategy to always store last finalized](https://github.com/ChainSafe/lodestar/pull/5520), which is strange as it used to be performed but not as frequently as currently.
+The PR related to this issue is not big, and the team was invited to take a look to see if anything can be found.
+The team seemed skeptical about this PR being the cause of the issue as it mostly deals with fetching some keys from the DB and deciding what to delete, and doesn't appear to involve substantial memory consumption.
+There was some discussion about the memory leak being related to the external memory, not heap memory, and the possibility of the issue being in LevelDB, given that the external memory could be affected by buffers and array buffers.
+The team's next steps involve further investigating this issue, considering reverting the PR or changing the frequency of the archive state calls to help narrow down the problem.
+
+Besides the memory leak, other issues for the 1.9 release were mentioned, including unstable peers and request response handlers. One of the main concerns was the instability of peers when the network thread is enabled, resulting in numerous ban messages from other peers.
+There was a suggestion to temporarily disable the worker thread, release a 1.9 RC1 for testing, and continue to work on the issues as part of 1.10.
+
+
+## Updates
+
+### Nazar
+- Nazar closed the PR for "estimate gas for the prover", which completed the list of web3 methods planned for the version 0 of the prover.
+- He is currently working on some improvements before the prover package is ready for publication.
+- Two PRs are ready for review and have been shared on Discord.
+- An issue regarding file naming convention was discussed, with the consensus leaning towards snake_case for file and directory names.
+- Nazar will open a PR for the file renames soon, to avoid potential issues with others.
+- A linter rule has been added to ensure the snake_case file naming convention is adhered to in the future. However, directory names cannot be lint-checked automatically, so manual review is required to ensure the naming convention is adhered to.
+
+### Tuyen
+- Tuyen spent most of his time investigating version 1.9, but there are not many results yet apart from identifying a memory leak issue.
+- He has added some metrics to the unknown block sync panel.
+- A performance issue was identified with calling fork choice hash block, which was found to be the main consumer for the network processor.
+- He also has a PR for deduplicating notifier log, which has been merged.
+
+### Gajinder
+- Gajinder reported that DevNet 5 was resurrected after being in limbo for more than two weeks.
+- The resurrected nodes could sync using checkpoint sync without being rate-limited by Lighthouse nodes.
+- DevNet 6 spec has a few open PRs, and most of the spec for 4844 is finalized.
+- He completed a PR in Loadstar to desensitize the blob transactions, with only a small part pending to add example RLP transactions.
+- He also separated the request response from the "Free the Blobs/Decouple" master PR.
+- He created a Blobfish banner for Deneb at the request of Barnabas from EF DevOps.
+
+### Nico
+- Nico addressed minor issues from version 1.9 and opened some PRs to fix them. He mentioned problems with event listener warnings, especially after upgrading the worker. 
+- Nico also reported compatibility issues with Lighthouse VC, including a time discrepancy error with the latest release. 
+- He also noted interop issues with Teku. 
+- Team managed to get the overall cluster running, successfully making some attestations, but acknowledged that the cluster broke again over the weekend. 
+- His goal for the upcoming period is to continue fixing issues and close existing ones.
+
+### Cayman
+- Spent the last week looking at metrics from 1.9, particularly the libp2p worker. 
+His analysis suggests that increased workloads might be causing timing issues due to increased data processing. 
+- While working with the libP2P team, they found bugs in the Rust YAMUX implementation, which he suggested trying again in Lodestar after version 1.9 is released. 
+
+***
+
 # May 23, 2023 Planning & Standup Meeting
 
 ## Planning

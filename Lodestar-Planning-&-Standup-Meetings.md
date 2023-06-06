@@ -1,6 +1,51 @@
 The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 1:30pm Universal Standard Time. These meetings allow the team to conduct release planning, prioritise tasks, sync on current issues, implementations and provide status updates on the Lodestar roadmap.
 
 ***
+# June 6, 2023 Planning & Standup Meeting
+
+## Planning
+The team mainly discussed issues related to the 1.9 update, including the RSS memory leak problem and batch delete anomalies in levelDB, which are currently hindering the deployment of the 1.9 version. Tuyen shared that he found the batch delete was causing the memory spike issue, and despite changing the approach to delete each slot separately, the problem persisted in one or two nodes. Tuyen is considering changing his approach to address this issue.
+
+There was a discussion about the possibility of underlying C and C++ code causing random memory leaks, as the team heavily relies on it. Notably, levelDB, which is handling the database, had leak issues in the past. The team decided that this should be reported. Matt expressed concern that the leak might be due to the failure of using handlescopes, which would prevent the garbage collector from deleting stuff during lengthy processes. He suggested looking further into this.
+
+Tuyen mentioned that they've had the same levelDB dependencies as in 1.8.0, where there wasn't an issue. However, an [enhancement](https://github.com/ChainSafe/lodestar/pull/5520) by Gajinder on May 23 appears to have sparked the issue. After its reversion, memory still spiked periodically (referred to as "barting"). Tuyen proposed deploying different versions between May 23 and May 31 to identify the exact commit causing the problem.
+
+The team decided that this was a good plan, although it was noted that the issue was mainly seen in one medium node, and there could be some inconsistency. Tuyen thinks if we go with batch delete, it's quite consistent. We'll just actually deploy the commit with no patches on top.
+we do the exact commit and revert Gajinder’s PR. The issue was recognized as a blocker for deploying 1.9, but as there's no immediate rush, the team has the necessary time to work through it.
+
+## Updates
+Gajinder
+- He updated the specifications for DevNet 6 to 1.4.0 alpha one and updated KZG to big endian in the 4844 branch. 
+- He merged the PR to change blob and coding transactions to RLP and also changed the request response to new methods. Pending tasks include changing network gossip methods and changing block input. 
+- He also will be pushing a pre-devnet6 build with EthereumJS this week.
+
+Tuyen
+- Will proceed with deploying commits between May 23-28 on feat1, feat2, and feat3 nodes to diagnose memory barting issue.
+
+Lion
+- Lion created a PR to automate the process of analyzing why a node is missing attestations. 
+- He also experimented with perf and profiler with the aim of automating a network thread rendering SPGs.
+
+Nico
+- He fixed two issues noticed on the 1.9 release and started looking into doing decryption in a thread pool for the key manager API. 
+- He also wrote a script to analyze attestations.
+
+Nazar: 
+- Nazar worked on two PRs containing small features within the Loadstar Prover. 
+- He added whitelisting support and batch request support. 
+- This week, he plans to focus on adding test coverage to the prover package and move file names to camel case.
+
+Cayman
+- He worked on getting the Libp2p update upgrade unblocked and deployed it to feat2. 
+- He also looked into updating to node 20 and worked on updating the native dependencies for this.
+- Notes from Matt indicate node 20 fixes many regressions from node 18. We should upgrade as soon as we can.
+
+Matt
+- He managed to get stack traces and flame graphs working on worker threads. 
+- He's working on analyzing them and using them for better telemetry. 
+- He also worked on a PR with BLST and will push the next one when ready.
+
+***
 
 # May 30, 2023 Planning & Standup Meeting
 
@@ -20,7 +65,7 @@ There was a suggestion to temporarily disable the worker thread, release a 1.9 R
 
 ## Updates
 
-### Nazar
+Nazar
 - Nazar closed the PR for "estimate gas for the prover", which completed the list of web3 methods planned for the version 0 of the prover.
 - He is currently working on some improvements before the prover package is ready for publication.
 - Two PRs are ready for review and have been shared on Discord.
@@ -28,13 +73,13 @@ There was a suggestion to temporarily disable the worker thread, release a 1.9 R
 - Nazar will open a PR for the file renames soon, to avoid potential issues with others.
 - A linter rule has been added to ensure the snake_case file naming convention is adhered to in the future. However, directory names cannot be lint-checked automatically, so manual review is required to ensure the naming convention is adhered to.
 
-### Tuyen
+Tuyen
 - Tuyen spent most of his time investigating version 1.9, but there are not many results yet apart from identifying a memory leak issue.
 - He has added some metrics to the unknown block sync panel.
 - A performance issue was identified with calling fork choice hash block, which was found to be the main consumer for the network processor.
 - He also has a PR for deduplicating notifier log, which has been merged.
 
-### Gajinder
+Gajinder
 - Gajinder reported that DevNet 5 was resurrected after being in limbo for more than two weeks.
 - The resurrected nodes could sync using checkpoint sync without being rate-limited by Lighthouse nodes.
 - DevNet 6 spec has a few open PRs, and most of the spec for 4844 is finalized.
@@ -42,14 +87,14 @@ There was a suggestion to temporarily disable the worker thread, release a 1.9 R
 - He also separated the request response from the "Free the Blobs/Decouple" master PR.
 - He created a Blobfish banner for Deneb at the request of Barnabas from EF DevOps.
 
-### Nico
+Nico
 - Nico addressed minor issues from version 1.9 and opened some PRs to fix them. He mentioned problems with event listener warnings, especially after upgrading the worker. 
 - Nico also reported compatibility issues with Lighthouse VC, including a time discrepancy error with the latest release. 
 - He also noted interop issues with Teku. 
 - Team managed to get the overall cluster running, successfully making some attestations, but acknowledged that the cluster broke again over the weekend. 
 - His goal for the upcoming period is to continue fixing issues and close existing ones.
 
-### Cayman
+Cayman
 - Spent the last week looking at metrics from 1.9, particularly the libp2p worker. 
 His analysis suggests that increased workloads might be causing timing issues due to increased data processing. 
 - While working with the libP2P team, they found bugs in the Rust YAMUX implementation, which he suggested trying again in Lodestar after version 1.9 is released. 

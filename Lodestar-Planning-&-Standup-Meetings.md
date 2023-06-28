@@ -2,7 +2,7 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 1:30pm U
 
 ***
 # June 27, 2023 Planning and Standup Meeting
-Transcript:
+Transcript: https://pastebin.com/rhniTqBQ
 
 ## Planning
 A proposal for a patch release was made, aiming to include PRs 5714 and 5708, which address issues related to logs from duplicate blocks and syncing logs. There was a discussion on whether the patch should include anything else.

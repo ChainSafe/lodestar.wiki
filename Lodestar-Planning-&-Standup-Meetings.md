@@ -2,6 +2,112 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# August 8, 2023 Planning and Standup Meeting
+Transcript: https://pastebin.com/tiTnAVVJ
+
+## Planning
+**Big Boy Testnet Issues:**
+Lion detailed certain issues related to Big Boy testnet in issue 5855 and 5857. The participants discussed these problems, particularly focusing on memory usage and cache-related matters. A significant observation was that memory usage spiked up to 12 GB in certain scenarios.
+Lion indicated that a new DevNet mimicking the mainnet environment was being set up, which would provide more insight.
+Cayman brought up the topic of reducing cache beacon state size as a potential solution. This approach would be major, and alternatives were discussed. Cayman emphasized the importance of efficient representation of pubkeys and withdrawal keys.
+
+**Memory Leak Issues:**
+A potential memory leak was identified when upgrading to Node.js 18.17, although this was not confirmed. It was noted that there was no memory leak in Node.js 20.
+A discussion about whether to continue supporting Node 18 arose, with most agreeing to support it until Node 20 becomes Long-Term Support (LTS). Nevertheless, they also acknowledged that Node 20 might be preferable, especially if it simplifies things.
+
+**Interoperability with Other Clients:**
+There were concerns about the compatibility of Lodestar with other popular clients like Lighthouse, Prysm, and Nimbus. The fallback logic on the Lodestar Validator Client (VC) seemed to be a significant cause of incompatibility, as other VCs expect the beacon node to handle it.
+Nico highlighted that using Lodestar with Prysm might be challenging since Prysm employs a distinct API for communication.
+
+**Updates on the network worker thread.**
+There's a mention of adjusting memory by bumping the "new space," which impacts the event loop.
+
+**Performance Issues:** A memory leak was identified, which led to exploring various solutions. There's an experiment to deploy with the "new space update" on version 20 to see if it offers a solution.
+
+**Worker Threads vs. Child Process:** There's a debate about whether using worker threads or child processes would be more effective. Worker threads are suggested for short-lived, CPU-intensive tasks, while the network task in question is long-lived and I/O-intensive. Using child processes might lead to better OS resource allocation and prevent memory sharing with the main process.
+
+**Existing Tools:** Mention is made of NodeCluster, a tool which uses child processes. A suggestion to try this is made.
+
+**Desire for Understanding:** There's a quest for a deeper understanding of why worker threads might be superior or inferior to forks at a basic level.
+
+**Memory and IPC:** A point is raised about memory overhead with child processes and the possible increase in Inter-Process Communication (IPC) cost. However, it's also mentioned that, on Linux, the performance difference is hardly noticeable.
+
+**Event Loop Times:** Splitting tasks between threads reduces the event loop time, but doesn't necessarily improve API response times due to latency. This suggests that while individual loops perform better, the overall system doesn't see a significant boost.
+
+**Performance Expectations:** The introduction of worker threads aimed to improve performance. However, changes in the landscape, such as deterministic long-lived subnets, may have made the anticipated gains less noticeable.
+
+**Testing: There's consensus that more testing is required, especially under conditions with all subnets subscribed. The current test data may not reflect real-world performance.
+
+**Child Processes for Performance:** One participant highlights their experience using detached child processes in another project to maximize hardware performance. They emphasize the importance of using detached child processes without IPC connection for full-core utilization. They also mention using a third-party serialization library.
+
+**Action Points:**
+More testing is needed to gather data about performance benefits.
+An exploration of the differences between worker threads and fork processes is essential.
+Sharing of relevant implementation details is awaited.
+The conversation emphasizes the importance of deep understanding, thorough testing, and making informed decisions for optimal system performance.
+
+## Updates
+NC:
+- Met with the Prysm team for the ePBS. Progress is slow but tasks are being divided, and weekly meetings are established.
+- Started exploring the 6110 implementation on Lodestar. Recognized a dependency on the pubkey cache.
+- Refactoring needed for pubkey cache integration.
+- Current focus is on the PTC design.
+
+Lion:
+- Worked extensively on Whisk, discussing optimizations and security aspects.
+- Identified a potential optimization to reduce state size increase.
+- Furthered work on the devnet and addressed 'big boy' issues.
+
+Nazar:
+* Developed an EL provider proxy which assigns 100 ETH to any connected account.
+* Discovered that the prover wasn't working correctly due to Web3.js version 4.x's different RPC implementation.
+* A PR is in progress to make the provider compatible with Web3.js version 4.x.
+* Working on documentation and addressing an issue related to hiding simulation tests.
+
+Gajinder:
+* Worked on Verkle and successfully read local genesis after type adjustments.
+* Identified issues while attempting a sync with lighthouse.
+* Finished a PR about fee recipient and conducted mock tests.
+* Assisted EF developers in using Lodestar as a boot node.
+* Plans to address interop issues and continue working on syncing the verkle testnet.
+
+Nico:
+* Investigated worker threads vs. Child process for performance benefits.
+* Looked into boot node maintenance.
+* Addressed an issue about enabling/disabling doppelganger protection.
+* Plans include further research on state cache and reviewing code.
+
+Matt:
+* Addressed a bug in Ansible, updated dependencies.
+* Investigated a memory leak issue.
+* Updated BLST code in Lodestar. Noticed a 40% reduction in CPU usage.
+* Investigated new space and semi-space.
+* Aims to finalize ongoing work, address feedback from Ben, and work on deduplicate payloads.
+
+Tuyen:
+* Addressed an issue where Lodestar had more than the maximum peers due to only counting inbound connections.
+* Raised an issue with Nethermind syncing.
+* Worked on updating protobufs to protons in gossipsub.
+* Investigated a memory leak.
+* Plans to finalize the index Gossip queue and study Lighthouse's method of maintaining zero historical state.
+
+Cayman:
+* Worked with Alex from the libp2p team on the varint library.
+* Discussed strategies for using varint across various libraries and how to consolidate to a single implementation.
+* Achievements include:
+10x improvement in decoding speed.
+5x improvement in encoding speed.
+* The varint library accounts for only 3% to 5% of total CPU time, but Cayman believes there's potential for further optimization.
+* Cayman and Nazar examined the kind of JavaScript produced through TypeScript.
+* They decided to switch from ES 2019 to ES 2021 output.
+* This change addressed issues like the inefficient output for nullish coalescing.
+* Cayman observed that their current max mesh peer count was set to 9. The spec recommends a count of 12. They had previously reduced it from 12 to 9 due to performance issues.Cayman believes it's worth re-evaluating a return to 12, but emphasized the need for thorough testing before merging.
+* Plan to update to the latest version of LibP2P.
+* This update is crucial to incorporate all modifications and fixes in the Gossipsub library.
+* The latest LibP2P version is also necessary for testing YAMUX, which Cayman intends to resume.
+
+***
+
 # July 25, 2023 Planning and Standup Meeting
 Transcript: https://pastebin.com/1LkydEhH
 

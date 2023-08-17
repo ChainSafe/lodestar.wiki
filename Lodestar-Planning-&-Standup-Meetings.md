@@ -2,6 +2,127 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# August 15, 2023 Planning and Standup Meeting
+Transcript: https://pastebin.com/PPgaTfWK
+
+## Planning
+
+**Reprioritizing Yamux:** Yamux was initially deprioritized as Mplex was removed. However, there is an initiative by Pawan to reintegrate it. The team discussed the potential challenges and the need to reintegrate Yamux before the upcoming release. Reason for Change: It was mentioned that the older system (Mplex) was deprecated by lipp2p specs, making way for Yamux, which is touted to be better and faster. However, our specific implementation had issues, notably a potential memory leak.
+
+**Memory Leak in discv5:** There was mention of a discv5 memory leak. The connection or difference between this memory leak and the Yamux issue was clarified. Status: The memory leak issue was noted as something they wanted to work on previously, but other priorities kept pushing it aside.
+
+**Libp2p upgrade to 0.46:** There was an upgrade to libp2p, and the team discussed its relevance to the Yamux issue. It was stated that the upgrade unblocked Yamux's integration. Challenges: The team discussed the challenges of deprecating Mplex and whether the integration of Yamux should be expedited for v1.11. We will try to get it in depending on the results seen.
+
+**Holesky Testnet:** The speaker mentioned their focus on the Holesky testnet, emphasizing that the keys for it have been generated and uploaded for its Genesis. Infrastructure Challenges: It was noted that they plan to use 5,000 keys per server, a task never done before. The infrastructure team is prepared for potential breaks and might reduce the number of keys if issues arise.
+
+**Beacon Data Pruning:** A significant focus was given to dealing with finalized archived states in the beacon data. An issue was created just before the meeting to discuss potential pruning features, aiming to limit the growth of beacon data.
+
+**Boot Node CLI Command:** Update: There's a draft PR for a Lodestar boot node, which would simply run a discv5 server without running a full beacon node. The idea is to contribute to the boot node ecosystem, aiming for better distribution among different jurisdictions and providers.
+
+**Potential Features for v1.11:** Fork Choice Improvements: Tuyen was working on performance improvements in this area.
+Protons Upgrade: A mention of the Protons upgrade in Gossipsub which had been pending for a long time.
+
+**BLS (Boneh-Lynn-Shacham) Implementation:**
+A significant part of the meeting was devoted to discussing the integration of BLS, a cryptographic method, into their system. It's a large change, requiring meticulous review. Status: While promising metrics were observed, there's some apprehension about rolling it out without thorough testing and review.
+
+**Node Performance & Improvements:** Target Peers: Tuyen had plans to work on increasing target peers post the testing of the Protons feature.
+GC Time Reduction: Adjusting the 'new space' had resulted in reduced garbage collection time, impacting block times positively.
+
+**Issue of Aggregated Attestation Errors:** There had been observed errors in Lodestar beacon node's aggregated attestation.
+Status: Nico provided an update, and Nazar mentioned working on a PR that would enable different validator and beacon node combinations in simulation tests to detect if the aggregate isn't produced.
+
+## Updates
+Tuyen:
+* Bigboy Testnet Issue:
+Problem: Observed a long update head call taking up to eight seconds, resulting in a notably low number of peers.
+Cause: In the devnet test, many unfinalized proto nodes were detected, causing the updateHead call to grow exponentially. This was primarily due to excessive checks to verify if nodes shared the same finalized checkpoint.
+Solution: The main fix applied was within the 'node verify for head' which significantly reduced the time consumed. With the introduction of this fix, Tuyen believes the next version of Lodestar, when used on that testnet, won't reproduce the same problem.
+* Performance Improvement: Tracked votes by index to enhance the compute delta function.
+Results: While performance tests showed a 2x or 3x improvement, the mainnet node testing exhibited an even more remarkable 8x speed-up. The typical updateHead call duration reduced from 240 milliseconds to about 30-40 milliseconds. Tuyen requests reviews on this matter.
+* Protons Migration: Protobuf in gossipsub has been implemented by protobufs-js. There has been a plan to transition to protons, which was postponed. Current Status: Tuyen is now looking to implement this migration into the system and is currently testing it within a group.
+* Gossipsub Metrics Issue: A small PR in gossipsub intended to de-duplicate metrics. An earlier PR aimed to unbundle metrics, but it resulted in two validation phases: one in gossipsub and another at the application level. The naming of these metrics (like the count of invalid or valid messages) became confusing due to duplication.
+Solution: In Tuyen's PR, he proposes renaming metrics at the system level (perhaps as 'pre-validation result') to distinguish them from application-level results. This de-duplication is essential since running Lodestar with the latest gossipsub becomes unfeasible without this PR. He welcomes alternative suggestions and feedback on his proposed changes.
+* Index Gossip Queue: The queue's implementation has been merged. Tuyen is currently working on a PR to utilize this, marking the final PR for this work segment.
+
+Nico:
+* Nico investigated a problem related to Lighthouse and has documented his findings.
+* Nico updated the bootnodes. This involved pulling the latest changes and updating the hard-coded values, especially the ENRs (Ethereum Node Records) present in their code.
+* Nico addressed an issue in which the system didn't support the authorization header, or more precisely, basic authentication was not supported. This deviation from the specification was due to a bug in their past implementation. An observation was made: had they upgraded to NodeFetch version 3, they would've faced the same problem. Nico's solution was to build the header in advance since the fetch library doesn't do it by itself.
+* Nico has been exploring the transition of moving the network from being a thread to being a process. He managed to get it operational, but a new issue arose: after some time, the main thread stops receiving any message events. Nico has identified that there is a high volume of events being dispatched from the worker to the main thread, which could be causing this issue. He's unsure if it's a bug in the child process's execution or another issue, and he's currently focused on debugging this problem.
+
+Gajinder:
+* Gajinder has been focusing on the integration of "produce block V3." This new version serves as a unified API for both the execution block and the builder block. The main intent behind this development is to shift the race between the block builder and execution over to the beacon.
+* Challenges:
+- **Beacon Node URL Treatment**: Deciding if each beacon node URL should be treated distinctly or as fallbacks.
+- **Handling "Produce Block" Actions**: Issues arise especially if some URLs don't respond in time.
+- **Variability in Connections**: The connections of beacon nodes to builders can influence block optimization.
+- **Beacon URL Perspective**: Consideration on whether all beacon URLs should be seen as separate block producers and raced with a specific cutoff.
+* Fallback URL Racing Structure:
+- Gajinder was prompted about his opinions on this structure and its design trade-offs.
+- **Vouch's Strategy**: While Vouch races multiple beacon nodes to get the most optimal proposal, many validators usually link to a single node.
+- **Variation in Setup**: Different beacon node setups can have diverse builder attachments, affecting the block's value.
+- **Two-Second Cutoff Strategy**: A method where there's a two-second cutoff and then picking the first to resolve seems optimal. This might be beneficial even if the race is transferred to the beacon node.
+- **Publishing Blocks**: Broadcasting to all, as opposed to depending on a fallback system, might prove more efficient.
+* Proposed Solution:
+Gajinder is contemplating introducing a mechanism where:
+  - The HTTP client will race all URLs with a specified cutoff and timeout.
+  - This would provide a generic interface for any calls they'd want to execute in this mode.
+
+N.C.:
+* ePBS Discussion:
+   - N.C. and the team last week concentrated on the design of the inclusion list for ePBS.
+   - Various inclusion list designs exist:
+     - Forward inclusion list
+     - Same slot or same block design
+     - Top of block
+     - Bottom of block
+   - Despite these variations, when it comes to the engine API, most of these designs have similar specifications.
+   - N.C. documented these specifications and offered to share the link for others to review.
+**Validator and Builder Spec:**
+   - The team from Prysm is still contemplating and delving into many intricate details that need to be addressed.
+**Analysis on 6110 - Pubkey Cache in Lodestar:**
+   - N.C. analyzed the pubkey cache in Lodestar's current codebase.
+   - Personal Opinion:
+     - N.C. believes that there's no requirement for the unfinalized index to pubkey cache. The rationale is:
+       - The beacon API doesn't use the index to pubkey. Instead, it uses pubkey to index.
+       - For any use cases that leverage index to pubkey, it always mandates an active validator, rendering the unfinalized cache unnecessary.
+   - Feedback:
+     - N.C. acknowledged comments from Gajinder, particularly one pointing towards non-finality. This aspect still requires some thought.
+     - N.C. is looking forward to receiving more insights from Lion regarding the pubkey cache design.
+     - Once a consensus on the design is achieved, N.C. plans to commence with coding.
+
+Cayman:
+* Libp2p Update: Cayman successfully updated libp2p to its latest version during the past week. The update primarily involved a significant amount of package renaming.
+* A notable change in the update is that js-libp2p has transitioned to a monorepo. Consequently, all the relevant content is now housed within the libp2p/jslib2p repository.
+* Exceptions include ChainSafe maintained packages such as gossipsub, noise, and yamux.
+* Impact of Libp2p Update: The update to libp2p has paved the way for Tuyen to proceed with tasks associated with gossipsub and yamux, as well as other upgrades. The team was previously unable to upgrade certain dependencies due to the breaking changes present. Upgrading libp2p was a necessary precursor to address those.
+* Boot Node CLI Command: Cayman introduced a boot node CLI command during the past week. While the command is currently functional, Cayman wishes to conduct further refinements. He is particularly interested in streamlining the initialization processes for both the beacon node CLI and the boot node. Cayman aims to complete the enhancements on this feature in the coming week.
+* Investigation into Yamux: Cayman expressed concerns over the performance of Yamux, which, in his observation, is lagging behind Mplex.
+The performance differential is roughly in the range of 5% to 10%. In order to enhance Yamux's performance, Cayman has been incorporating several tweaks, paralleling those used in Mplex. However, he has yet to achieve a comparable performance between the two in initial tests.
+* Memory Leak Issue: Cayman identified a potential memory leak during his comparison tests.After conducting a heap snapshot, he encountered challenges in viewing the snapshot. The sole tool Cayman is aware of for visualizing heap snapshots is Chrome DevTools. However, it seems unresponsive, getting stuck in the "building the dominator tree" phase. A suggestion was made to try using Brave DevTool, which had previously been effective when Chrome DevTool was not.
+
+Nazar:
+* Prover with Web3.js 4: Nazar dedicated his efforts last week to refine Prover to make it compatible with the Web3.js 4 version.
+During the process, he encountered some problems and subsequently opened a PR to address and rectify these issues. With the corrections in place, Prover is now functioning smoothly.
+* Bug in Browser Logger: While working on Prover, Nazar identified a glitch in the browser logger, which rendered it incapable of logging anything within the browser. He successfully rectified this error.
+* Unit Testing for Logger: Nazar observed that there was an absence of unit tests for various logger components, such as the environment logger and browser logger. He identified this gap as a potential reason why the aforementioned bug in the browser logger went unnoticed initially. To rectify this oversight, he has written unit tests explicitly for the logger package.
+* Lightclient Demo PR: Nazar completed the Lightclient demo PR, which is now primed for review. This version uses Prover instead of directly employing the Light client. He extended an invitation for anyone available to review the PR.
+* Decoupling in Simulation Test: Currently, Nazar is engrossed in a PR that seeks to segregate the beacon and validator within the simulation test. This move aims to introduce flexibility, allowing for the interchange of execution beacon and validator in the simulation test, much like how execution and content can currently be mixed. Nazar anticipates wrapping up this PR shortly, as it is nearing its completion.
+* Upcoming Work - Integration with MetaMask: Nazar shared his plans for the forthcoming week, which primarily revolve around integrating with MetaMask. He mentioned that he had previously commenced work on a draft related to this integration. Consequently, he already possesses some groundwork that he can expand upon. His objective is to finalize this draft and produce an initial demo that showcases Prover's functionality within MetaMask.
+
+Matt: 
+* BLST PR and Loadstar: Matt completed the blast PR and incorporated it into loadstar. All pending PRs in the blast repo received approval and are only waiting on CI and a few other processes.
+* Metrics in Lodestar: Noted a performance decrease in Lodestar when it ran with four LibUV threads due to an insufficient number of worker threads. Once the number of worker threads was adjusted to match, the performance noticeably improved, though not drastically.
+Several metrics, including aggregated keys, signature sets, block epoch transition times, and block production times, showed improvement. A few metrics worsened slightly, but overall, the changes seem either neutral or slightly beneficial.
+CPU usage decreased by 30%, providing more resources for other tasks, even though memory usage increased slightly.
+* Garbage Collection and New Space: Matt experimented with different settings related to garbage collection and found that increasing the new space leads to better performance. He plans to deploy another version to validate his findings and ensure the assumptions are accurate, particularly regarding the performance impact of setting garbage collection limits higher than necessary.
+* Research on Error Zero: Matt conducted research on GitHub to understand the root of the "error zero." He suspects the issue might arise from serialization/deserialization in cache management during the startup phase. Matt posted some of his findings on Discord for reference and will continue investigating this lead.
+* Work on Blinding Blocks: Matt reviewed Blind's suggestions for updating blinding blocks and is working on integrating these ideas into his branch. He plans to start with unit tests for transition functions, then incrementally work on the more complex aspects.
+* Feedback Request: Matt seeks feedback on the metrics of feature two to ensure he's focusing on the right aspects. He expressed a desire for candid feedback to better his understanding and asked for collaborative insights from his team.
+* Infrastructure: In the context of utilizing feature groups for testing, Matt has been using three feature groups, but feels he might be monopolizing them. He plans to release some of these groups now that he's collected sufficient data.
+
+***
+
 # August 8, 2023 Planning and Standup Meeting
 Transcript: https://pastebin.com/tiTnAVVJ
 

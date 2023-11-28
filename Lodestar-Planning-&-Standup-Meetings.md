@@ -2,6 +2,87 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# November 28, 2023 Planning and Standup Meeting
+
+## Planning
+
+The planning meeting focused on addressing performance concerns and setting goals for upcoming Objectives and Key Results (OKRs). Key points discussed included:
+
+- **Performance and Future Requirements**: Discussion on how Ethereum roadmap and evolving specifications might affect Lodestar's performance. Current performance is within acceptable limits, but future updates might increase requirements.
+- **Metrics and Iterative Improvement**: Emphasized the importance of having good metrics, especially performance-oriented metrics, for iterative improvement.
+- **Deneb Hard Fork**: Discussed the need for metrics related to the Deneb hard fork, acknowledging a lack of insight into how this would affect the node's runtime.
+- **Garbage Collection Concerns**: Discussion on the importance of monitoring garbage collection metrics, particularly spikes in port condition and their impact.
+- **Debugging and Tooling**: Highlighted the need for effective debugging tools for understanding memory usage spikes and main thread performance.
+- **Actionable Goals**: Consensus on setting actionable goals for performance improvement, focusing on developing tooling for diagnosis and incorporating these goals into the OKRs.
+
+## Updates
+Matt:
+- **Documentation Update**: Completed a documentation update and planned to run a verification script against the Light client example.
+- **Debugging BLAST Memory Usage**: Investigating memory usage of individual objects in BLAST, which are heavier than in the existing library.
+- **Heap Debug Research**: Researching GDB for heap debugging to understand heap dump contents, addressing memory usage concerns.
+- **Level DB PR and Race Condition**: Addressing a race condition discovered during publishing of the Level DB PR, which was not detected in unit testing but appeared in Electron testing.
+- **Goals for the Week**: Aims to respond to PR comments, continue heap debugging research, resolve the Level DB race condition, and potentially collaborate with Cayman on reviewing Quinn project aspects.
+
+Nico:
+- **Packaging Solutions Research**: Investigated different solutions to compile binaries on GitHub without ARM runner support. However, no successful solution has been found yet.
+- **Tasha Package Evaluation**: Examined the Tasha package, previously mentioned by Cayman, as a potential solution. Despite its recent deprecation, it's considered a better option than its replacement. Nico plans to review the Tasha code in-depth and potentially discuss its long-term viability with the package author.
+- **Ethereum on ARM Solution**: Explored how Ethereum on ARM currently handles Loadstar releases. They publish new packages for each release, including DBN packages, using Kasha on an ARM server. Nico has contributed updates to their repository to streamline this process. The goal is to simplify their workload by enabling Loadstar to publish binaries directly, eliminating the need for Ethereum on ARM to run the script for Loadstar in future releases.
+- **General Activities**: In addition to this research, Nico also addressed various issues and conducted code reviews.
+- **Ethereum on ARM's Current Process**: They currently run a script in their repository to build and publish Loadstar binaries using the Kasha package. This process is executed on an ARM server. Nico has updated this process to ensure efficiency and correctness. The aim is for Loadstar to take over binary publication to reduce the workload for the Ethereum on ARM team.
+
+Lion:
+- **Published EIP-6914 Document**: Successfully published the EIP 6914 document, with input and comments from the team.
+- **Blob Sharing Protocol**: Released the Blob sharing protocol spec, developed in collaboration with Dankrad. The protocol promises a trustless solution, and Lion plans to implement it when time permits.
+- **Max Effective Balance Work**: Plans to resume work on the max effective balance feature, especially in light of the upcoming Electro hard fork.
+- **Slashing Risks Analysis**: Prepared a document analyzing slashing risks, which he discussed during the team retreat. Lion is now taking a mathematical approach to this analysis and is keen to receive feedback from the team. 
+- **Consolidation Challenges**: Addressing challenges related to consolidation, which has received mixed responses. Lion anticipates this will be a complex and time-consuming task.
+- Worked with Jimmy at Lighthouse to implement a light client server. We are 1 of 9 PRs merged.
+
+Tuyen:
+- **Validator Generation and Flare CLI**: Attempted to generate a larger validator set for testing, but faced challenges due to the time required. Also used the Flare CLI to simulate validator slashing and discovered a bug related to block production when handling a large number of attestations and slashings. A fix has been identified but needs further review.
+- **Memory Leak in Network Thread**: Submitted a pull request to address a memory leak in the network thread. The tests are close to completion and the PR is pending review.
+- **Shuffling PR Testing**: Tested the shuffling pull request and found it to perform comparably to the current unstable version. This testing is part of the ongoing historical stack work and is crucial for future development.
+
+NC:
+- **Benchmarking for 6110 Pubkey Cache**: Published the initial benchmark results for the 6110 pubkey cache improvements. Adjustments were made based on the findings, and the benchmark was shared in the PR comments for further opinions and feedback.
+
+- **Implementation for DevNet 12**: Started working on implementing the addition of the consensus block value to the produce block v3 endpoint. This feature is critical for the upcoming DevNet 12, which is scheduled to take place in approximately three days. The implementation process revealed a significant overlap with the rewards API, suggesting that once the current task is complete, the rewards API implementation would be more straightforward.
+
+Nazar:
+1. **Core Dump in CI Server**:
+   - Successfully merged a PR that enables core dump storage on the CI server.
+   - If there are any segmentation fault errors on the CI server, core dump files will now be attached as PR artifacts.
+   - Team members are encouraged to download these artifacts and share them on Discord for further investigation.
+   - This approach was adopted due to the difficulty in manually detecting core dumps during trials.
+
+2. **Investigation of Slow Block Production**:
+   - Ongoing investigation into the causes of slow block production, particularly when it exceeds 1 second.
+   - Preliminary findings suggest the delay isn't due to the speed of the builders or execution APIs. Instead, it may be related to the sequence of execution, where the process waits for one execution before moving to the builder.
+   - The issue doesn't occur uniformly across all servers but is limited to a few.
+   - Creating initial benchmarks for block production to serve as reference points for future performance assessments.
+   - Plans to open a draft PR and test on servers, although the exact cause of the slowdown is still under investigation.
+
+Cayman:
+1. **SSC API Refactoring**:
+   - Currently at the halfway point of the refactoring process.
+   - Completed route definition refactoring for all endpoints except validator and key manager ones.
+   - Plans to implement changes across all call sites once these remaining endpoints are refactored.
+   - Future work includes enhancing tests and making request/response/header validation more robust.
+
+2. **Collaboration with Libp2p**:
+   - Working with Alex from Libp2p on improvements for the upcoming 1.0 release of Js-libp2p.
+   - Key performance enhancements include:
+     - Reduction of buffer copies in the stack.
+     - Elimination of one round trip in session establishment.
+     - Halving the time to first byte for a peer, as observed in tests.
+
+3. **Quinn JS Binding Scaffold Project**:
+   - Created a scaffold project for Quinn JS binding.
+   - Intends to share this with Matt for further development.
+
+
+***
+
 # August 15, 2023 Planning and Standup Meeting
 Transcript: https://pastebin.com/PPgaTfWK
 

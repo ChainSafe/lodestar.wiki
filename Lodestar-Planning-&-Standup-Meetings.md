@@ -128,6 +128,66 @@ Lion:
   - Large node operators could potentially scale down the number of beacon nodes they're running.
   - Clustering by a factor of 100 would significantly reduce the network burden.
 
+Matt:
+- **PR for Race Condition Fix**:
+  - Posted a PR to fix a race condition that appeared in Electron during package publishing.
+  - It was a simple issue of an asynchronous function hidden in synchronous constructors.
+
+- **Native Heap Analysis**:
+  - Explored various tools for native heap analysis, including Valgrind, Massive, and GDB.
+  - Settled on Heaptrack, which works well for both C++ and Rust.
+  - Documented the process of using Heaptrack for analyzing memory usage, which includes creating flame graphs.
+
+- **Analysis on Lodestar Unstable**:
+  - Ran Heaptrack on Lodestar Unstable to identify components contributing to RSS.
+  - Found that BLST points, node internals, and LevelDB are major contributors.
+  - The analysis provided insights but more work is needed to fully understand memory usage.
+
+- **Debugging BLST Rebuild**:
+  - Detected a segmentation fault in the BLST rebuild and identified its cause.
+  - Working on a fix for the issue, which stemmed from the structure of a function/class.
+
+- **Heap Dumps Analysis**:
+  - Analyzed heap dumps provided by Nazar, focusing on tracking function pointers and memory addresses.
+  - Using LDB for analysis, which has a steep learning curve.
+  - Writing documentation on how to analyze core dumps.
+
+Nazar:
+- **Benchmark Performance Analysis**:
+  - Investigated the performance of phase zero block attributes.
+  - Added numerous metrics to block production processes for detailed step-by-step measurement.
+  - Concluded that phase zero attributes are not the primary contributors to block production time.
+  - A PR related to this analysis has been approved and will be merged soon.
+
+- **Migration of Proverbs Tests to Vitest**:
+  - Preparing to migrate Proverbs tests to Vitest, with an emphasis on browser-based testing.
+  - This migration will facilitate easier transfer of other tests in the future.
+  - An older PR in this regard is being finalized for regression fixes and updates.
+
+- **Upcoming Work**:
+  - Planning to open additional PRs next week, focusing on unit tests for other packages.
+  - Will address other high-priority issues as they arise.
+
+- **Segmentation Fault (Segfault) Issues**:
+  - Shared insights from the Vitest community and Matthew regarding segfaults in projects using native code.
+  - The problem may relate to thread implementation details in Node.js.
+  - Suggested moving from threads to child process forks for better stability with native code.
+  - Plans to share a discussion thread for further examination and potential solutions.
+
+Nico:
+- **Debugging Depth Node Issues**:
+  - Resolved an issue with Key Manager API not returning proper responses, which disrupted synchronization between validator keys and web3 signer keys.
+  - Fixed a minor issue where duties were not being deleted upon key deletion.
+
+- **Synchronization of Local and Remote Signer Keys**:
+  - Explored native implementation for syncing local public keys with remote signer keys.
+  - Noted that third-party solutions typically use scripts or services for this purpose, questioning the necessity of a native implementation.
+  - Related discussion in the Loadstar help channel about maintaining sync.
+
+- **Improvements and Reviews**:
+  - Made minor fixes and log improvements.
+  - Reviewed Luca's PR for voluntary exit, noting a useful refactor for the web3 signer that can be leveraged in tests.
+  - Continued work on the Server implementation refactoring for SSZ, with some aspects still pending and cleanup required.
 
 ***
 
@@ -208,67 +268,6 @@ Cayman:
 3. **Quinn JS Binding Scaffold Project**:
    - Created a scaffold project for Quinn JS binding.
    - Intends to share this with Matt for further development.
-
-Matt:
-- **PR for Race Condition Fix**:
-  - Posted a PR to fix a race condition that appeared in Electron during package publishing.
-  - It was a simple issue of an asynchronous function hidden in synchronous constructors.
-
-- **Native Heap Analysis**:
-  - Explored various tools for native heap analysis, including Valgrind, Massive, and GDB.
-  - Settled on Heaptrack, which works well for both C++ and Rust.
-  - Documented the process of using Heaptrack for analyzing memory usage, which includes creating flame graphs.
-
-- **Analysis on Lodestar Unstable**:
-  - Ran Heaptrack on Lodestar Unstable to identify components contributing to RSS.
-  - Found that BLST points, node internals, and LevelDB are major contributors.
-  - The analysis provided insights but more work is needed to fully understand memory usage.
-
-- **Debugging BLST Rebuild**:
-  - Detected a segmentation fault in the BLST rebuild and identified its cause.
-  - Working on a fix for the issue, which stemmed from the structure of a function/class.
-
-- **Heap Dumps Analysis**:
-  - Analyzed heap dumps provided by Nazar, focusing on tracking function pointers and memory addresses.
-  - Using LDB for analysis, which has a steep learning curve.
-  - Writing documentation on how to analyze core dumps.
-
-Nazar:
-- **Benchmark Performance Analysis**:
-  - Investigated the performance of phase zero block attributes.
-  - Added numerous metrics to block production processes for detailed step-by-step measurement.
-  - Concluded that phase zero attributes are not the primary contributors to block production time.
-  - A PR related to this analysis has been approved and will be merged soon.
-
-- **Migration of Proverbs Tests to Vitest**:
-  - Preparing to migrate Proverbs tests to Vitest, with an emphasis on browser-based testing.
-  - This migration will facilitate easier transfer of other tests in the future.
-  - An older PR in this regard is being finalized for regression fixes and updates.
-
-- **Upcoming Work**:
-  - Planning to open additional PRs next week, focusing on unit tests for other packages.
-  - Will address other high-priority issues as they arise.
-
-- **Segmentation Fault (Segfault) Issues**:
-  - Shared insights from the Vitest community and Matthew regarding segfaults in projects using native code.
-  - The problem may relate to thread implementation details in Node.js.
-  - Suggested moving from threads to child process forks for better stability with native code.
-  - Plans to share a discussion thread for further examination and potential solutions.
-
-Nico:
-- **Debugging Depth Node Issues**:
-  - Resolved an issue with Key Manager API not returning proper responses, which disrupted synchronization between validator keys and web3 signer keys.
-  - Fixed a minor issue where duties were not being deleted upon key deletion.
-
-- **Synchronization of Local and Remote Signer Keys**:
-  - Explored native implementation for syncing local public keys with remote signer keys.
-  - Noted that third-party solutions typically use scripts or services for this purpose, questioning the necessity of a native implementation.
-  - Related discussion in the Loadstar help channel about maintaining sync.
-
-- **Improvements and Reviews**:
-  - Made minor fixes and log improvements.
-  - Reviewed Luca's PR for voluntary exit, noting a useful refactor for the web3 signer that can be leveraged in tests.
-  - Continued work on the Server implementation refactoring for SSZ, with some aspects still pending and cleanup required.
 
 ***
 

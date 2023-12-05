@@ -1,5 +1,134 @@
 The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm Universal Standard Time. These meetings allow the team to conduct release planning, prioritise tasks, sync on current issues, implementations and provide status updates on the Lodestar roadmap.
 
+***Note that these notes are transcribed and summarized by AI language models and may not accurately reflect the context discussed.***
+
+***
+
+# December 5, 2023 Planning and Standup Meeting
+
+## Planning
+
+**Topic: Invalid State Root Issue Analysis**
+
+- **Issue Overview**: During the weekend, an issue was encountered with the invalid state root in block proposals. This involved two types of blocks: one from the builder and the other from execution.
+- **Block Publishing Discrepancy**: When the builder block failed to build, the execution block was chosen, signed by the validator, and submitted for publishing. However, there was a mismatch between the state root at publishing and the calculated state root.
+- **Initial Assessment**: The issue initially seemed related to state transition but was later identified as a change in block hash during serialization between the validator and the beacon node.
+- **Investigative Approach**:
+  - Observed that the block produced at the beacon had a different hash root compared to what appeared at the validator.
+  - It was theorized that the body root was incorrect, which led to the state root mismatch.
+- **Resolution Steps**:
+  - Introduced patches to take a hash tree root of the execution body immediately upon receipt, even before sending it for state transition computation.
+  - Added caching for the body root hash to ensure consistency across computations.
+  - Implemented additional logging for the body root, the block hash calculated by the beacon, and the block hashes signed by the validator.
+- **Outcome**: These changes provide a robust logging trail for any future occurrences of similar issues, enabling more efficient debugging and resolution.
+  - As of standup, this issue has not been seen again.
+  - `min-bid` lowered could be a reason why, but we should reinstate 0.07, give it a few days of observation and release the patch.
+  - There have been deployments where the builder block consistently errors, triggering fallbacks. This issue was observed on Holesky, where a produced blinded block version was running instead of produced block V3.
+  - If such errors occurred, they would manifest as mismatches in the roots because the full block is reconstructed from the local cache when published through the published blinded block.
+  - Theory: The error might only occur when the fallback is triggered. For instance, when a builder block request fails, it falls back to another block type.
+  - This issue was not observed in some deployments where only local blocks were used without a builder connected.
+  - Devnet 11: The flow being discussed was operational on DevNet 11 for an extended period. Despite frequent builder errors, the specific issue never surfaced there.
+  - The plan is to monitor the issue starting today, with a decision to be made by Friday on whether to push out the patch. If no incidents are observed by then, the issue could be considered resolved.
+
+**Patch Release Planning**:
+  - Infrastructure teams will be brought in to monitor the situation. The intention is to release a patch on Friday, incorporating several suggested fixes.
+  - Additional suggestions for the patch include addressing the Auth headers encoding issue raised by Jacob. This requires review before inclusion.
+
+**Latest Gossipsub Version**: The recent version of Gossipsub (version 10) may potentially resolve the memory leak issue.
+- **Heap Snapshots Analysis**: After examining different heap snapshots, it appears that the leak may originate from the outbound stream within Gossipsub.
+- **ES-Lint Fix**: A recent PR addressed an ES-Lint issue by catching an error during the closure of outbound streams. This fix is believed to address the memory leak by ensuring proper removal of peer-related streams from the peer map.
+- **Draft PR for Confirmation**: A draft PR is in place to validate this fix. It requires time to conclusively prove its effectiveness.
+- **Awaiting Confirmation**: If the fix proves successful, it could be included in a hotfix version.
+
+## Updates
+
+Tuyen:
+- **PR Merges**: Successfully merged PRs to improve process slashing and implement a shuffling cache, which is part of the n-historical state project.
+
+- **Historical State Work**: Progressing on a method to persist only one checkpoint state per epoch, work is ongoing.
+
+- **Invalid State Root Issue Investigation**:
+  - Deployed a MEV boost hardcoded version to always return no min-bid received, mimicking their setup.
+  - Despite the deployment on mainnet, the invalid state root issue did not occur, continuing the investigation.
+
+- **Memory Leak Investigation**:
+  - Identified that `streamsOutbound` was holding a significant amount of memory.
+  - Observed that streams outbound might not be removed properly from peers.
+  - Noted that the latest gossipsub version addressed this issue.
+
+- **Additional Work**: Created a PR to track the input generation step.
+
+Gajinder:
+- **Invalid Proposals Issue**: Focused on resolving the issue with invalid proposals on the engine.
+
+- **DevNet Twelve Performance**:
+  - Successfully participated in DevNet Twelve, featuring the new format of Blobsidecars with inclusion proofs instead of signed Blobsidecars.
+  - The builder flow is functioning well in this new setup.
+
+- **Hive Test Results**:
+  - Mario from Hive conducted tests against the build, with most sanity cases passing.
+  - Identified few edge cases related to the equivocation of Blobsidecars.
+  - Lion's suggestion on the PR about not accepting new sidecars could potentially resolve some issues.
+  - Another noted issue is the late gossiping of Blobsidecars in the block, currently only waiting for 4 seconds as per the PR.
+
+NC:
+- **Consensus Block Value for Produce Block V3**:
+  - Completed implementation and received a review from Gajinder.
+  - Identified some ambiguities in the API spec, which requires clarification from the API discord channel.
+
+- **Rewards API Development**:
+  - Progress made on the Rewards API, but currently on hold due to the need for API spec clarification.
+
+- **Reorganizing Late Blocks**:
+  - Spent time understanding the spec for reorganizing late blocks.
+  - Initially planned to start working on it later this week, but this may depend on the progress with the Rewards API and spec clarifications.
+
+Cayman:
+- **Js-libp2p 1.0 Integration**:
+  - Actively working on integrating Js-libp2p 1.0.
+  - Inadvertently addressed a memory leak by adding more Linter rules to gossipsub.
+  - Collaborating with Alex to debug some persisting issues, likely related to noise.
+
+- **SSZ API Progress**:
+  - Making significant progress with Nico on the SSZ API.
+  - Most route definitions have been transitioned; only the key manager routes remain.
+  - Approximately 50% completion on the project.
+  - Next steps involve tweaking tests and updating client call sites.
+
+- **Exploring ChatGPT Plugins**:
+  - Experimented with Chat GPT and its plugins, particularly the 'ask the code' plugin.
+  - Successfully used the plugin to query information about the Beacon Chain class in Lodestar.
+  - Suggests the potential utility of the plugin for querying Consensus specs, Lighthouse, and other projects.
+
+Lion:
+- **EIP-7549 Proposal**:
+  - Proposed EIP-7549 to move the index from the Attestation data to the Attestation body.
+  - The change significantly reduces the padding cost (64 times cheaper) and network complexity.
+  - This simplifies processes for beacon nodes by reducing the number of signatures they need to check.
+
+- **Max Effective Balance (MaxEB) Design Suggestion**:
+  - Francesco, a consensus researcher at EF, proposed a simpler design for MaxEB.
+  - Instead of consolidating stakes, introduced a new concept called a "cluster."
+  - Entities can register as a cluster and aggregate their signatures, sending only one aggregate signature to the network.
+  - This approach simplifies network complexity without consolidating state size.
+  - The main goal of MaxEB is to allow single slot finality by reducing computational and networking costs.
+
+- **Clustering Concept Explained**:
+  - Clustering is about reducing the number of attestations sent to the network.
+  - It involves entities forming clusters and agreeing to aggregate their signatures.
+  - This does not impact the state size, focusing more on operational efficiency.
+
+- **Compounding and Clustering Impacts**:
+  - Discussed the impact of compounding rewards and the difference it makes.
+  - The compounding effect may not be as significant, especially when considering the frequency of compounding.
+  - Clustering at the network level is expected to have minimal negative impacts.
+  - Benefits of clustering include reduced operational costs and the facilitation of single slot finality.
+
+- **Operational Changes with Clustering**:
+  - Large node operators could potentially scale down the number of beacon nodes they're running.
+  - Clustering by a factor of 100 would significantly reduce the network burden.
+
+
 ***
 
 # November 28, 2023 Planning and Standup Meeting
@@ -80,6 +209,66 @@ Cayman:
    - Created a scaffold project for Quinn JS binding.
    - Intends to share this with Matt for further development.
 
+Matt:
+- **PR for Race Condition Fix**:
+  - Posted a PR to fix a race condition that appeared in Electron during package publishing.
+  - It was a simple issue of an asynchronous function hidden in synchronous constructors.
+
+- **Native Heap Analysis**:
+  - Explored various tools for native heap analysis, including Valgrind, Massive, and GDB.
+  - Settled on Heaptrack, which works well for both C++ and Rust.
+  - Documented the process of using Heaptrack for analyzing memory usage, which includes creating flame graphs.
+
+- **Analysis on Lodestar Unstable**:
+  - Ran Heaptrack on Lodestar Unstable to identify components contributing to RSS.
+  - Found that BLST points, node internals, and LevelDB are major contributors.
+  - The analysis provided insights but more work is needed to fully understand memory usage.
+
+- **Debugging BLST Rebuild**:
+  - Detected a segmentation fault in the BLST rebuild and identified its cause.
+  - Working on a fix for the issue, which stemmed from the structure of a function/class.
+
+- **Heap Dumps Analysis**:
+  - Analyzed heap dumps provided by Nazar, focusing on tracking function pointers and memory addresses.
+  - Using LDB for analysis, which has a steep learning curve.
+  - Writing documentation on how to analyze core dumps.
+
+Nazar:
+- **Benchmark Performance Analysis**:
+  - Investigated the performance of phase zero block attributes.
+  - Added numerous metrics to block production processes for detailed step-by-step measurement.
+  - Concluded that phase zero attributes are not the primary contributors to block production time.
+  - A PR related to this analysis has been approved and will be merged soon.
+
+- **Migration of Proverbs Tests to Vitest**:
+  - Preparing to migrate Proverbs tests to Vitest, with an emphasis on browser-based testing.
+  - This migration will facilitate easier transfer of other tests in the future.
+  - An older PR in this regard is being finalized for regression fixes and updates.
+
+- **Upcoming Work**:
+  - Planning to open additional PRs next week, focusing on unit tests for other packages.
+  - Will address other high-priority issues as they arise.
+
+- **Segmentation Fault (Segfault) Issues**:
+  - Shared insights from the Vitest community and Matthew regarding segfaults in projects using native code.
+  - The problem may relate to thread implementation details in Node.js.
+  - Suggested moving from threads to child process forks for better stability with native code.
+  - Plans to share a discussion thread for further examination and potential solutions.
+
+Nico:
+- **Debugging Depth Node Issues**:
+  - Resolved an issue with Key Manager API not returning proper responses, which disrupted synchronization between validator keys and web3 signer keys.
+  - Fixed a minor issue where duties were not being deleted upon key deletion.
+
+- **Synchronization of Local and Remote Signer Keys**:
+  - Explored native implementation for syncing local public keys with remote signer keys.
+  - Noted that third-party solutions typically use scripts or services for this purpose, questioning the necessity of a native implementation.
+  - Related discussion in the Loadstar help channel about maintaining sync.
+
+- **Improvements and Reviews**:
+  - Made minor fixes and log improvements.
+  - Reviewed Luca's PR for voluntary exit, noting a useful refactor for the web3 signer that can be leveraged in tests.
+  - Continued work on the Server implementation refactoring for SSZ, with some aspects still pending and cleanup required.
 
 ***
 

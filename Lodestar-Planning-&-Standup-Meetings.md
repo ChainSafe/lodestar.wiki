@@ -4,6 +4,188 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# January 16, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6274
+
+## Planning and Discussions
+**Version 1.14 Release**
+   - Completion of v1.14 release.
+   - Pending announcement and documentation update needed for last-minute builder boost factor inclusions.
+
+**Planning for v1.15**
+   - Suggestions for v1.15 release contributions.
+   - Aim to release in about two weeks.
+   - Tag potential items for v1.15 and discuss asynchronously if needed.
+
+**Discussion on Builder Selection Query Parameter**
+
+*Context and Current Implementation*
+- The team discussed the **current use** of the builder selection query parameter in beacon nodes.
+- This parameter **enforces old behavior** and works alongside the builder boost parameter for selecting builders.
+- It's particularly relevant when **no viable builder block** is available, allowing the system to error out instead of providing an execution block.
+
+*Debate on Removal*
+- The main focus was whether to **keep or remove** this additional parameter.
+- Given the new builder boost functionality and spec compliance, the team deliberated on its **continued necessity and utility**.
+
+*Use Cases and Impact on DVT*
+- Examined specific **use cases for DVT (Distributed Validator Technology)**.
+- Discussed potential shifts in handling execution blocks, especially when a builder block request is not viable.
+- Middleware solutions like Charon or SSV nodes might need to **locally reject such blocks**.
+
+*Exception Scenarios*
+- The parameter currently allows for two **exception scenarios**:
+    1. **Execution only block**: Errors if there's a viable builder block but no viable execution block.
+    2. **Builder only block**: Errors if there's a viable execution block but no viable builder only block.
+
+*Specification Compliance*
+- Noted that with default builder selection (max profit and set builder boost parameters), the system **remains spec compliant**.
+
+*Conclusion and Next Steps*
+- No final decision was made on the **removal of the builder selection query parameter**.
+- Highlighted the need for **further evaluation** of its impact in light of new functionalities and spec compliance.
+
+The discussion reflects the team's commitment to balancing system functionality with evolving requirements and specifications, ensuring alignment with overall goals and user needs.
+
+**Handling Builder Boost Zero Parameter**
+
+*Overview of Builder Boost Zero Parameter*
+- Focused on the **implementation specifics** of the builder boost zero parameter in beacon node operation.
+- Key in determining how the node **selects blocks** under specific conditions.
+
+*Implementation Challenges*
+- Discussed the beacon node's behavior when a **validator passes a boost factor of zero**.
+- This scenario implies the node should always select the local block, effectively **skipping value comparison** with builder blocks.
+
+*Current System Behavior*
+- Currently, the beacon node **waits for the resolution of two promises** (local and builder) before making a comparison.
+- With a builder boost of zero, this comparison becomes redundant as the local block would always be preferred.
+
+*Proposal for Early Resolution*
+- Suggestion to **modify the system** for an early resolution in cases of builder boost zero.
+- This would involve the node producing a block immediately once the local promise resolves, **without waiting for the builder promise**.
+
+*Concerns and Considerations*
+- Discussed the efficiency of the current system for this scenario and the need for a **new approach**.
+- Raised concerns about potential **complications** in introducing new logic and maintaining system simplicity.
+
+*Decision and Next Steps*
+- Agreed on further investigation and potential iterations on the race helper function to efficiently handle the builder boost zero parameter.
+- Aim to refine the system to accommodate this scenario, ensuring overall functionality and system integrity.
+
+*Potential Use of RxJS*
+   - Suggestion to use RxJS for timing issues and race conditions in builder flow.
+   - Decision to focus on existing solutions for efficiency and maintainability.
+
+*Decision on Builder Selection Parameter*
+   - Agreement to keep the builder selection parameter for now.
+   - Consideration for retiring it if it becomes a hindrance or redundant.
+
+*Further Iterations on Race Helper Function*
+   - Agreement to iterate further on the race helper function.
+   - Focus on efficient handling of builder boost zero parameter.
+
+**Status of Historical State Regeneration**
+- Completed implementation of the historical state regeneration feature.
+- Currently blocked by an issue with Level DB.
+- A lack of response on a blocking pull request (PR) submitted to Level DB.
+- No communication from the Level DB team for a month.
+- Intend to reach out to the Level DB team again, informing them of the decision to fork.
+- The approach aims to unblock the impasse and progress with the historical state regeneration feature.
+
+**Discussion on Increasing Peer Count to 100**
+- Question raised about whether the issue in gossipsub version 1.10 has resolved the libp2p peer count.
+- The problem involved having more peers than necessary, acting as a blocker for the increase in peer count.
+- Peer Rotation in libp2p 1.0: Observed smaller peer rotation in the libp2p 1.0 branch.
+- Quicker peer rotation previously led to spikes in peer count.
+- Newer branch showed longer peer connections with fewer disconnects and reconnects.
+- Suggested testing the increase to 100 peers on the new branch.
+- Noted that the branch is nearly ready for merging, with only minor issues left.
+- Mentioned performance problems in Lighthouse with flood publish when increasing peer count.
+- Questioned if Lighthouse has batch publishing, which might mitigate issues.
+- Agreed that batch publishing should bring improvements.
+- **Next Steps**: Decided to first proceed with the libp2p upgrade, followed by rebasing and further testing.
+
+**Discussion on the self-hosted runner**
+- Identified a problem with unknown blocksync simulation tests, being addressed with Gajinder.
+- Concerns about whether issues with sim tests were related to unknown block sync.
+- Regardless of immediate fixes to stabilizing sim tests, there was agreement to change the self-hosted runner.
+- If not needed, the expenses for the machine might be reconsidered.
+- Suggested running benchmarks on the same machine.
+
+**Discussion on Validator Config Documentation**
+- Proposed removing excessive content and directing users to official sources.
+- Additional Feedback
+  - Direct users to Ethereum Foundation's staking website for initial steps.
+  - Guide users to use Lodestar after completing initial steps.
+  - Add the mainnet beacon contract address.
+  - Include the launchpad address for better accessibility and awareness.
+- General agreement on updating the documentation to make it more streamlined and relevant.
+- Acknowledged the need to link important resources and update terminology.
+
+## Updates
+
+Julien:
+- Julien continued work on the Beacon API, focusing on the Beacon API repo itself.
+- Noted that error handling in the Beacon API is still a bit confusing and needs attention.
+- Understanding**: Proposed to migrate examples and tests from Lodestar repo into the spec directly.
+- Goal to ensure consistent understanding and implementation across different platforms.
+- Suggested creating a script or infrastructure to test on a running node for validation and comparison of implementations.
+
+**Lodestar Light Client Development**
+- Continued work on integrating Lodestar code directly into documentation for demonstration purposes.
+- Encountered issues with node abstractions leaking in the browser, such as process and buffer objects.
+- Identified potential improvements on the browser side and Lodestar side to facilitate browser development.
+- Plans to discuss with Nazar for insights on integrating the light client in browser applications.
+- Noted the existence of a chrome extension by Fireblocks that successfully runs in the browser.
+
+Matt:
+- Three PRs are up for the BLST library, covering memory, fuzzing, and performance tests. Comments on these PRs have been addressed and are ready for further review.
+- Created a fork of the Node repository to release a debug build and attach binaries to releases. Addressed the issue of binaries not being consistently available by hosting them more officially on GitHub. Provided a URL for pulling Node builds, ensuring reliable access to necessary binaries.
+- Noted the GitHub runner's limitation of 8GB, insufficient for linking Node together. Discussed the requirement for access to larger instances to use the solution effectively. Added a recipe to the unofficial builds repo of Node to build and host non-standard builds of Node debug. Preparing a PR for this alternative solution but faced access rights issues.
+- Updated the git checkout action to include a debug flag. Attempting to host debug builds either through the releases from the forked repo or the unofficial builds repo. Plans to integrate the download URL for debug builds into the git checkout action.
+- Requested a final review of the PRs for the BLST library.
+- Awaiting the build and approval for the Node debug unofficial builds, or access to use the build jet for testing the checkout action fork.
+- Continuing work on QUIC while waiting for resolution on the Node debug build issue.
+
+Cayman:
+- Finalizing the libp2p v1.0 PR which had been pending for a while. With recent updates to libp2p dependencies, the PR has reached a stable state.
+- Addressed a bug in multi-stream select causing protocol stream errors, which has now been resolved.
+- Plans to update the gossip sub version to the latest release and finalize the PR.
+- Recognized that the SSZ (Simple Serialize) API PR has not been progressing on his end and needs attention. Considering either advancing the PR himself or handing it off due to the risk of it becoming outdated.
+
+Nico:
+- Finalized the last fixes for the Goerli fork, ensuring stability and functionality.
+- Collaborated with Julian on multiple merges in the Beacon API spec. Noted only one PR left to be merged in the Beacon API spec.
+- Emphasized the need to carefully handle errors to avoid incorrect attestation publishing.
+- Examined updates required for the Chiado Deneb hardfork, particularly for the Gnosis testnet. Identified an issue with Deneb values being set as constants rather than part of the configuration, affecting network support flexibility.
+- Highlighted necessary updates before supporting other networks like Gnosis. Mentioned that for mainnet tests, scheduling the fork epoch should suffice.
+- Plans to rebase the SSZ branch as part of ongoing work. Aims to clean up all server handlers for improved functionality. Anticipates updating the client side and achieving a buildable state within the week.
+
+N.C:
+- Specifically focused on the 6110 PR and the block reward API PR related to it.
+- Conducted testing on the proposal boost reorg. Believes the PR is now ready for review. Expressed uncertainty about the approach and is open to opinions and suggestions.
+
+Tuyen:
+- Completed the implementation of the confirmation rule prerequisite in fork choice. Awaiting the latest release of spec tests for further validation. Noted a small improvement to recalculate the total balance of the justified checkpoint.
+- Addressed the issue of redundant block downloads by root at every slot. Implemented a catch to avoid downloading blocks already available through gossip but in the process of being processed. The Pull Request for this solution has been merged.
+- Received the first round of review from Cayman on the latest N-Historical States PR. Encountered a hurdle with vitest not supporting explicit resource management.
+- Configured zero historical states in a test branch for n-historical state. Discovered a bug causing an invalid state root error after three days of running. Acknowledged the bug's complexity and the time required to resolve it.
+- Deployed a node for batch publish analysis and noticed unusual metrics, including missed attestations and significant balance delta increases. Intends to revisit the issue after merging the libp2p changes for further analysis.
+
+Gajinder:
+
+- Actively working on cleanup Pull Requests for Lodestar in preparation for the Deneb release. Continues to prioritize cleanup tasks leading up to the mainnet release.
+- Reviewed new candidate EIPs for the next hard fork, including EIP-7002, EIP-7549, EIP-7251, and PeerDAS. Most EIPs appear easy to implement, with a special focus planned for PeerDAS.
+
+- Discussed some of the EIPs, with NC possibly working on EIP-7002.
+- Consulted Lion about EIP implications, specifically on pulling the committee index out of attestations.
+- **Understanding EIP Implications**:
+  - Clarified that the committee index removal from the signing root doesn't eliminate different committees.
+  - Noted that although it may seem redundant, it still benefits signature aggregation and verification.
+
+***
+
 # December 5, 2023 Planning and Standup Meeting
 
 ## Planning

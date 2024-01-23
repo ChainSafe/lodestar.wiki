@@ -4,6 +4,108 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# January 23, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6313
+
+## Planning and Discussions
+
+**Sepolia/Holesky Hard Fork Release**:
+   - Focus on finalizing the release for Holsky and Sepolia hard fork.
+   - Also Chiado hard fork ready
+   - Deploying v1.15.0-rc.0 after Chiado merge is complete and ready for inclusion
+   - Block production update PR not required for v1.15, needs reviews
+
+**Memory Limit Increase Discussion**:
+   - Debating the need to increase the default memory limit. Agreement on raising the limit to 8GB to ensure stability during periods of non-finality.
+   - Decision to set the limit commensurate with Holesky's requirements and communicate it as a risk mitigation step.
+
+**Invalid Block Errors from Execution**
+- A community member reported an `PROTO_ARRAY_INVALID_LVH_EXECUTION_RESPONSE` in Lodestar during the Nethermind consensus issue. The team sought to understand the nature of this irrecoverable error and communicate it effectively to the community.
+
+**Explanation of the Error:**
+- **Block Validation Process**: When Lodestar sends a block to the execution engine (EL), it expects a response on the block's validity. The EL indicates whether the block is valid or invalid and provides the latest valid hash in its canonical chain.
+- **Error Propagation**: If a block is marked invalid, this status is propagated up to the latest world hash in the fork choice. An inconsistency arises if a block previously marked valid is later deemed invalid (or vice versa).
+- **Fork Choice Poisoning**: This inconsistency poisons the fork choice, creating uncertainty about the validity of blocks. Since it's challenging to revert these changes, Lodestar is designed to shut down and restart in such cases.
+- **Dependency on EL Client**: If the EL client continues to exhibit the same behavior, the issue recurs, leading to repeated fork choice poisoning. The problem is essentially irrecoverable without human intervention from a fix in the EL client.
+
+**Proposed Actions:**
+- **Error Logging Improvement**: Enhance error logging to provide clearer information about the issue, including specifics about the blocks causing the problem.
+- **Communication Strategy**: Explain to users that the EL client has changed its decision on a block's validity, leading to a critical error in Lodestar's fork choice.
+- **Documentation**: Develop a handbook detailing scenarios where specific error codes may arise, aiding in user understanding and troubleshooting.
+
+**Eth1Data Deposits for Block Production**
+- The current process involves attempting to retrieve and process ETH1 deposits at the time of forming the block body. This approach has been identified as problematic and is likely contributing to the missed block proposal issue.
+- **Pre-Triggering Deposit Processing**: The team suggests that the process of retrieving and processing ETH1 deposits should be triggered beforehand, rather than during the block proposal phase.
+- **Data Caching**: It is recommended that the relevant data be cached and prepared in advance, rather than being processed in real-time during block proposal.
+- **Fallback Mechanism**: In cases where pre-triggering is not feasible or the data is not ready, the system should default to using whatever data aligns with the current last block to run the proposal.
+- While the root cause of the delay in processing ETH1 data and deposits is still under investigation, implementing the proposed changes to the deposit retrieval process is considered a priority, even though the edge case is quite rare.
+
+## Updates
+
+NC:
+- Spent time reviewing Electra EIP candidates to form opinions on each EIP.
+- Conducted a detailed review of the MaxEB (Maximum Effective Balance) specifications, preparing for potential implementation.
+- Continued follow-up on the existing PR for block reward endpoints, addressing comments and refining the code.
+- Investigating and addressing comments related to the proposal boost feature.
+- Aim to stabilize the code for block reward endpoints and prepare the synchronization from the endpoint PR for the upcoming week.
+- Begin implementation of the attestation reward endpoints.
+
+Gajinder:
+- Reviewing PRs and EIPs for Electra inclusion
+
+Tuyen:
+- Completed the last part of the n-historical state work related to the buffer pool.
+- Rebased the n-historical state against stable and addressed the invalid state root issue.
+- Updated the cache to always return the current version of the state to prevent issues if the state is mutated. No issues observed after four days of testing.
+- Implemented a debug version to persist block states at the last slot of an epoch and the dialed state to the next epoch for further investigation if the issue recurs.
+- Addressed an issue with an unknown client sending bad SSZ responses regarding metadata. Merged a fix to block unknown clients.
+- Created an issue to downscore peers that send SSZ errors, which Matt is reviewing.
+- Investigated an issue related to block production and ETH1 deposits. Created an issue for further analysis as the problem is rare.
+- Noticed frequent delays in attestations taking up to one second. Successfully reproduced the issue in PerfTest and working on a fix.
+
+Nico:
+- Addressed issues where errors were thrown on the API for already known attestations. Updated the system to ignore these based on the spec and avoid 500 responses. This update should help both in DVT setup and for those running fallback nodes.
+- Noticed some configuration parameters were set as constants. Reviewed and aligned presets and configs with the latest spec.
+- Updated networking terms to support the Gnosis Chiado fork, which recently moved certain values to the config. This change aligns with other clients like Teku.
+- Discussed the possibility of moving more parameters to configs for customization and closer adherence to the spec, though not considered urgent.
+- Investigated better .lock file handling methods to address issues where power loss or unexpected shutdowns prevent restarting a valid data client. Exploring libraries like level DB for smarter log file management.
+- Delayed rebasing the SSZ branch due to many open branches modifying API stuff. Suggested merging these first.
+- Conducted reviews on various open branches and planned to review the rewards API after the meeting.
+
+Cayman:
+- Made small PRs in the libp2p monorepo and Ethereum.js, focusing on cleaning up discv5.
+- Addressed an issue reported by Nico regarding unhandled promise rejections in discv5.
+- Opened a PR in the Discv5 repo that refactors callback handling and adds try-catch blocks to prevent unhandled promise rejections. The PR is ready for review.
+- Worked on the add historical state regen PR. 
+- Integrated the newly published classic level and added panels in a new dashboard for timing analysis.
+- Deployed the feature to feat3 server group for testing. It functions but is slow, taking about two minutes to retrieve a historical state.
+- The PR is marked as ready for review, though it requires further investigation to improve performance.
+- The slow retrieval time for historical states is a concern. The issue might be related to the storage frequency of historical states (every ~thousand epochs), potentially leading to numerous epoch transitions during retrieval.
+- Metrics did not clearly indicate the cause of the delay, suggesting the need for more in-depth investigation.
+
+Julien:
+- Continuing work on cleaning the beacon API repository. Nearing completion for a new release, though unclear about the release schedule and management in the repo. Seeking assistance for the release process.
+- Implemented beacon API-related updates in Lodestar, including:
+  - Filtering on the blob sidecar, addressing a missing feature in recent beacon APIs.
+  - Ensuring the light client event has the proper shape and adding version information.
+  - Investigating the addition of ERC55 support to execution addresses, though decision-making on adding dependencies and addressing security concerns is needed.
+- Proposed adding test cases to the beacon API repository using OpenAPI syntax.
+- The goal is to integrate automated tests directly into the specification, ensuring all implementers share the same test cases and have a clearer understanding of API intentions.
+- Initiated discussions with Nazar to understand and potentially contribute to the project, aligning with the team's goals for the year.
+
+Nazar:
+- Completed the last PR for cleaning up the test structure.
+- Transitioned all integration tests, sim tests, spec tests, etc., to use Vitest, moving away from Mocha and other dependencies.
+- The only remaining area using Mocha is the performance test. Plans to contribute to a third-party library to make it test runner agnostic, but this is not urgent.
+- Sim test issues have been resolved, leading to stable test outcomes. Encourages team members to investigate any failures and suggest improvements.
+- Working on making the same merge tests more stable and relevant. Plans to review each test case, moving some to sim tests and fixing others.
+- Engaging in discussions and work on the block production update PR.
+- Preparing to open PRs for each case in the same merge tests for easier discussion and resolution.
+- Will open the first PR for sim merge tests after the call.
+- Noticed the issue created by Tuyen regarding performance on ETH1 data and deposits. Previously worked on a dashboard that generated charts for this data. Plans to investigate further if the issue is not already assigned.
+
+***
+
 # January 16, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6274
 

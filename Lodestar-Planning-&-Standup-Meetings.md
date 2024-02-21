@@ -4,6 +4,139 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# February 21, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6434
+
+## Planning and Discussions
+
+**v1.16 Release Discussion**
+
+- **Progress on v1.16:** Discussion on the current status and remaining tasks for the v1.16 release.
+  - A dependency upgrade PR has been merged and included in the RC, specifically the disc v5 update, which is expected to fix previously identified errors.
+  - Several PRs tagged for 1.16 are mostly merged, with a few remaining open for fixes and enhancements, including typo fixes and adding logs for HTTP retries.
+  - The team plans to merge these PRs promptly to cut another RC from the unstable branch, focusing on small changes like CLI flags and logs.
+
+**Performance and Memory Usage**
+
+- **Performance Issues:** A performance issue was noted in Holesky, potentially due to a recent increase in validators. The team plans to confirm this on mainnet.
+- **Memory Usage:** Increased RSS memory usage observed, up to 9GB on `beta-mainnet` server. The team is considering this in the context of the 1.16 release and potential impacts.
+
+**Release Strategy and Versioning**
+
+- **Handling Breaking Changes:** Discussion on managing breaking changes, especially in CLI flags, and the versioning scheme for customer-facing products.
+  - The team considers major version bumps or separating the Prover from the monorepo to avoid versioning conflicts.
+  - The possibility of independent versioning for specific packages within the monorepo was discussed, with a focus on the implications for the Prover and other unique dependencies.
+- **Contingency Plans:** Should significant performance issues be confirmed in v1.16, the team discussed contingency plans, including:
+  - **Potential for a 1.15.2 Release:** If necessary, a patch release (1.15.2) could be considered to incorporate critical commits without the changes introduced in 1.15 that may be causing issues. However, this approach is complicated by the fact that 1.15.1 also exhibited similar problems.
+  - **Reverting Changes in a 1.16.1 Release:** Another approach could involve releasing 1.16.1, reverting problematic changes from 1.15, and including only the Deneb config. This would allow for a focused investigation into the cause of the issues, to be addressed in a subsequent 16.2 release.
+
+**Project Updates**
+
+- **Shuffle Refactor:** Substantial completion of the shuffle refactor, with ongoing work on metrics for cache hits and misses.
+- **BLST Library:** Approval and positive feedback on the BLST library work, with plans to address a security bug identified by the Lighthouse team related to message optimization.
+- **Blinding Blocks:** Progress on rebasing and cleaning up the blinding blocks PR, with plans to finalize and address any outstanding issues.
+
+## Updates
+
+Matt:
+- **Shuffle Refactor:** The shuffle refactor is substantially complete, with attention now turning to metrics for cache shifts and cache misses. A slight refactor may be needed to integrate these metrics fully.
+
+- **Collaboration with Julian:** Discussed the "past monster" issue with Julian, with plans to solidify the approach used.
+
+- **BLST Approval:** Received approval on BLST work, which is now looking very promising. There's excitement about the progress and the quality of the work.
+
+- **Security Bug Mitigation:** A security bug identified by the Lighthouse team is being addressed. Tuyen has developed a proof of concept for mitigation, and Matt plans to implement a function to address this.
+
+- **Cleanup and Publication:** Additional cleanup is required before the changes can be merged into the main branch and published. Progress is close to completion, with optimism about nearing the finish line.
+
+- **Blinding Blocks and PR Rebasing:** The rebasing for blinding blocks has been cleaned up after discussions with Julian. Matt plans to finalize this work and then consult with Gajinder about an issue related to the sim merge test. The test failed due to a missing API function (`get payload body`) in the execution layer container, which needs to be addressed either by updating the container or adjusting the test strategy.
+
+- **Looking Ahead:** The focus for the upcoming week includes finalizing the blinding blocks work and addressing the sim merge test issue, with a positive outlook on the progress made and the tasks ahead.
+
+Cayman:
+- **Tree Hashing Exploration:** Investigated alternative methods for tree hashing in Lodestar, focusing on memory efficiency and performance improvements. Experimented with different SHA implementations and storage methods for hashes.
+
+- **HackMD Documentation:** Shared findings and exploratory work in a HackMD document, accessible [here](https://hackmd.io/llqGEaQjRViOwhloqZsz0g).
+
+- **Exploration Outcomes:**
+  - Initial attempts using NAPI-RS and exploring various storage and implementation strategies did not yield memory or performance improvements over the current setup.
+  - AssemblyScript SHA-256 remains the most efficient for hashing two 32-byte arrays compared to Rust implementations and a ported version of AssemblyScript SHA-256 into Rust.
+  - The hash tree library from Prysm, designed for bulk hashing, showed potential for speed improvements when hashing large contiguous data arrays.
+
+- **Potential for Bulk Hashing Optimization:** Identified a possible optimization for parts of the tree that change entirely at once (e.g., balances) by using bulk hashing techniques, which could significantly improve performance.
+
+- **Memory Usage Comparison:** Noted that Lighthouse also consumes around 8 GB on Holesky, suggesting that Lodestar's memory usage is competitive. Further exploration into Rust and NAPI wrapping indicated that memory efficiency challenges are partly due to the inherent overhead of Node.js structures.
+
+- **Next Steps:** Cayman plans to continue exploring hashing optimizations and invites team members interested in this area to join the discussion in the developer channel.
+
+NC: 
+- **Research Catch-up:** Focused on catching up with discussions on Inclusion Lists (IL), Enshrined Proposer Builder Separation (ePBS), and max effective balance (MaxEB) from the past two weeks.
+- **PR Merges:** Thanked Gajinder for merging the 6110 PR into the Electra branch and outlined plans for follow-up PRs related to 6110.
+- **Notify New Payload:** Plans to start work on the early call for the notify new payload feature proposed by Tuyen.
+- **Optimization of Effective Balance Array:** Gajinder requested NC to look into optimizing the effective balance array fixed in the 6110 PR, which currently isn't optimized for memory.
+- **Notify New Payload Latency:** Discussed the latency involved in calling notify new payload, with observations indicating a 10-20 millisecond latency upon block reception. The discussion extended into the efficiency of this process and comparisons with Nethermind's response times.
+
+**Nethermind Latency Observations:** 
+- **Initial Observations:** Noted that Nethermind quickly responds to payloads it has already seen, but exhibits a significant latency of approximately 300 milliseconds for new payloads. This latency was identified through detailed analysis of the time from making a call to receiving the first streaming response.
+
+- **Investigation Findings:**
+  - For already seen payloads, Nethermind's response time is very fast, approximately 10-20 milliseconds, indicating efficient handling of known data.
+  - For new payloads, the latency before Nethermind starts sending data back is around 300 milliseconds. This delay aligns with Nethermind's logs, which show a 200-millisecond gap before acknowledging receipt of a new block.
+
+- **Analysis of Latency Causes:**
+  - The latency for new payloads is not attributed to Lodestar's network thread being busy or any inefficiencies in Lodestar's handling of network responses.
+  - The delay primarily occurs on Nethermind's side, from the moment Lodestar sends out the call to when Nethermind begins to respond. This was corroborated by matching timings with Nethermind's logs.
+
+- **Communication Efficiency:**
+  - For repeated blocks, the observed low latency demonstrates the actual communication efficiency between Lodestar and Nethermind, excluding block processing time.
+  - The increased latency for new payloads suggests a delay on Nethermind's part in processing and responding to new block information.
+
+**Implications and Next Steps**
+
+- **Optimization Focus:** The findings suggest that while Lodestar's notify new payload calls are made efficiently, the optimization focus should perhaps shift towards understanding and reducing the latency of payload processing on Nethermind's side.
+- **Further Analysis:** Additional comparisons with other clients like Geth, and further metrics implementation on Lodestar's side, could help pinpoint optimization opportunities and improve overall response times for new payloads.
+
+- **Comparison with Other Clients:** Highlighted the need to compare Lodestar's performance with other clients, particularly focusing on the latency of payload processing and the efficiency of notify new payload calls.
+
+Nico:
+- **Issue Review for Release:** Reviewed all issues tagged for the upcoming release, including those assigned during the retreat. Picked up a variety of tasks, focusing on smaller, scattered issues.
+
+- **PR Status:** Noted that some PRs are still open. While Nazar reviewed some, they are not critical for merging in the 1.16 release, except for two tagged PRs.
+
+- **Beacon API Spec Review:** Conducted a review of the beacon API specification to finalize adjustments before the release. The focus was on cleaning up details to prepare for the 3.0 release.
+
+- **API Deprecation and Release Planning:** Discussed the approach to API deprecation, noting that newly deprecated APIs from Capella will not be removed until after one more hard fork, adhering to the consensus on API removal timing. This strategy aims to ensure stability and backward compatibility.
+
+- **Release Timeline:** Anticipated cutting the 3.0 release possibly within the week, pending final reviews and adjustments.
+
+- **Miscellaneous Fixes:** Engaged in fixing minor issues across various aspects of the project, contributing to overall improvements and readiness for the upcoming release.
+
+Tuyen:
+- **Gossipsub Migration:** Worked on migrating protobufs to protons for gossipsub during vacation. The work has been merged.
+- **N-Historical State PR:** Plans to divide the large n-historical state PR into smaller PRs for easier review. The first one focuses on regeneration logic and when to use the API after state cache.
+- **Bug Fixes:** Addressed a bug seen in Sepolia related to block head size and added the error fix in the PR.
+- **BLS as a Map Update:** Compared Matt's branch for BLS implementation and identified the need for randomizing factors, which, however, doubles the processing time. Plans to refactor for cleaner implementation and maintain two versions for optimization.
+- **Performance Concerns:** Noted the traffic through the worker boundary and the double queuing of attestations as areas for potential optimization. Also highlighted the need to prepare for EIP 7549 changes affecting attestation data.
+
+**Discussion Highlights**
+
+- **EIP 7549 Changes:** Discussed the ongoing discussions around EIP 7549, particularly moving the attestation index out of the attestation data, and how it might affect Lodestar's optimizations.
+- **Latency Between Main and Worker Threads:** Raised concerns about the 20-millisecond latency from main to worker threads, suggesting it adds significant delay. Discussed exploring other worker libraries that use Atomics for performance optimization.
+- **Optimization Strategies:** Agreed on the importance of optimizing the latency between main and worker threads and considered prioritizing workers CPU-wise. Also discussed the need for breaking down the BLS work into multiple PRs for clearer performance impact assessment.
+
+Gajinder:
+- **6110 PR for Electra:** Focused on making the 6110 PR mergeable into the Electra branch by resolving issues, ensuring test files pass, and overall preparation for integration.
+
+- **Deneb Related PRs:** Worked on PRs related to the upcoming Deneb upgrade, alongside extensive research on Enshrined Proposer Builder Separation (EPBS), Inclusion Lists (ILs), and pre-confirmations.
+
+- **7002 PR and Devnet Preparations:** Aiming to address EIP-7002 PR next, to ensure the Electra branch is ready for any upcoming Devnet activities. This involves achieving parity with the latest consensus specs, particularly 6110 and 7002 merges.
+
+- **EPBS and ILs in Electra:** Advocated for starting EPBS trials with Prysm, despite its likely exclusion from the Electra upgrade due to scope considerations. However, shifted stance to support the inclusion of ILs in Electra, citing benefits for censorship resistance and pre-confirmations.
+
+- **MaxEB Considerations:** Discussed the potential inclusion of Max Effective Balance (MaxEB) in Electra, noting its relative ease of incorporation if decided.
+
+***
+
 # January 23, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6313
 

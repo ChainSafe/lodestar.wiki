@@ -4,6 +4,68 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# February 27, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6467
+
+## Planning and Discussions
+**Update on Optimizations and Patches for Deneb**
+- **Optimizations:** 
+  - Handling big blocks by changing the SSZ library to not cache routes for composite lists, aiming to optimize for full blocks in memory.
+  - Implementing cache route optimizations for transactions and withdrawals to avoid recalculating roots.
+  - Considering extending the publish API for validators to include the block root they signed over, potentially saving recalculations.
+- **Aggressive Pull of Blobs:** Addressing a ~2% blob drop rate on Holesky by proposing an aggressive pull strategy for blobs to improve efficiency.
+**Patch Release Considerations:** 
+  - Debated whether to include the aggressive block pull optimization in the next patch release or to wait.
+  - Gajinder suggested focusing first on the blobs part, as big blocks are unlikely on mainnet due to optimizations already merged.
+**Release Timing:** 
+  - Discussed the possibility of waiting for the aggressive block pull strategy to be ready before releasing the next patch, targeting completion by Friday before the fork date on the 13th.
+**Strategy Going Forward:** 
+  - The team leaned towards waiting for the next set of optimizations before pushing out a new release, aiming to avoid confusion before the hard fork.
+  - Considered following a similar approach to Geth, offering optional upgrades for optimizations that are unlikely to impact mainnet performance.
+
+**Light Client Roadmap for Electra**
+- Sync Committee Slashing
+  - The team acknowledged the importance of introducing sync committee slashing to enhance trust and security in the light client infrastructure. This addition is seen as crucial for making the client infrastructure more reliable by penalizing misbehavior.
+- Light Client Data Backfill
+  - There was a debate on the necessity and complexity of adding light client data backfill to the protocol. The current scheme does not support backfilling data efficiently, which is a limitation that the proposal aims to address.
+- Security and Use Cases
+  - Questions were raised about the security benefits of adding slashing and how it would enable new use cases, especially considering its potentially low impact on securing high-value applications like bridges.
+- Canonical Data and Weak Subjectivity
+  - The discussion touched on the need for light clients to sync from periods before the weak subjectivity period, questioning the practicality and security implications of such a feature.
+- Meeting with Etan
+  - The team considered organizing a breakout session with Etan to address questions and gain further context on the proposal, potentially leading to a monthly light client-focused meeting.
+
+**Stale PRs Cleanup**
+- Suggested cleaning up old, stale PRs across repositories, noting that some repos are neglected with a lot of stale content.
+- Discussed establishing basic guidelines on handling robot dependency upgrade PRs.
+- Consideration on whether to accept automatic dependency upgrade PRs, especially noting that most stale PRs are related to these.
+- Observed that many stale PRs are for dev dependencies, which are less critical, especially if they involve indirect dependencies of tools like webpack.
+- Suggested that accepting PRs for dev dependencies might not significantly impact security and could be a straightforward way to manage some of the backlog.
+- Cayman proposed tackling the cleanup process asynchronously, possibly in a one-on-one session, to efficiently address and close unnecessary PRs.
+- Recommended creating an issue with a checklist of PRs to be reviewed and closed, allowing for a systematic approach to the cleanup process.
+
+**Move ENR-app to discv5**
+- Action approved to move it into the discv5 monorepo
+
+**Removing Support for Older Node Versions**
+- Existing practice is to remove support for older Node.js versions when a new LTS version is adopted.
+- Suggested supporting one major even-numbered version back, implying Node.js 18 should not be dropped until version 22 is released.
+- Consideration of when support for version 18.17 was inadvertently broken, despite being listed as supported in `package.json`.
+- Proposed running unit tests against two Node.js versions to ensure compatibility and facilitate a rolling update strategy.
+- Discussed the impact on CI time, with a suggestion to perform these checks with each release rather than continuously, to avoid prolonging CI processes.
+- Mentioned that unit tests are relatively fast and wouldn't significantly add to total CI time.
+- Emphasized the importance of identifying the specific commit or PR that breaks compatibility with an older Node.js version for accurate release notes.
+
+**Action Items for deprecating Node.js support**
+- Update the `engine` field in `package.json` to warn users of incompatible Node.js versions during installation.
+- Plan to prepare for the release of Node.js 22, ensuring continued support for Node.js 20 until then.
+- A PR will be created to test the proposed strategy on CI and evaluate the impact on test duration.
+- Prepare for the upcoming Node.js 22 release by ensuring compatibility with Node.js 20 is maintained.
+
+## Updates
+
+***
+
 # February 21, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6434
 

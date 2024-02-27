@@ -64,6 +64,80 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/6467
 
 ## Updates
 
+Matt:
+- Implemented a `multiply by` function to address a security vulnerability identified in the crypto library.
+- Successfully integrated the fix into BLST and BLS, and subsequently into Lodestar.
+- The implementation and performance have exceeded initial expectations, with no performance issues reported.
+- Deployed the update approximately 6 hours prior to the standup, noting that it's performing better than the unstable version.
+- Awaiting a full day's metrics to comprehensively assess the impact and stability of the changes.
+- Finalizing the last unit tests and integrating metrics into the shuffling PR, with completion expected by tomorrow.
+- Plans to create a PR to move the rebuild branch onto the main in the block repository, indicating readiness for broader use.
+
+Tuyen: 
+
+**Exploration of SIMD with as-sha256**
+- Investigated the use of SIMD (Single Instruction, Multiple Data) to enhance the performance of sha256 by processing multiple inputs in parallel.
+- Achieved a performance improvement: 25% better on a MacBook and 70-80% better on a server.
+
+**Proposed Improvements**
+- Identified potential improvements to the digest 64 process by:
+  - Chaining the extended block with the main loop inside a hash block.
+  - Using `Uint8Array.slice` instead of getting a subarray to separate data from `Uint8Array`.
+- These improvements could result in a 60-70% performance enhancement.
+
+Julien:
+
+**Light Client Libraries in Browsers**
+- Explored integrating light client libraries with modern bundlers like Vite and Parcel for browser usage.
+- Faced challenges making it work seamlessly, indicating the process is not trivial.
+- Created issues with ideas to outline potential improvements.
+
+**Dependency Cleanup**
+- Identified the need for cleaning up dependencies, either due to lack of maintenance or minimal value to the project.
+- Initiated some pull requests to remove such dependencies, suggesting these tasks could be good first issues for newcomers.
+
+**Light Client and Prover Learning**
+- Continued learning about light client and prover functionalities.
+- Addressed a prover issue and is in the process of responding to comments from Nazar to determine the best solutions.
+
+Cayman:
+- **Committees Optimization PR:** Introduced an experiment converting committees into a single `uint32` array for slicing, achieving a 5% reduction in total running memory.
+- **Snappy for Gossip Messages PR:** Implemented encoding and decoding of gossip messages using Snappy for larger payloads and snappy JS for smaller payloads, aiming to deploy to a feature branch for testing.
+- Explored using shared array buffers for data transfer from the networking thread to the main thread to reduce event handling. The initial deployment showed poor performance, with ongoing investigation into the cause.
+- Discussed previous work on optimizing SHA-256, showing potential for significant performance improvements based on benchmarks against Prysm's implementation.
+- Open to further developing this work for production use, noting Prysm's capability to hash full state in milliseconds.
+
+Nico:
+
+**Beacon API Release and Updates**
+- Announced the release of beacon APIs and updated Julian's branch to align with the latest spec, enabling merging and testing against updated specifications.
+- Confirmed that all desired fixes are now incorporated, allowing for the removal of workarounds previously implemented in API tests.
+
+**SSZ Refactor Progress**
+- Completed the translation of all routes for the SSZ refactor, including the previously missing key manager.
+- Working on refactoring the spec tests and planning to rebase the refactor branch again.
+- Mentioned the potential need to merge the rewards APIs (pending confirmation from NC) but indicated no rush, as refactoring for those routes can be addressed later.
+
+NC:
+
+**Beacon API Development**
+- **Sync Committee Reward Endpoints:** Submitted a PR for review, with Nico providing extensive feedback. Plans to address these comments.
+- **Attestations Reward Endpoint:** Initiated a draft PR for the last reward endpoint related to attestations, currently halfway through development.
+- **Issue 6110 on Effective Balance Increments:** Investigated the effective balance increments issue raised by Gajinder, with an initial solution in mind. Coding and testing of the solution are pending.
+- **Inclusion List PoC for ACDC:** Participated in last week's ACDC discussion where Lion highlighted the need for an Inclusion List Proof of Concept (PoC).
+- Engaged in Discord channel discussions related to the PoC, noting that immediate development has not yet commenced.
+
+Gajinder:
+
+**Optimizations and Protocol Enhancements**
+- Focused on optimizations and delving into ePBS (Enshrined Proposer Builder Separation), IL (Inclusion Lists), and pre-confirmations, updating knowledge with the latest information.
+- Aimed to implement aggressive blob pull and complete the 7002 implementation for IL support.
+
+**Questions and Concerns**
+- Raised pertinent questions regarding the design and rationale behind forward Inclusion Lists (IL), particularly questioning the emphasis on optimizing builder payouts over addressing censorship concerns.
+- Expressed reservations about the forwardness of IL, preferring a model where proposers can directly inform builders of their CR (Censorship Resistance) list or inclusion list for the same slot.
+- Noted the absence of clear explanations for discarding same-slot IL proposals in favor of forward IL, aiming to fully understand the proposed design's alignment with ePBS.
+
 ***
 
 # February 21, 2024 Planning and Standup Meeting

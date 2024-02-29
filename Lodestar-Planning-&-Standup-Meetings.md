@@ -17,8 +17,10 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/6467
 **Patch Release Considerations:** 
   - Debated whether to include the aggressive block pull optimization in the next patch release or to wait.
   - Gajinder suggested focusing first on the blobs part, as big blocks are unlikely on mainnet due to optimizations already merged.
+
 **Release Timing:** 
   - Discussed the possibility of waiting for the aggressive block pull strategy to be ready before releasing the next patch, targeting completion by Friday before the fork date on the 13th.
+
 **Strategy Going Forward:** 
   - The team leaned towards waiting for the next set of optimizations before pushing out a new release, aiming to avoid confusion before the hard fork.
   - Considered following a similar approach to Geth, offering optional upgrades for optimizations that are unlikely to impact mainnet performance.

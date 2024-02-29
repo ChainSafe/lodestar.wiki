@@ -14,6 +14,7 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/6467
   - Implementing cache route optimizations for transactions and withdrawals to avoid recalculating roots.
   - Considering extending the publish API for validators to include the block root they signed over, potentially saving recalculations.
 - **Aggressive Pull of Blobs:** Addressing a ~2% blob drop rate on Holesky by proposing an aggressive pull strategy for blobs to improve efficiency.
+
 **Patch Release Considerations:** 
   - Debated whether to include the aggressive block pull optimization in the next patch release or to wait.
   - Gajinder suggested focusing first on the blobs part, as big blocks are unlikely on mainnet due to optimizations already merged.

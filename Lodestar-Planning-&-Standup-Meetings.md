@@ -69,7 +69,83 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/6493
 
 ## Updates
 
+Tuyen:
 
+**n-Historical State Progress**
+- **Regen PR Merged:** Continued work on the n-historical state with the successful merge of the regen PR.
+- **State from Cache and getStateOrBytes API:** The next step involves pulling binary data of the upcoming finalized checkpoint, already persisted with the n-historical flag, and persisting that to the state DB.
+
+**SSZ Serialization Improvement**
+- **Current Serialization Time:** Noted that serialization of 1.5 million validators takes around seven milliseconds.
+- **Optimization Goal:** Aiming to reduce serialization time by simplifying the process, which in minimal testing scenarios, reduced the time to 1.5 to 2 milliseconds.
+- **Initial Findings:** Identified that serialization currently operates based on type structure without caching nodes, despite using ViewDU where fields are cached during state transition. Plans to utilize cached nodes for improved efficiency.
+
+**SIMD for sha-256**
+- **Initial Success:** Achieved promising results on personal computer and mainnet node (feature four node) using SIMD (Single Instruction, Multiple Data) for sha-256, aiming for parallel processing improvements.
+- **Benchmarking Hesitation:** Despite initial success, benchmarking results did not reflect expected improvements, leading to a pause on further development due to lack of confidence in the approach.
+
+NC:
+
+**Progress on Reward Endpoints**
+- **Sync Committee Reward Endpoint:** Successfully merged the PR for the sync committee reward endpoint.
+- **Attestation Reward Endpoint:** Completed coding for the attestation reward endpoint and has the PR ready for review.
+
+**EIP 6110 and Effective Balance Increment Issue**
+- Investigated the effective balance increment issue related to EIP 6110. Conducted local testing but indicated the need for more extensive testing before opening a PR.
+
+**Block Reward Unit Tests Optimization**
+- Explored solutions to address the issue of block reward unit tests taking excessive time, as highlighted by Tuyen.
+- Attempted to use the unit test version of Altair states following Tuyen's suggestion but found it insufficient for the requirements, which include needing a mock block that can undergo state transition.
+- Plans to develop a more comprehensive solution, potentially enhancing the test utilities to support this method in the future.
+
+Gajinder:
+- **Blobs Pool:** Continued work on optimizing the blobs pool.
+- **SSZ Merkle Caching:** Submitted a PR for caching the SSZ Merkle of lists, which is currently up for review.
+- **Inclusion List:** Reviewed the ongoing discussions about the inclusion list but did not have significant updates from the previous week.
+- **Electra Proposals:** Engaged in reading and understanding new proposals for the upcoming Electra upgrade, including Lion's proposal for inactivity score improvements among other topics.
+
+Nico:
+- **SSZ Refactor Cleanup:** Focused on cleaning up the SSZ refactor branch, preparing it for further development.
+- **PR Reviews:** Dedicated time to reviewing PRs from contributors and other team members. Plans to review NC's PR and provide feedback.
+- **SSZ Refactor Progress:** Awaiting the merge of NC's PR to perform another rebase on the SSZ refactor branch. Anticipates addressing and resolving numerous build issues post-rebase.
+- **Focus:** The main focus remains on advancing the SSZ refactor to a buildable state, navigating through the challenges of integrating changes and ensuring compatibility.
+
+Cayman:
+
+**Prysm's Hash Tree Library for JavaScript**
+- **New Repository:** Created a new repository named `hashtag Js` to make Prysm's hash tree library accessible in JavaScript.
+- **CI Issues:** Encountered difficulties with CI builds, particularly for Windows and Mac OS, where builds are failing.
+- **Project Details:** The project is a straightforward `napi-rs` project, involving a C program built through Cargo's build process, with a Rust wrapper around the C library.
+- **Performance:** The performance of the library is reported to be very good.
+- **PR Reviews:** Continued reviewing PRs and is available for assistance. Urges team members to reach out if needed.
+- **Upcoming Leave:** Cayman announced he will be getting married on the 23rd and will be off for several weeks, approximately three to four weeks, starting from the 20th.
+
+Nazar:
+- Moved the withdraw interop test to the SIM test suite. The PR is now open and ready for review.
+- Working on a PR related to the builder, expected to be opened by Tuesday. This effort aims to transition most existing sim tests within the beacon node repository to the sim test suite and some to end-to-end tests, concluding this particular chapter of work.
+
+**UI/UX for Light Client Demo**
+- Engaged in brainstorming sessions to enhance the UI/UX for the light client demo. The goal is to make the demo more attractive and user-friendly with improvements such as sync committee animations and better user experience designs.
+- Decided against merging the light client demo with the prover demo into a single page, opting to keep them separate for clarity and focus.
+- Plans to implement suggestions from Julian to improve the demo's UX by simplifying configuration and setting default values, making it more accessible to users.
+- Future work will focus on refining the light client demo and developing a separate prover demo.
+
+Julien:
+- **Creation and Management:** Spent time creating "good first issues" for external contributors. Noticed an increase in external contributions, suggesting a need for a strategy to manage these issues effectively, considering the team's overhead in overseeing them.
+- **Long-term Engagement:** Emphasized the importance of engaging contributors for long-term involvement rather than one-off contributions.
+
+**Light Client Library Testing**
+- **Environment Testing:** Continued testing the light client library across various environments, including React Native and Cloudflare Workers, noting compatibility issues.
+- **Docusaurus Testing:** Tested with Docusaurus, based on Webpack 5, showing potential compatibility. Optimistic about making the light client work with Docusaurus due to its Webpack 5 basis.
+
+**Light Client Demo Improvements**
+- **UX Improvements:** Worked on fixing longstanding issues in the light client demo and enhancing user experience. Acknowledged the demo's potential but noted its current UX complexity.
+- **Collaboration with Nazar:** Plans to collaborate with Nazar on refining the demo, focusing on making it more user-friendly and showcasing the value of the light client.
+
+Matt:
+- **Shuffling Refactor Issue Diagnosis:** Identified issues with sim tests failing, suspecting incorrect shuffling cache assignments. Currently investigating the cause, which seems related to cache management rather than the shuffling algorithm itself.
+- **Code Review with Hubert:** Received valuable feedback from Hubert, a C developer, on the BLS refactor. Focused on addressing comments related to buffer safety and other C-specific concerns to enhance code quality.
+- **BLS Refactor Progress:** Worked on incorporating Hubert's feedback to prepare the BLS refactor for merging. Aims to integrate these changes into the main branch, eliminating the need for a separate rebuild folder and dual testing.
 
 ***
 

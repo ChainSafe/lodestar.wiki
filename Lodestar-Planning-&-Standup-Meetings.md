@@ -4,6 +4,75 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# March 5, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6493
+
+## Planning and Discussions
+
+**Optimizations Update:**
+  - Main optimization for inclusion is related to pulling blobs, with a PR ready and under review by Tuyen.
+  - Mentioned a PR in SSZ for adding cache, pending review, which will optimize transaction-related routes in the beacon.
+  - Running tests on Holesky showed considerable improvement in blob handling.
+  - Proposed further optimizations for handling blobs and blocks when critical time has passed in a slot.
+
+**Release Planning:**
+- Discussed the possibility of doing an RC release today, considering the significant optimization front.
+- Considered targeting Monday for the release to include additional optimizations if possible.
+- Agreed on proceeding with an RC release today, with the possibility of another RC by Friday if further optimizations are completed.
+- Discussed the importance of making clear that the upcoming release is recommended but not mandatory, with Tim Beiko indicating flexibility in updating the blog post with the latest release information.
+- Reviewed the commits since v1.16 and discussed whether to cherry-pick specific optimizations or push new changes from unstable.
+- Preference expressed for bumping to v1.17 to avoid patch releases unless absolutely necessary, noting that most changes are small and not feature-heavy.
+
+**Open PRs Discussion**
+- **Historical State Regen (PR 6033):** Waiting on Cayman to address comments from Matt's review. No external blockers.
+- **Proposer Boost Reorg:** Needs review; recently updated to resolve conflicts and is now ready for review.
+- **Late Block Handling:** Discussion on the readiness for review, with recent conflict resolution. 
+- **Proposer Boost Merge Timing Concerns:** Suggestion to defer merging Proposer Boost due to sensitive changes, like fork choice modifications, until after v1.17 release to maintain stability.
+- **Julian's `eth_getBlockByNumber` Fix:** Awaiting review completion by Nazar, who has started looking into it.
+- **Dependabot Updates:** Plan to handle asynchronously; may close stale external contributor PRs if no response is received.
+- **Use `Uint32Array` for Shuffling Committees:** Requires review.
+
+**Support for Docusaurus Migration**
+- **General Consensus:** Strong support for migrating to Docusaurus due to its flexibility, React-based framework, and compatibility with current web technologies.
+- **Advantages:**
+  - Integration capabilities, allowing for direct inclusion of components like the prover as example pages.
+  - Enhanced flexibility and developer familiarity due to its React basis.
+- **Web3JS Team Experience:** Positive feedback on Docusaurus for static documentation, with notes on challenges related to dynamically generated documentation from source code.
+- **Focus on Documentation:** Acknowledgment that Docusaurus is primarily for documentation, fitting the project's current needs.
+- **Webpack Compatibility:** Docusaurus's reliance on Webpack 5 is advantageous for working with light clients.
+
+**Concerns and Observations**
+- **Migration Goals:** Emphasis on ensuring the migration brings additional value beyond just a platform change, with specific improvements outlined for the documentation.
+- **Routing and References:** Importance of maintaining stable routing and references to avoid breaking external links to the documentation.
+
+**Action Items**
+- **Outcome-Oriented Migration:** Agreement on pursuing tangible benefits through the migration, not just changing platforms for the sake of it.
+- **Continued Discussion:** Plan to continue the conversation on documentation improvements in an existing issue started by Matthew, focusing on collective effort and planning.
+- **Analytics and Insights:** Interest in exploring tools or plugins for analytics to understand documentation usage and reader interests, potentially through Docusaurus plugins or Google Analytics.
+
+**Lodestar Developer Blog**
+- The idea of establishing a developer blog for Lodestar was discussed, aimed at publishing technical posts for contributors and users.
+- **Decision:** To integrate Lodestar posts within a dedicated section of the ChainSafe blog.
+- **Rationale:** This approach leverages SEO benefits and avoids starting from scratch, fostering a symbiotic relationship with ChainSafe.
+
+**Metrics Discussion**
+- During the refactoring process, it was discovered that approximately 80% of collected metrics are not being utilized in dashboards, raising concerns about the performance burden of collecting and scraping unused metrics.
+- The team proposed evaluating which metrics are actually useful by first adding them to dashboards for visualization. This would help determine their utility before deciding to remove any unused metrics.
+- A significant gap identified is the lack of documentation explaining the meaning and use of various metrics. Enhancing documentation could improve understanding and utilization of metrics.
+- A [script exists](https://github.com/ChainSafe/lodestar/blob/unstable/scripts/assert_metrics_usage.mjs) to assert metrics usage, but a more thorough review is needed to decide on the inclusion of metrics in dashboards.
+- The team suggested listing all metrics and creating a checklist to determine their usefulness, with the aim of making informed decisions on which metrics to retain or remove.
+- Sharing knowledge and experiences with metrics, as exemplified by a productive discussion between team members in Ho Chi Minh, was highlighted as immensely valuable. Such exchanges can deepen understanding of how different metrics interrelate and impact the system's performance.
+
+**Next Steps for Metrics**
+- Organize an issue to list all metrics and facilitate a collaborative review process. This will allow the team to share insights on the relevance and utility of each metric.
+- Continue the conversation on metrics through this organized issue, aiming to enhance both the dashboard and documentation with meaningful and useful metrics.
+
+## Updates
+
+
+
+***
+
 # February 27, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6467
 

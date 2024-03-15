@@ -4,6 +4,65 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# March 12, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6510
+
+## Planning and Discussions
+
+**v1.17 Release and Deneb Upgrades**
+- **v1.17 Released:** Thanks to everyone's efforts, v1.17 is out, ensuring readiness for the final Deneb upgrades.
+- **Node Upgrades:** The infrastructure team has upgraded all nodes. Team members are encouraged to rebase their branches for compatibility with Mainnet feature groups.
+
+**Ethereum Protocol Fellows Cohort**
+- **Upcoming Cohort:** Discussion on preparing for the next cohort of Ethereum protocol fellows, with a focus on identifying potential projects for fellows interested in client development.
+- **Mentorship Experience:** Sharing experiences from previous mentorships, highlighting the low time commitment and the benefits of mentoring, including potential recruitment opportunities.
+- **Project Ideas:** Considering projects like beacon chain harness for testing or integrating Lodestar with the portal network as potential tasks for fellows. **Please highlight any issues that may be useful for EPF fellows to pursue**
+- **Potential Fellowship Task:** Discussion on integrating Lodestar with the portal network as a suitable project for a protocol fellow.
+- **Use Case for Archiving Goerli Data:** Exploring the idea of using Lodestar and the portal network to archive and distribute historical states of deprecated networks like Goerli.
+- **Clarification on Integration:** Questions about the specifics of integrating with the portal network, including the mechanism of data provision and the potential benefits of such integration.
+
+**Action Items and Considerations**
+- **Mentorship Participation:** Encouragement for team members to consider becoming mentors for the protocol fellowship program.
+- **Project Identification:** Need to identify and outline specific projects that would be suitable for fellows, ensuring they align with Lodestar's goals and can provide meaningful contributions.
+- **Understanding Portal Network Integration:** Further discussion required to clarify the technical aspects and potential impact of integrating Lodestar with the portal network.
+
+**Beacon Chain Harness for Testing**
+- The main topic revolves around the development of a beacon chain harness for testing. NC seeks input on the list of features or requirements for the beacon chain harness, including suggestions for additions or removals.
+- **Purpose of the Harness:** The harness aims to generate test fixtures for use in testing, rather than dynamically generating fixtures. The consensus leans towards the utility of fixed scenarios over random elements for testing purposes, with Sim tests and other extensive tests covering the randomness aspect.
+- **Proposed Scenarios:** The discussion suggests having a few specific chain scenarios for testing, such as:
+  - A simple linear chain that finalizes.
+  - A forky chain that doesn't finalize.
+  - Possibly one or two more scenarios with distinct characteristics.
+- **Value and Resource Allocation:** The team acknowledges the value of embarking on this project. The next steps involve figuring out resource allocation to develop the harness. Discussion to follow on issue: https://github.com/ChainSafe/lodestar/issues/6518
+
+**Proposal to Increase Memory Limit:** 
+There was a proposal to bump the max old space to 16GB, considering that most staking individuals likely have at least 16GB of RAM. However, concerns were raised about overallocation and its impact on garbage collection cycles and overall system performance.
+
+- **Concerns and Suggestions:**
+  - **Optimal Allocation:** A suggestion was made to set the limit to 12GB instead of 16GB to avoid overallocation and potential performance issues.
+  - **Server Impact:** Concerns were raised about setting the limit too high, potentially affecting servers with only 16GB of RAM, leading to crashes or performance degradation.
+  - **Dynamic Allocation:** The idea of dynamically setting the memory limit based on the server's total memory was discussed, with a minimum of 12GB suggested.
+  - **Default Settings Alignment:** It was noted that the default memory limit should align with default settings, and adjustments to settings should be accompanied by corresponding memory limit adjustments.
+  - **Increasing Default Peers:** The discussion also touched on increasing the default peer count to 100, aligning with other clients, and potentially improving network effectiveness.
+- **Action Items:**
+  - **Testing with More Peers:** The team agreed to test running nodes with more peers (around 100) and observe the impact on memory usage and network effectiveness.
+  - **Observation and Analysis:** Before making any changes to the memory limit, the team decided to analyze memory usage with increased peers to identify any potential bugs or unusual memory consumption patterns.
+  - **Potential PR:** A PR to increase both the memory limit and peer count was considered, with a focus on first understanding the implications of increasing peer count on memory usage.
+
+**SSZ Version Release**
+- There's an upcoming optimization based on a new SSZ version, including a PR for caching the root for the list type.
+
+**Block and Blobs Pulling Technique**
+- A new pulling technique for blocks and blobs is being developed, targeting edge cases where the block isn't seen within a specific time window. This technique starts aggressively pulling blobs through request-response when the block is seen, and not all blobs are there. Another scenario covered is when a blob is seen but not the block, indicating the block's presence. A PR for this is almost ready and aims for another RC, though not targeting the mainnet immediately.
+
+**v1.18 Release Planning**
+- The upcoming v1.18 release will include significant improvements, such as the optimization mentioned above and the proposer boost feature, which is being held off until v1.18 for testing.
+- Another important inclusion will be the addition of point randomness to sameMessage verification, aiming to enhance security.
+- The BLST merge is close to completion and is expected to be part of v1.18, marking it as a substantial release with numerous improvements and new features.
+
+
+***
+
 # March 5, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6493
 

@@ -93,6 +93,13 @@ Cayman:
 - The Rust-based implementation has been integrated into the Persistent Merkle Tree library. Cayman is currently addressing bugs related to tree navigation in Rust to avoid unnecessary JavaScript object creation.
 - If successful, this experiment could pave the way for further performance enhancements, including optimized hashing and the possibility of parallelizing hashing operations.
 
+Tuyen:
+- **State Cache Clone Method:** Introduced a clone method for items retrieved from the state cache to address an issue that led to increased block processing times. This was fixed by implementing a transfer cache option, and the fix was included in the recent release.
+- **SSZ Serialization Improvement:** Focused on improving SSZ serialization, particularly for the n-historical state work which requires serialization per epoch. Improvements include leveraging cache nodes within the ViewDU for validator cache after epoch transitions and caching balances to enhance block processing and serialization speeds.
+- **SSZ Release Incorporation:** Plans to incorporate the new SSZ release and use the new type for `BeaconState` balances to further improve serialization efficiency.
+- **New Validators Type:** Working on a local branch to create a new validators type within `BeaconState` to facilitate faster serialization.
+- **Epoch Transition Tracking:** Submitted a PR to track epoch transitions by reason, which is ready for review.
+
 Nico:
 
 **Rewards Calculations Review**
@@ -117,6 +124,10 @@ NC:
 - **Support for Naito's PR:** Assisted Naito with a PR regarding expected withdrawals, showcasing collaborative efforts within the team.
 - **New Specs Review:** Engaged in reviewing new specifications released last week concerning Inclusion List (IL) and Max Effective Balance (Max EB). Plans to delve deeper into these topics and potentially start working on a Max EB Proof of Concept in the upcoming week.
 - **Engine API for Electra Drafting:** Collaborating with Mikhail to draft the engine API for Electra, initially focusing on incorporating EIP-6110 and EIP-7002 into the drafting phase.
+
+Nazar:
+- Continue on working flashbot/builder support to our sim tests. There is some compatibility issues between versions of clients, that is making a bit troublesome.
+- Latest version of Geth is now only supported for the post merge networks, so finding a way to use different Geth versions for different sim tests as we are testing merge scenarios as well.
 
 ***
 

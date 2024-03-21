@@ -4,6 +4,84 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# March 19, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6553
+
+## Planning and Discussions
+
+**BLST Updates**
+- **BLST Rebuild Branch:** Close to completion, awaiting another round of review. Despite the large diff, much of it has been reviewed by Gajinder. The integration of this branch is seen as a catalyst for the next release.
+
+**n-Historical States and Target Peers**
+- **n-Historical States:** There's interest in merging the n-historical states work behind a feature flag for v1.18.
+- **Target Peers Increase:** The default target peers are likely to be increased to 100 based on preliminary reviews showing no significant increase in heap size, just more garbage collection in the network thread.
+
+**Proposal Boost and Testing**
+- **Proposal Boost:** Deployed on a feat2 group for testing, with coding and PR comments addressed. Further testing planned to ensure block production with n-2 parent root and to potentially write an end-to-end test for late block reorg by Tuyen.
+
+**Optional pushes for v1.18+**
+- **PR 6033 Historical State Regen:** Cayman plans to address comments and prepare the PR for a more mergeable state before his leave. The inclusion of this feature in v1.18 or v1.19 is up for discussion, seen as a nice-to-have rather than critical.
+- Potentially look at including Matt's async shuffling refactor.
+
+**Issues with SSZ Releases**
+- With Cayman being away, Phil now has access to manually publish releases for SSZ incase of CI failure.
+
+## Updates
+
+Cayman:
+
+**Merkle Tree NAPI-RS Experiment**
+- The experiment aimed to migrate all persistent Merkle tree code into Rust, utilizing the napi-RS ecosystem. This involved creating a Rust implementation of the persistent Merkle tree and wrapping it with a small NAPI layer for JavaScript interaction.
+- The work was done in a branch named `cayman/napi-merkle-node` within the SSZ repository: https://github.com/ChainSafe/ssz/tree/cayman/napi-merkle-node
+- Unfortunately, the experiment did not yield the expected improvements. The Rust implementation resulted in significant slowdowns, with the beacon node struggling to sync and keep up with the chain due to the reduced performance.
+- A suspected cause of the slowdown is the overhead of allocating temporary pointers to nodes, which negates the memory savings from pre-allocating nodes. This creates a dilemma where the goal of saving memory leads to decreased performance, without an apparent solution to balance both aspects efficiently.
+- Cayman plans to document the experiment's details and findings in an issue for future reference. This will allow the team or interested individuals to revisit the experiment and potentially explore alternative approaches.
+- The experiment is currently on hold, with the branch available for review. The team may consider revisiting this approach in the future if new insights or strategies emerge to address the identified challenges.
+
+Tuyen:
+
+**n-Historical State Feature Flags:** 
+- Tuyen has been working on one of the final tasks for the n-historical state, which involves creating feature flags to utilize new state caches. This work is progressing well.
+
+**SSZ Serialization Improvements:**
+- A PR that changes the type of balances for faster serialization has been merged.
+- Another PR aims to change the type of validators to speed up serialization further. Incorporating these changes has shown promising results:
+- Serialization of the Holesky state takes around 350ms, and less than 300ms for the Mainnet state, which is considered efficient enough to perform per epoch.
+- This serialization typically occurs during the last third of the first slot of each epoch, ensuring it does not interfere with critical processing times.
+
+**Memory Usage Improvement:** 
+- The n-historical state implementation appears to reduce the heap memory usage by approximately 1GB, indicating a significant optimization.
+
+**Proposal Boost PR Review:** 
+- Tuyen has also reviewed the proposal boost PR code, contributing to its refinement.
+
+**Gossipsub Metric Fix:** 
+- A PR has been submitted to address a broken metric in gossipsub, aiming to improve the accuracy and reliability of network metrics.
+
+Gajinder:
+- **Current Focus:** Gajinder is deeply involved in the inclusion lists (IL) proof of concept (PoC) work, aiming for initial integration this week. The work is based on a primitive but workable spec.
+
+- **Spec Status:** Most of the design for IL has been finalized, with ongoing iterations on specific details, such as whether certain elements within the execution header need to be signed. The consensus is leaning towards requiring signatures to validate the execution payload's summary at the beacon layer.
+
+- **Design Changes:** 
+  - The design has shifted from a bundled approach for transmitting the inclusion list P2P to an unbundled approach, as advocated by Potuz.
+  - Recent modifications include removing the need for the execution layer to keep parent spenders for validating the parent inclusion list summary. This change simplifies the execution layer's requirements.
+
+- **Inclusion List Sync Mechanism:** 
+  - The mechanism for syncing inclusion lists differs from that of blobs. Blobs are essential for block import, whereas inclusion lists are not required unless operating at the head of the chain.
+  - During sync, inclusion lists are not needed for beacon blocks by range, as the child block should satisfy the parent's inclusion list. However, inclusion list availability is crucial on gossip when importing a block, as blocks cannot be attested to or built upon without available inclusion lists.
+
+- **Fork Choice Extension:** 
+  - Gajinder is extending the fork choice with an additional flag to indicate the inclusion list status, which will help manage the new scenarios introduced by IL.
+  - The fork choice will confirm the validity of a block and its ancestors' inclusion lists. However, the availability of an inclusion list for a block validated by the execution layer must be independently verified.
+
+- **Handling Invalid Child Blocks:** 
+  - A scenario where a chain has an invalid child block could occur if the execution layer initially indicates syncing status before later deeming the block invalid.
+
+
+
+***
+
 # March 12, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6510
 

@@ -78,7 +78,46 @@ Gajinder:
 - **Handling Invalid Child Blocks:** 
   - A scenario where a chain has an invalid child block could occur if the execution layer initially indicates syncing status before later deeming the block invalid.
 
+NC:
 
+- Plans to draft the engine API for the Electra PoC. A PR is expected soon.
+
+- **Reviewing Technical Writing:** NC is reviewing detailed educational material by Emmanuel, a technical writer active in the ETH R&D community. Emmanuel's work includes in-depth coverage of EIPs, including Max EB and inclusion lists.
+
+- **MaxEB Spec Review:** NC reviewed Lion's MaxEB spec, noting the absence of slashing penalty calculations, suggesting it's not finalized. Despite this, the overall spec appears solid, and NC has started coding a PoC for MaxEB.
+
+- **Focus for Coming Week:** NC plans to focus on testing the proposer boost with the aim of merging it soon.
+
+- **Slashing Penalty Concerns:** The discussion highlighted concerns from large node operators regarding the slashing penalty under MaxEB. Suggestions include adjusting the penalty calculation to be less severe for operators consolidating validators, possibly using a logarithmic scale related to the maximum effective balance or a fixed scale based on the number of validators.
+
+- **MaxEB Discussion:** The MaxEB topic seems less contentious than inclusion lists (IL), but there's uncertainty about proposed changes to slashing penalty calculations. NC is not aware of any new proposals addressing these concerns.
+
+Nazar:
+- **Integration of Production Ready Builder:** Nazar has been working on integrating a production-ready builder into Lodestar's simulation tests to ensure future stability. This process revealed a bug in the attestation API related to incorrect slot numbers for future epochs, which has since been fixed.
+
+- **Flashbots Builder and MEV Boost Layer:** Nazar discovered that the Flashbots builder is designed to interact with consensus clients indirectly through an MEV Boost layer, rather than direct calls from the consensus client to the builder. This requires running the MEV Boost alongside the Flashbots builder in the simulation test environment to facilitate proper communication and payload delivery.
+
+- **Experimentation and Communication:** Nazar is experimenting with this setup and has sought clarification from the Flashbots team on Discord. The goal is to fully integrate this flow into Lodestar's simulation tests, enabling comprehensive testing of builder functionality, including scenarios where engine API is down or block proposals are builder-exclusive.
+
+- **Pending PR Review:** Nazar highlighted a pending PR (#6507) that has been awaiting review for two weeks. This PR involves moving the withdrawal test to the simulation test structure.
+
+Julien:
+- **Docusaurus Migration:** Julien has successfully merged the Docusaurus migration into the Lodestar repository. The documentation is now on par with the previous setup, with a few minor adjustments remaining. The new documentation setup will be officially released with the next Lodestar release.
+
+- **Documentation Layout Reconsideration:** With the migration complete, Julien suggests it might be a good time to reevaluate the documentation layout, potentially introducing higher-level categories and exploring Docusaurus's capabilities, such as embedding JavaScript directly into the documentation.
+
+- **Light Client Demo Enhancements:** Julien fixed several bugs in the light client demo and explored integration with Farcaster. He suggests that the light client demo could be a good match for Farcaster frames, showcasing the light client's capabilities in a webcast environment.
+
+- **P2P Implementation for Light Client:** Julien has begun discussions with Cayman about implementing P2P for the light client, aiming to deepen his understanding of P2P and libp2p technologies before Cayman's temporary departure.
+
+- **Pending PR Review Request:** Julien also mentioned a pending PR (#6507) that has been awaiting review for two weeks, moving the withdrawal test to the sim test structure.
+
+Matt:
+- **BLST-TS PR Completion**: Matt has finished addressing all comments from Hubert on the BLST-TS PR ([#124](https://github.com/ChainSafe/blst-ts/pull/124)). He's ready to merge and was waiting for Hubert to double-check the changes for any final updates.
+
+- **Migration from Rebuild Folder**: Matt has been working on migrating from the rebuild folder and removing all SWIG code. The PR for this work is [#125](https://github.com/ChainSafe/blst-ts/pull/125). This involved refactoring the build/install system and updating the workflow action. He's aiming to finalize this work, ensuring there are no issues from the refactor. The PR is significant, with 11k lines added and 15k lines removed, but most of the code changes were previously reviewed by @g11tech during the PR process for merging individual pieces to the rebuild branch. The changes in PR [#125](https://github.com/ChainSafe/blst-ts/pull/125) are mainly related to repo configuration and the publishing process.
+
+- **Next Steps**: Matt plans to activate the tests to check for any typos from the refactor and complete the PR with a full list of changes made during the process.
 
 ***
 

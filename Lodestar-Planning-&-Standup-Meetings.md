@@ -102,8 +102,27 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/6615
 
 ## Updates
 
+Tuyen:
+- **Gossipsub Improvement**: Implemented a PR to improve publish delays by ensuring messages are published to at least a certain number of mesh peers, inspired by Lighthouse.
+- **n-Historical State**: Addressing a bug in the n-historical state feature with a PR still in draft, planning to finalize the entry and conduct tests.
+- **Shuffling Optimization**: Collaborating with Matthew to explore offloading the shuffling process to a worker thread, a task more complex than initially thought, requiring further brainstorming.
+- **Project Planning**: The shuffling optimization work has been moved to a future version target to allow for thorough development and testing.
 
+Nazar:
+- **EIP 4844 Testing**: Opened a PR to integrate EIP 4844 tests into the SIM environment, moving away from separate EIP interop tests.
+- **Web3.js Support**: Added support for a new transaction type in web3.js that accommodates blob transactions, enhancing testing capabilities in SIM environments.
+- **Builder PR Assistance**: Requested help for a long-standing PR related to the builder, planning to consult with Gajinder to resolve issues regarding the flashboard builder's performance.
+- **Light Client and Prover Packages**: Plans to open an issue to manage multi-version packages for the lite client and the prover in both package managers and browsers, aiming to start this task within the week.
 
+NC:
+- **MaxEB Completion**: Focused on completing the final 10% of the MaxEB implementation.
+- **SSZ Repository Update**: Plans to add a `sliceFrom` function to the least composite preview in the SSZ repository, noting that the implementation will differ significantly from the existing `sliceTo` function and will require dedicated time to develop.
+
+Julien:
+- Docusaurus migration is merged, waiting for next release to be deployed; experimented with `light-client` usage in Docusaurus, some complexity left
+- Ddded missing headers for publish block requests
+- Some DX improvements
+- Started looking at unexpected high latency for some requests
 
 ***
 

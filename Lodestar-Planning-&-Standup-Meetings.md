@@ -4,6 +4,109 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# April 2, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6615
+
+## Planning and Discussions
+
+**Agenda and Release Planning**
+- The team is preparing for the **v1.18 release** and is assessing which features can be included as progress has been slower than expected.
+- A release candidate is targeted for the end of the week, with hopes to push the update next week, marking three weeks since the last release.
+
+**Peer Count Increase**
+- There was a discussion about increasing the default peer count despite a known memory leak. The possibility of making this change optional via a flag was discussed, allowing users to increase the peer count at their discretion.
+- Concerns about memory impact persist, and further investigation into heap snapshots is needed to better understand the issue.
+- Agreed to test this on a smaller subset of mainnet nodes to see performance impacts, such as our CIP fleet.
+
+**Feature Flags and Testing**
+- The team considered allowing users to control settings such as peer count increases through the UI of platforms like DappNode.
+- We will defer our default peers increase to 100 until we fix the memory leak and have better metrics on the impact.
+- The feasibility of implementing feature flags for testing and gradual deployment of new features was discussed.
+
+**Memory and Performance Issues**
+- Tuyen expressed concerns regarding memory usage and has requested heap snapshots from DevOps to diagnose issues.
+- Discussions covered the logistics of obtaining these snapshots, including access and permissions, to ensure they can be analyzed effectively.
+
+**Metrics and Testing**
+- Ongoing testing and review of new features' impact on system performance and stability are crucial, especially concerning memory usage and peer connections.
+- The team is cautious about implementing changes that could lead to significant issues, particularly in areas like memory management, and seeks to gather more data before proceeding with certain updates.
+
+**Gossip Sub Batch Publish Review**
+- The Gossip Sub Batch Publish feature needs a final review to be included in the upcoming v1.18 release. It is nearly ready and just requires final checks.
+
+**Remote Signer and Token File Configuration**
+- **Nico's Update**: The Remote Signer feature is almost ready, pending a final review.
+- **Token File as an Alias**: There was a finalized discussion about using a token file as an alias to simplify key manager configuration for DevOps, aligning with specifications.
+
+**Invalid Signatures and Block Production**
+- **Tuyen's PR**: A pull request is ready that addresses an issue with invalid signatures by ensuring correct head data when producing blocks. This PR is crucial for maintaining block production integrity and is straightforward.
+
+**Proposer Boost Reorganization**
+- Clarification that the proposer boost reorganization is not blocked by other PRs and is not a top priority right now.
+- It is considered ready for merging as it does not interfere with current operations or fork choice performance and acts as standalone code.
+
+**Additional PRs and Cleanup**
+- Several PRs are open, including one for n-historical state issues related to end-to-end testing, which is still in draft but aimed to be finalized soon.
+- A quick review of open PRs, including dependabot updates, is needed to clean up the repository before the next release.
+
+**Release Planning**
+- The team plans to push a release candidate for v1.18 by the end of the week, aiming to include all reviewed and ready features.
+- A cautious approach is being taken regarding increasing default peer counts due to unresolved memory leak concerns, opting instead to allow users to adjust this setting manually.
+
+**Builder Boost Factor Discussion**
+- There was general consensus from a Twitter thread that setting healthy defaults for the builder boost factor is favorable. This allows clients some control over the settings, even if these are not entirely neutral.
+- Some participants felt that setting a 90% boost factor is ineffectual and does not substantively alter the current dynamics, suggesting it might be redundant to implement.
+- Lighthouse, another client, allows users to set their builder boost factor, which could be a preferable approach as it empowers users to determine their settings rather than having a preset default.
+- It was suggested to rename the boost factor setting to something like "default" or use another alias that indicates setting the boost factor at 90% as the default. This renaming would clarify the purpose and expectation of the setting.
+- The discussion highlighted the technical challenges of using a relative percentage value for the boost factor. It was noted that such a setting impacts high-value and low-value blocks equally, which might not be optimal. The suggestion was to consider using a minimum bid (min-bid) setting or a maximum delta flag as additional parameters to refine the decision-making process for block selection.
+- The boost factor is seen as a tool to favor local blocks when there is no significant maximal extractable value (MEV) to be gained from builder blocks. This approach supports local block production when it aligns closely in value with builder blocks, promoting fairness and reducing potential censorship.
+- A detailed analysis of block values during high and low network traffic times was suggested to better inform the setting of the boost factor. This would help establish a more nuanced approach that could dynamically adjust based on network conditions.
+
+**Docs Versioning Update (PR 6559)**
+- **Current Status**: The migration PR for the documentation versioning has been merged.
+- **Next Steps**: The Docusaurus implementation will be published in the next release, enabling version-specific documentation features.
+- **Technical Detail**: The PR includes an empty array setup in a JSON file, which is a preliminary step. This setup allows Docusaurus to start displaying a versions feature on the documentation website. Future updates can populate this array to specify which versions are supported.
+
+- **PR 6528**: This PR involves renaming cache and related functions to better indicate their purposes post-finalization. It is part of a series of follow-ups planned after the initial implementation of EIP-6110.
+- **Branch Concern**: The PR is aimed to merge into the Electra fork branch, not the unstable branch, which may require adjustments or specific reviews.
+
+
+**Electra Fork Branch Maintenance**
+
+- The branch is currently named `electra-fork`. There was a suggestion to rename it to `feature/electra-fork` for better visibility, but it was noted that this branch is specifically a fork branch, not just a feature branch.
+- The Electra fork branch is being maintained separately from the main unstable branch due to the ongoing changes and uncertainties in the specifications and EIPs related to the Electra upgrade.
+- **Longevity of the Branch**: There is concern about the branch being long-running, which could complicate maintaining parity with the unstable branch due to the need for frequent updates and rebases.
+- The integration of the Electra fork into the main unstable branch is delayed until the specifications are more stable and finalized. This approach avoids the complexities and potential errors that could arise from premature integration.
+- **Lead Maintainer**: Gajinder is noted as the primary maintainer of the Electra fork branch, ensuring it stays updated.
+- **Merging Strategy**: The current plan is to avoid squash merging the Electra fork into unstable. Instead, a rebase strategy will be employed to maintain a clear commit history. This method helps in keeping individual contributions visible and simplifies the management of changes.
+- **Conflict Management**: Regular rebasing is performed to minimize conflicts. When conflicts do occur, they are managed on a case-by-case basis to maintain a clean branch that can be merged into unstable when appropriate.
+- **Clean History**: Rebasing is preferred because it keeps the git log clean and straightforward, which is beneficial for reviewing historical changes and conducting diffs.
+- **Ease of Cherry-Picking**: A well-maintained rebase flow makes it easier to cherry-pick changes as needed without the clutter of unrelated modifications.
+- **Visibility of Contributions**: By not squash merging, all developers' commits remain visible in the branch’s history, acknowledging their contributions.
+- **Ease of Integration**: A clean and regularly updated branch through rebasing allows for smoother eventual integration into the main unstable branch.
+- **Previous Merges**: The approach taken with the Electra fork is similar to past practices, such as the integration of significant features well before mainnet forks to ensure stability and thorough testing.
+- The maintenance of the Electra fork branch is a strategic choice to cope with the fluid nature of upcoming network upgrades. By keeping this branch separate and employing a careful rebase strategy, the team ensures that the main unstable branch remains stable and that the Electra upgrades can be integrated smoothly once specifications are finalized.
+
+**Cross-Client Compatibility Issues**
+- **Cross-Client Testing**: The Ethereum Foundation (EF) DevOps team is emphasizing cross-client testing to identify compatibility issues among different beacon nodes and validator clients. This testing aims to uncover discrepancies in protocol implementations or misinterpretations of specifications that could hinder interoperability with clients like Lighthouse or Teku.
+- **Vouch Compatibility**: There are intermittent issues with Vouch, particularly with aggregates. It's suspected that Vouch's issues stem from not consistently interacting with the same beacon node for attestation and aggregate requests, leading to cache misses and errors.
+- **Priority of Compliance**: Identifying and resolving deviations from the protocol specifications is considered a high priority. An example given was a misinterpretation of a query parameter default value, which was corrected to align with the spec.
+
+**SSZ Beacon API Support**
+- **Current State**: There are ongoing efforts to address issues with the SSZ beacon API, particularly around supporting SSZ for V2 blocks. The complexity of these issues has led to a suggestion to temporarily remove SSZ support from certain APIs to expedite other updates.
+- **Implementation Strategy**: It's suggested that SSZ support could be simplified by limiting it to essential APIs, reducing the immediate workload and focusing on stabilizing the core functionalities.
+
+**Obol and Diva Staking Compatibility**
+- **Testing Infrastructure**: Plans are being made to integrate consistent testing for Obol compatibility and to include Diva Staking in internal tests. This is to ensure Lodestar maintains compatibility with these implementations and to quickly identify any integration issues.
+- **Diva Staking Setup**: There are challenges in integrating Diva Staking into continuous integration (CI) systems due to its closed-source nature and the lack of a simple setup for development environments. It's mentioned that Diva might provide a simpler setup in future releases which could be integrated into CI.
+
+## Updates
+
+
+
+
+***
+
 # March 19, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6553
 

@@ -4,6 +4,113 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# April 9, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6653
+
+## Planning and Discussions
+- Discussion on the progress of v1.18, nearing completion, awaiting final updates.
+
+**BLST Integration Update**
+- Matt/Tuyen updated on the BLST integration:
+  - Workflow issues resolved with recent commits addressing bugs in the publishing flow.
+  - A small PR is up for approval to finalize testing code integration.
+  - Target to merge and move to beta testing phase soon.
+
+**API Updates**
+- **Finalized Property to API Responses:**
+  - Nico has implemented suggested fixes and is awaiting further review (from Tuyen or NC).
+- **POST Methods for State Validators and Balances:**
+  - Discussion on implementing POST methods to address Teku incompatibility issues.
+  - This includes a fallback mechanism for 404 errors which Teku handles incorrectly with the current setup.
+  - Possible integration of these methods pending review of Beacon API PR 440 and consensus on implementation.
+
+**Release Planning**
+- The team discussed pushing the current build to beta as an RC1 soon, even if some features (like POST methods) are added later.
+- Considerations for including the builder boost factor in the release:
+  - The current setup will proceed with default boost factor settings unless explicitly configured otherwise.
+  - A warning might be added for users setting the boost factor flag without using the max profit setting, as it will be overridden.
+
+**Heap Memory Snapshots Issue**
+- Nico was thanked for obtaining the heap snapshot, which is critical for diagnosing memory issues.
+- Tuyen suggested the need for specific infrastructure to effectively manage heap dumps
+- The team is using Hetzner AX-11 servers, which are currently unable to handle the heap dump requirements.
+- Discussion centered on the errors encountered during the heap dump process:
+  - The main issue identified was related to memory requirements when writing the heap dump to the file system, leading to a system crash due to out-of-memory errors.
+  - The process requires doubling the memory temporarily, which was observed in metrics.
+- There was confusion about the term "swap" memory, clarified as a method to extend memory capacity using disk space, which is not currently configured on the servers.
+
+- **Proposed Solutions**
+  - Suggestions to adjust server configuration to include swap memory or to utilize streaming the heap dump to disk to avoid high memory consumption all at once.
+  - The feasibility of using API functions that allow heap dumps to be written as streams rather than a single large block was discussed.
+  - Matt will review the code to identify potential changes in the function calls used for generating heap dumps.
+  - Plans to collaborate with Faith to explore necessary infrastructure adjustments to facilitate ongoing heap capture without system overloads.
+
+- The Ethereum Foundation (EF) has released a specification for Pectra Devnet zero, which includes several EIPs.
+- Gajinder and NC are focusing on implementing EIP-7002 and Max EB respectively, as part of the preparations for an upcoming interop event.
+
+**Pectra-Devnet-0**
+- **Gajinder's Progress:**
+  - EIP-7002 is mostly completed; remaining tasks include testing with an execution layer that supports EIP-7002.
+  - Current work involves fixing types and resolving any failing tests.
+  - The implementation is expected to be pushed for further progress within the week.
+- NC asked if the current submission of EIP-7002 is ready for review, to which Gajinder confirmed its readiness and highlighted the simplicity of the required changes, mainly processing exits.
+- Gajinder suggested that if NC handles the attestation updates, he could take on the PeerDAS implementation.
+
+- **Inclusion Lists: Technical Challenges and Solutions**
+
+- **Reorganizations (Reorgs) and IL Construction:** The necessity of constructing an IL during a blockchain reorganization (reorg) was highlighted if one is not already available. This is particularly significant when proposing new blocks after a reorg.
+
+- **ILs and Blobs:** Treating ILs similarly to blobs (block-like objects) could simplify their synchronization and maintenance, ensuring they are readily available as needed.
+
+- **EIP-3074 Complications:** Gajinder addressed complexities related to EIP-3074, which includes handling transactions that could drain wallets and those that are interdependent. These complexities affect the dynamics of transaction processing and the potential for balance-draining transactions that alter the conditions under which subsequent transactions are processed.
+
+- **Synchronization of ILs:** By always synchronizing ILs, the need to reconstruct them is eliminated, simplifying the handling of reorgs.
+
+- **Validity Conditions Update:** Validity checks for new blocks with respect to ILs have been adjusted to consider scenarios where balances might be drained by EIP-3074 compliant transactions. This update reflects changes in transaction eligibility based on account balances at different block heights.
+
+- **POC Development:** Gajinder has developed a POC that does not treat ILs like blobs, but he noted that this approach could be adapted with minimal adjustments. He also mentioned the potential for restarting development based on the settled design of ILs.
+
+- **Focus Shift:** If Electra development stabilizes without further requirements for ILs, Gajinder plans to concentrate on enhancing the IL implementation and possibly extending the POC.
+
+**MaxEB Discussion**
+- NC and another team member participated in a call about MaxEB, deciding to continue with the current specification despite ongoing discussions about potential modifications.
+
+- **Stakeholder Concerns:** Lido has raised issues regarding the inability to control validator consolidations due to a misconception that all validators with the same withdrawal credentials are fungible.
+- Lido's need for more control over consolidations has led to a proposal for execution-initiated consolidations, which is seen as adding complexity to the system.
+
+- **Complexity Debate:** There's a disagreement on the complexity introduced by execution-initiated consolidations. Some believe it adds significant complexity, while others, including Gajinder, see it as manageable and similar to existing mechanisms.
+
+- **MaxEB Code Updates:** The MaxEB specification has been rapidly changing, requiring continual updates to the codebase to stay aligned with the latest consensus specifications.
+- Current implementation includes consolidation features, which may be removed depending on future spec changes.
+
+**EIP-6110 Considerations**
+- **Potential Integration:** Discussion on integrating EIP-6110 to utilize a pending deposit queue in the beacon state, which could simplify handling of new validators and reduce the need for an unfinalized public key cache.
+- This approach would delay the processing of deposits but is seen as potentially reducing code complexity.
+
+- **Attestation Data and Tracking:**
+  - The only other major pending update is related to attestation data.
+  - A tracking system for changes, particularly around epoch calculations, is discussed to ensure the code remains up-to-date with spec modifications.
+
+**Increasing Default Peer Count to 100**
+- The team discussed the final decision on peer counts, specifically whether to increase the default setting to 100 peers. This follows from experiments some team members conducted but had not yet been tried on the CIP validators.
+- **Performance Improvements:** Individuals like Nico and another team member have manually increased their peer counts to 100, observing notable improvements in network performance. For instance, beaconcha.in showed an increase in effectiveness from around 96-97% to 99%.
+- **Memory Concerns:** Increasing peers to 100 has been associated with a slow memory leak, with memory usage incrementally rising by about 3-4GB over a month. However, the system has not crashed due to memory overflow, as the usage seems to cap (e.g., max observed at 10GB).
+
+### Considerations
+- **Risk vs. Benefit:** The main discussion point was whether the improvement in data availability and network performance justifies the potential memory leak risk.
+  - It was noted that memory issues were also present at lower peer counts (e.g., 50 peers), and manual restarts or container reboots every 10-15 days have been effective mitigations.
+- **Community Practices:** Evidence suggests that many users are already manually setting their peer count to 100, indicating a common practice and preference within the community.
+- **Compatibility and Testing:**
+  - The team has not yet tested the 100-peer setting with the new BLST on memory in the network thread.
+  - Tuyen noted the increased `seen_ttl` setting's impact on heap memory already
+- **Version Updates:** Concerns were raised about users who do not frequently update their software, potentially facing issues if they run older versions with higher default peer counts.
+
+**Decision**
+- Given the benefits and common user practices, the consensus was to increase the default peer count to 100 in the upcoming v1.18 release.
+- The team agreed to continue investigating and addressing the underlying memory issues in parallel with this change.
+
+***
+
 # April 2, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6615
 

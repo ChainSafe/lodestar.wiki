@@ -4,6 +4,58 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# April 23, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6678
+
+## Planning and Discussions
+
+**v1.18 Concerns and libp2p TCP Upgrade**
+   - Primary concern discussed was the beacon attestation performance issue related to the subscribe on subnet, which appears to be a consequence of upgrading libp2p TCP.
+   - Currently deployed a reverted version on feature one for comparison against the Release Candidate (RC) running on CIP validators.
+   - Need more data to make a decision as the changes have only been live for 12 hours.
+   - Matthew has deployed nodes with and without the upgraded libp2p TCP to compare performance. Noted differences in performance indicating potential issues caused by the upgrade.
+   - Concerns about other libraries updated in the `yarn.lock` file which might also affect performance.
+
+**100 Peer Count Discussion**
+   - Discussion on whether to revert the TCP fix and the increase to a 100 peer count due to a memory leak issue not being resolved by the updated libP2P TCP.
+   - Despite the memory leak, the increased peer count appears to improve the inclusion of beacon aggregates and general network performance.
+   - A proposal to keep the 100 peer count based on better performance metrics and feedback from validators, although there's an ongoing concern about memory leaks potentially causing node crashes.
+
+**Rocketpool Validators**
+  - We are now running Rocketpool validators for the team, which have been performing well.
+
+**Grant Applications**
+  - Lodestar decided to apply for the Libp2p RetroPGF Grant
+  - Lodestar is also participating in Gitcoin Grants Round 20 featured in the Infrastructure category.
+
+***Pectra Devnet-0 Updates:***
+
+**EIP-7549 Implementation**:
+   - **Status**: Approximately halfway completed.
+   - **Details**:
+     - Beacon node implementations are complete.
+     - P2P/Gossip implementations are nearly complete.
+     - Validator-related implementations are pending, expected to take an additional 3-4 days before starting specification tests.
+
+**EIP-6110**:
+   - **Status**: Implementation is complete and included in DevNet Zero.
+   - **Details**:
+     - Future changes may involve the reuse of the MaxEB deposit queue for processing deposits, but these are not part of the initial DevNet testing.
+
+**EIP-7002**:
+   - **Potential Changes**: Inclusion of partial withdrawals by MaxEB.
+   - **Details**:
+     - Implementing partial withdrawals associated with MaxEB is considered straightforward and can be added quickly depending on the scope decided for MaxEB in the DevNet.
+
+**EIP-7251 MaxEB Implementation**:
+   - Waiting for a new release of SSZ (Simple Serialize) needed for MaxEB implementations.
+   - Spec tests to start following minor code adjustments post-SSZ update.
+
+**Devnet-0 Readiness**:
+   - Lodestar is nearing readiness to integrate with an Execution Layer (EL) client that has implemented all necessary features, although it's unclear which EL client (potentially Geth or Ethereum.js) is also DevNet ready.
+
+***
+
 # April 9, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6653
 

@@ -54,6 +54,68 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/6678
 **Devnet-0 Readiness**:
    - Lodestar is nearing readiness to integrate with an Execution Layer (EL) client that has implemented all necessary features, although it's unclear which EL client (potentially Geth or Ethereum.js) is also DevNet ready.
 
+## Updates
+
+Matt:
+
+**Review and Revision Process**
+- **Extensive Review**: Matt has undergone 17 rounds of reviews from Nico, appreciating the thoroughness provided.
+- **Final Touches**: The discussions are down to final considerations, such as whether to throw an error or use a console warning in the apply process discussed earlier.
+- **Detailed Collaboration**: A significant review session was conducted with Cam, including a couple of hours on the phone, reviewing this and other repositories to ensure all aspects were covered.
+- **Completion**: With the last comment now addressed on GitHub, the PR is ready to be approved and merged.
+
+NC:
+- **EIP-7549**: NC's primary focus has been on understanding and implementing this EIP.
+- **Attestation Mechanics**: He is delving into the current caching mechanisms used for attestations, including the attestation seen cache and attestation data encoding (base 64).
+- **Code Familiarization**: NC needs to spend more time understanding the public code base to continue effectively implementing the EIP.
+- **Consensus Spec Fixes**: While implementing EIP-7549, NC has also made some minor fixes to the consensus specifications.
+
+Tuyen:
+- **Historical State Issues**:
+  - **Initial Problem**: Encountered an issue with n-historical state when configuring zero checkpoint state and one single block state, which led to difficulties in reaching a head state due to assumptions in the reload process.
+  - **Resolution**: The issue was resolved, and further improvements were made to the state caching mechanisms.
+  - **New Caching Strategy**: Renamed and restructured caches into `BlockState` cache and `CheckpointState` cache to enhance clarity and efficiency.
+- **Persisted State Metrics**: Implemented a new metric related to persisted states. However, Tuyen expressed a preference to avoid testing this n-historical state in CIP nodes for the upcoming release, opting instead for a two-week stability period without issues before proceeding.
+- **Single Instruction, Multiple Data**: The SIMD PR is ready and awaits review. Tuyen had discussions with Gajinder regarding the naming within the PR, signaling it's prepared for evaluation by Cayman or Gajinder.
+- **Merkle Tree Hash Optimization**:
+  - **Inspiration**: Tuyen was inspired by a presentation at DevCon about the optimal methods for hashing Merkle trees, particularly the advantages of batch hashing for flat array structures.
+  - **Current Approach**: Previously, Tuyen considered a different approach involving grouping hash computations by tree level from the root to the left node.
+  - **New Potential Approach**: After learning about batch hashing, Tuyen is considering grouping hash computations by level before committing, which could enhance performance and efficiency but requires closer examination due to its complexity.
+
+Nico:
+- **v1.18 Finalization**: Nico has been finalizing the necessary components for the v1.18 release.
+- **REST API Performance Investigation**: Noted outliers in performance metrics for some REST API calls, indicating a need for further data and analysis to identify the causes of delayed response times.
+- **Data Conversion**: Identified an issue related to how buffers are converted in multiple areas, leading to opening a review issue to address this properly.
+- **Nimbus Compatibility**: Most compatibility issues have been resolved. However, there remains a problem with Nimbus, partly due to their side and partly because Lodestar does not support SSZ for the request body. More debugging is needed to resolve these issues fully.
+- **SSZ Refactor**:
+  - Nico plans to pick up the SSZ refactor branch, aiming to prepare it for a pull request and ensure it's build-ready.
+
+Gajinder:
+
+**PeerDAS Development**
+- **Generalization of Block Input**:
+  - Identified a need to make block input handling more generic and fork-aware to accommodate the requirements of PeerDAS and potential future needs in ePBS/IL.
+  - Implemented changes through a series of pull requests:
+    - The first PR includes the addition of blob metrics and some cleanup.
+    - A subsequent PR generalizes the block data to be fork-aware.
+- Gajinder plans to continue his development work on PeerDAS.
+- **Electra Readiness**:
+  - Alongside ongoing projects, Gajinder will also focus on ensuring that systems and implementations are ready for the Electra upgrade.
+
+Cayman:
+- **BLS PR Collaboration**:
+  - Worked closely with Matt on the BLS PR, conducting an in-depth review and collaboration session.
+- Spent time catching up on notifications and conducting a number of smaller code reviews throughout the week.
+- **Yamux Branch**:
+  - Re-pushed the yamux branch to feature 3, expecting to gather relevant data soon.
+  - Highlighted an urgency due to potential deprecation of Mplex, stressing the need for expedited resolution and implementation.
+- **Electra EIPs Engagementn**:
+  - Started to delve deeper into the Electra EIPs to better understand the upcoming changes and enhancements.
+  - Expressed a desire to become more actively involved in specification discussions and PRs related to Electra.
+  - Aims to be well-prepared and hands-on for upcoming interop events, knowing the importance of being closely familiar with the code.
+- **Dependabot PRs**:
+  - Managed to merge several dependabot PRs after resolving a permissions issue related to code coverage token, which is managed separately for dependabot in the repository.
+
 ***
 
 # April 9, 2024 Planning and Standup Meeting

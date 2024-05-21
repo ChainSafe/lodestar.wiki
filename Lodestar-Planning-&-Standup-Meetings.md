@@ -4,6 +4,122 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# May 21, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6803
+
+## Planning and Discussions
+
+**Stable Container Update from Interop**
+- **Status**: Received unofficial approval for stable container signaled by client teams.
+- **Action**: Planning to push changes on Thursday ACDC call.
+
+**Relevant EIPs**
+1. **EIP-7688**:
+   - **Description**: Adds stable containers for various components (beacon state, beacon block body, execution payload, attestation, index attestation).
+   - **Scope**: Affects consensus data structures.
+   - **Effort**: Minimal, completed in less than a day.
+   - **Consensus**: 
+     - **Lighthouse**: Favorable
+     - **Nimbus**: Favorable
+     - **Lodestar**: Implemented and interopping with Nimbus on a fork of Pectra with this EIP added.
+   - **Next Steps**: Push changes for inclusion on ACDC Thursday.
+
+2. **EIP-7493**:
+   - **Description**: Converts EL transactions into SSZ-ified transactions.
+   - **Scope**: Mainly affects the EL side.
+   - **Consensus**: 
+     - Seen as a "nice-to-have" but not critical.
+     - Lacks strong consensus for inclusion in Pectra.
+   - **Next Steps**: 
+     - Push for inclusion in the next all-core devs call.
+     - Potential outcomes:
+       - **First Best**: Included in Pectra.
+       - **Second Best**: Included in Verkle.
+   - **Rationale**: 
+     - SSZ transactions align with the theme of formatting the state tree.
+     - Suggested as a secondary feature alongside Verkle.
+
+**Conclusion**
+- The stable container feature is progressing well, with EIP-7688 poised for implementation.
+- EIP-7493 faces challenges in gaining consensus but will be pursued in upcoming discussions.
+
+**Interop Post-Mortem**
+Reference: https://github.com/ChainSafe/lodestar/issues/6781
+
+- Docker Image builds slowly:
+  - https://github.com/ChainSafe/lodestar/pull/6787 will allow us to build it offline due to bad network conditions and for speed. May want to rely on another base image.
+- Github CI not caching and downloading spec tests every time:
+  - **Issue**: GitHub CI is not caching spec tests and is downloading them every time.
+  - **Context**: This issue arose during debugging but is still observed intermittently.
+   - **Target Branch CI**: CI is not running on the target branch.
+   - **Cache Access**: 
+     - Cache results from another branch are not utilized.
+     - If two branches have the same test and cache key, the cache is not shared unless it’s on the target branch.
+   - **Branch-Specific CI**: 
+     - CI works on the `unstable` branch but not on other branches.
+     - Possible that CI hasn’t been run on the `electra fork` branch due to merge conflicts.
+   - **Observations:** 
+     - Even on the same branch, publishing does not seem to share the cache.
+     - Cache sharing appears to be dependent on running CI on the target branch or the default branch.
+   - **Next Steps**:
+     - **Testing**: Test running CI on the `electra fork` branch to see if caching works.
+   - **Action**: Test running CI on the `electra fork` branch to confirm if it resolves the caching issue.
+   - **Comment**: Further discussion and testing are needed to identify a reliable solution based on GitHub's caching behavior.
+- Electra-fork cleanup and merging:
+  - We should complete all remaining TO-DOs in that branch
+  - We can discuss having PRs to unstable once the implementation is more stable.
+  - Need to also focus on unit, E2E and sim tests for these new features. 
+  - We should consider breaking up the PRs and review carefully.
+  - We should start merging stable items like SSZ types as an example
+- State upgrade issue:
+  - **Issue**: The function to update the state to `electra-fork` is causing segmentation faults or other breaking issues.
+  - **Context**: The current method involves getting a state view for Electra and assigning default values, which is not working.
+    - **Current Method Process**: 
+      - Obtain state view for Electra.
+      - Assign default values.
+    - **Problem**: This approach leads to segmentation faults or other errors.
+    - **Temporary Fix**: 
+      - Hard coding by creating an empty default view.
+      - Manually copying required fields from the Deneb state.
+   - **Detailed Observations: State Upgrade Tests**: 
+     - Using the function `upgradeStateToElectraOriginal` (the original method) in state upgrade tests results in breaking when accessing properties of the Electra view.
+   - **Temporary Solution**:
+     - Created a new function `upgradeStateToElectra`.
+     - This function creates an empty default view and copies data from the Deneb state.
+   - **Issues with State Transitions**:
+     - Similar issues noted in `upgradeStateToDeneb`.
+     - Comment in `upgradeStateToDeneb` indicates a hack to avoid failures when accessing certain properties.
+     - Both `upgradeStateToDeneb` and `upgradeStateToElectra` need further investigation.
+   - **Action Items**:
+     - Investigate why obtaining an Electra preview causes errors.
+     - Determine if changes in state trees over time are affecting the process.
+   - **Assignees**:
+     - **Cayman or Tuyen**: Investigate the preview issue.
+     - **Tuyen**: Look into creating a separate issue for this in Lodestar or SSZ repositories.
+     - **Immediate Fix**: Continue using the hard-coded method to ensure state upgrades work until the issue is resolved.
+- Add APIs to dump caches to more easily observe the cached items:
+  - Agreed by Cayman. We have endpoints to dump certain caches, we have previously used this technique.
+- Conformance testing of Engine APIs:
+  - One of the bugs discovered at interop were naming differences. Doing conformance testing here similar to the Beacon APIs, we can get more certainty about errors.
+- Need e2e tests with more than 1 node + multiple committees per slot for electra
+- Need to add oppool metrics to grafana
+- Investigate poor sync committee block packing after skip slots
+- Tuyen believes that the highest priority here is to get Electra fork branch to a good state to not break current spec tests.
+
+**v1.19.0 Planning**
+- Upcoming SSZ Beacon APIs should be pushed to v1.20.0 to not coincide with large upgrades for v1.19.0. Let's achieve it on `unstable` within the next 2 weeks.
+  - Awaiting checkpointz integration of some PRs, will also need those serving checkpoints to upgrade
+  - Potentially add workaround 
+- Large upgrades include:
+  - BLST-TS upgrade
+  - Binaries release
+- Aim to have v1.19.0-rc.0 by Friday for weekend testing
+  - Merge BLST spec tests 
+  - Merge switch from BLS to BLST
+  - Merge Node 22 upgrade (It has been tested by Nazar. He will capture metrics and post in the PR)
+
+***
+
 # April 23, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6678
 

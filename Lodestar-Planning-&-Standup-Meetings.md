@@ -4,6 +4,121 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# June 4, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6829
+
+## Planning and Discussions
+
+The team discussed the findings from the testing of version 1.19.0-rc.0, highlighting a key issue identified with performance degradation in Docker environments.
+
+1. **Issue Identification**:
+   - **Detection**: The issue was discovered in feature four, where performance metrics showed significant degradation.
+   - **Root Cause**: The problem was traced to the last commit checked, which was identified through a thorough debugging process starting from the most recent commits and working backwards.
+   - **Environment Specific**: The performance issue occurs specifically in Docker environments, not on bare metal deployments. This was due to differences in how libuv operates in Docker.
+
+2. **Debugging and Resolution**:
+   - **Efforts**: A significant debugging effort led by Tuyen revealed that the issue only manifested in Docker, which explained why it was not detected during initial testing on bare metal.
+   - **Reversion**: The problematic changes have been reverted, although some minor CPU time issues remain due to how Swig operates, which are being addressed.
+
+3. **Next Steps**:
+   - **Inquiry**: A letter is being drafted to Ben to seek insights on why the performance degradation occurs in Docker and whether it is related to Node 22 or Docker's thread scheduling.
+   - **Beta Testing**: The team plans to revert the problematic PRs and conduct a beta test to ensure stability. Metrics will be monitored to confirm the fix.
+
+4. **Release Timeline**:
+   - **Tentative Schedule**: If the beta testing shows positive results, the release could be ready by tomorrow. However, a cautious approach may lead to a release on Friday, allowing a few days for thorough testing and verification.
+
+**Current Testing Challenges**
+- **Limited Coverage**: Existing testing groups and processes may not be comprehensive enough to catch all issues, especially those specific to Docker deployments.
+- **Feature Groups**: Testing primarily happens in feature groups, which may not be adequately structured to catch all types of issues.
+- **Deployment Types**: There's a need to cover various deployment types (system, Docker, binary) and different settings (e.g., subscribing to all subnets).
+
+**Proposed Improvements**
+1. **Beta and Stable Groups**:
+   - **Restructuring**: Consider restructuring the beta and stable testing groups to ensure better coverage across different environments.
+   - **Beta Group**: Make the beta group a Docker-only deployment.
+   - **Native Layer Testing**: For anything that touches the native layer (crypto libraries, hashing, network), deploy it to a feature group as a service deploy and then wrap it in a Docker container on beta.
+
+2. **Service Deployments**:
+   - **Definition**: Service deploy refers to building from source using a GitHub tag versus a Docker tag, ensuring that issues specific to Docker deployments are identified.
+   - **Current Gap**: The issue with BLST was only identified in Docker because previous deployments used GitHub tags.
+
+3. **Workflow Enhancements**:
+   - **Ad Hoc Docker Builds**: Create a workflow that allows for ad hoc Docker builds based on specific commits. This would fill a current gap where Docker builds are only triggered on the latest unstable, RC tags, and stable tags.
+   - **Triggering Builds**: Implement a system to trigger Docker container builds from specific commits for more targeted testing.
+
+**Next Steps**
+- **Open Discussion**: Initiate an open discussion to brainstorm and refine the restructuring of the testing process.
+- **Async Collaboration**: Continue the conversation asynchronously to finalize the necessary changes and improvements.
+
+**PR Scrubbing June 2024**
+- PR 6528: Awaiting decision on MaxEB for Electra because we don't know if we're going to reuse MaxEB queues and may not need an unfinalized key cache.
+- PR 6479: Awaiting response from external contributor.
+- PR 6033: Needs fixing up and dusting off. Tagged for v1.20.0 target
+- PR 6483: Worth redeploying to see if there are any changes in metrics. Will also need to test docker deployment on this one.
+- PR 5886: Must also docker deploy test this. More PRs coming through to deprecate mplex. Looks ok, but memory is higher. In a state of unknowns where we should deploy and do more testing. Higher priority than 6483.
+- PR 6652: Review completed, one more comment to address. Apply a CLI flag for testing and can be used for testing on a Holesky production node.
+- PR 6693: Ready for reviews from Tuyen and Cayman. Once merged, we will rebase Electra fork.
+- PR 6824: Consensus is that we would feel a lot more comfortable to enable by default only if we had DOS protection measures in place. It was also suggested that we should make our documentation note more prominent about having to manually turn on debug API. Argument is that experienced power users of Lodestar will be able to enable it via flag rather than burdening inexperienced users with this risk. 
+- PR 6801: Needs a review.
+- PR 6796: New way of doing things is using Package Manager. You just need to explicitly set a precise version.
+= PR 6669: The team had an extensive discussion about the release page and the overall structure of the documentation, focusing on the need for proper layout and the introduction of a section for binaries.
+
+**PR 6669 Key Points**
+
+**Installation Section and Binaries**
+- **Immediate Needs**:
+  - With the upcoming release including binaries for the first time, there is an immediate need to properly layout the installation section to accommodate this addition.
+  - There was consensus on the importance of having a well-defined installation section to guide users effectively.
+
+**Documentation Structure**
+- **Current Structure**:
+  - The conversation diverged into broader considerations about the overall structure of the documentation.
+  - There was a consensus on the importance of having a coherent and unified structure for the documentation.
+
+- **Proposed Approaches**:
+  - **Bundling with New Layouts**:
+    - One suggestion was to bundle the new pages, including the binary installation, with the new documentation layout that is close to completion (referencing issue 6550).
+    - This approach aims to prevent the need for future redirects and broken links, promoting a more seamless and user-friendly experience.
+  - **Piecemeal vs. Unified Update**:
+    - There was a preference for updating the documentation in a unified manner rather than a piecemeal approach to avoid incoherent structure and ensure a cohesive user experience.
+
+**Input and Consensus**
+- **Team Preferences**:
+  - The team largely agreed on implementing the documentation updates in a unified manner, as this is close to being finalized and would offer a more organized and logical structure.
+  - Nico's input was acknowledged as pending, but there was a general agreement that the proposed approach aligns with the overall goals for the documentation.
+
+**Content Layout for Binaries**
+- **Binary Installation Structure**:
+  - Discussion on whether to list binaries by version or by platform. Most team members leaned towards listing by version as it is common practice and straightforward for users.
+  - **Temporary Solution**: Until a final structure is agreed upon, the team decided to point users to the GitHub release page where binaries are hosted, providing a simple and immediate solution.
+  - **Future Adjustments**: The team agreed to revisit and refine this structure if necessary, adding new PRs to implement any changes.
+
+**Proposal from Tuyen after v1.19.0-rc.0 investigation**
+- **Current Challenge**:
+  - Investigating performance issues can be time-consuming, particularly when the beta environment is not actively used.
+  - A recent issue related to file build problems, identified about a month ago, highlighted the instability of the "unstable" branch.
+
+**Proposed Solution**
+- **Weekly Checkpoint Commits**:
+  - Tuyen suggested deploying checkpoint commits to the beta environment at the end of each week.
+  - This approach would help trace which pull requests (PRs) cause performance issues by the time of release.
+  - By maintaining a history of these checkpoints, it becomes easier to identify the origin of performance issues based on weekly deployments.
+
+**Team Feedback**
+- **Clarification and Support**:
+  - The idea involves using checkpoint commits to track performance changes over time.
+  - Deploying both source and Docker versions for any native-related or special PRs was discussed as a complementary strategy.
+  - The proposal is seen as a fallback to ensure issues do not slip through the cracks, providing an additional layer of monitoring.
+
+**Implementation**
+- **Practical Application**:
+  - If implemented, the team would deploy to beta weekly, providing a clear timeline to identify potential performance regressions.
+  - This method would enhance the ability to pinpoint when and where issues arise, making debugging more efficient.
+
+Nazar completed an overview presentation on `improve types package to use forks as generics #6825`. Video available upon request.
+
+***
+
 # May 21, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6803
 

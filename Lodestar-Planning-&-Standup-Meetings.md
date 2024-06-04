@@ -61,7 +61,7 @@ The team discussed the findings from the testing of version 1.19.0-rc.0, highlig
 - PR 6824: Consensus is that we would feel a lot more comfortable to enable by default only if we had DOS protection measures in place. It was also suggested that we should make our documentation note more prominent about having to manually turn on debug API. Argument is that experienced power users of Lodestar will be able to enable it via flag rather than burdening inexperienced users with this risk. 
 - PR 6801: Needs a review.
 - PR 6796: New way of doing things is using Package Manager. You just need to explicitly set a precise version.
-= PR 6669: The team had an extensive discussion about the release page and the overall structure of the documentation, focusing on the need for proper layout and the introduction of a section for binaries.
+- PR 6669: The team had an extensive discussion about the release page and the overall structure of the documentation, focusing on the need for proper layout and the introduction of a section for binaries.
 
 **PR 6669 Key Points**
 

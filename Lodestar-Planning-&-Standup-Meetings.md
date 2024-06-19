@@ -4,6 +4,216 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# June 18, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6893
+
+## Planning and Discussions
+
+**Vision for Lodestar v2**
+- **Milestones Approach**:
+  - Lodestar v1 signified readiness for mainnet with audits and block proposals.
+  - Lodestar v2 aims to mark the point where Lodestar is competitive with other clients.
+  - The goal is to attract users and major pools who previously didn't consider Lodestar due to performance concerns.
+
+- **Competitiveness**:
+  - V2 will be released when Lodestar's performance is on par with other clients.
+  - The focus is on genuine performance improvements, as users will independently verify these claims.
+
+- **Comparison**:
+  - Prysm releases major versions with each hard fork.
+  - Teku follows strict semantic versioning with frequent major releases.
+  - Lodestar uses major releases as significant milestones for PR and community engagement.
+
+- **Incremental Improvements**:
+  - Continuous performance improvements through minor releases.
+  - Aim to reach a point where data and profitability metrics show Lodestar's competitiveness.
+
+**Proposed Actions**
+- **Feedback and Iteration**:
+  - Team members are encouraged to provide feedback to Cayman.
+  - Plan to iterate and improve continuously based on performance data.
+
+- **Deep Dive Meeting**:
+  - Plan a separate meeting to deeply analyze performance metrics and identify gaps.
+  - The goal is to convert broad ideas into concrete steps for improvement.
+
+- **Rust and WASM**:
+  - Explore using Rust and WebAssembly (WASM) for performance-critical functions.
+  - Leveraging WASM for both browser and server-side improvements.
+
+- **Planning and Preparation**:
+  - Schedule a dedicated meeting in 3-4 weeks to analyze performance metrics and brainstorm improvement ideas.
+  - Gather data and ideas beforehand to ensure productive discussions.
+
+## Updates
+
+Matt:
+
+**Docker and LibUV Issues**
+- **Discussion with Ben**:
+  - Ben provided insights into Docker issues.
+  - **Key Insight**: Docker is not C group or OS parallelism aware, leading to improper work scheduling and insufficient worker threads.
+  - **LibUV Compatibility**: LibUV does not play well with Docker, causing performance issues.
+  - **Solution Path**: There is a PR to address this, but it has not been merged yet.
+  - **Alternative Approach**: Utilizing Rust threads, which are native threads not relying on LibUV, is crucial.
+
+- **Blinding/Unblinding Features: Rebase and Release**:
+  - Rebased, fixed, and debugged the blinding/unblinding features.
+  - Released and deployed on feature two to gather metrics.
+
+- **Ansible Documentation: Compatibility Issues**:
+  - Encountered issues with Ansible not working properly due to breaking changes in the latest version.
+  - **Documentation Updates**: Updated the documentation to specify the correct version to install using pip instead of Homebrew.
+  - Merged the updated documentation.
+
+- **Rust and mult Library**:
+  - Collaborated on Rust thread implementation and added enhancements.
+  - Attempted to get the mult library working, considering an upstream PR to the Supernational repo to add missing exports.
+
+Cayman:
+
+**Historical State Regen PR**
+- **Status**: No updates on the historical state regeneration PR. Plans to review it later in the week.
+
+**Experimentation with Rust Bindings**
+- **NAPI RS**:
+  - Experimented with great success on a BLST binding in NAPI RS, the Rust version.
+  - Found Rust bindings preferable to C++ due to reduced manual operations, fewer bugs, and improved developer experience.
+- **Benchmarks**:
+  - Using the BLST Rust library, which utilizes multithreading within each operation, resulted in significant performance improvements.
+  - Observed a roughly 10x improvement on a multi-core machine.
+- **Draft PR**:
+  - Opened a draft PR in Lodestar to integrate the new Rust library.
+  - Metrics showed promising results, with signature verification time reduced to one-third (from 1.5 milliseconds to 0.5 milliseconds).
+  - Observed reductions in job time for gossip and processing time for gossip blocks, improving by 30-50 milliseconds.
+- **Promising Metrics: Performance Gains**
+  - Significant improvements in time to process gossip blocks and overall job time for gossip.
+  - Results indicate a smoother and faster performance with the new implementation.
+- **Tooling and Code Efficiency**:
+  - The Rust implementation required only 300 lines of code compared to 3,000 lines in C++.
+  - Emphasized the superior tooling and efficiency provided by Rust, recommending it for similar coding tasks.
+
+Nico:
+
+**API Fixes**
+- **Minor Issues**:
+  - Addressed several minor issues related to APIs.
+  - Engaged in discussions on handling empty requests according to the specification.
+  - Fixed Lodestar to comply with these specifications.
+  
+**Builder Spec and Timing**
+- **Timeout Enforcement**:
+  - Reviewed the builder specification and noted discrepancies in enforcing proper timeouts.
+  - Other clients enforce a stricter one-second timeout for builder responses to headers, as suggested by the specs.
+  - Recognized that while it's not highly relevant due to Lodestar's current 1% mainnet usage, aligning with stricter timeout enforcement is still necessary.
+
+**Metrics Improvements**
+- **Lack of Metrics**:
+  - Identified a lack of metrics to assess the feasibility of enforcing the one-second timeout.
+  - Noted the absence of timing metrics for get header requests.
+- **Builder Metrics**:
+  - Plans to address and improve builder metrics.
+  - Referred to an issue Tuyen opened related to minimum bid metrics and their accuracy.
+  - Emphasized the need for proper metrics to monitor and enforce specifications accurately.
+
+NC:
+
+**Pectra Devnet-1 Preparation**
+- **PRs Submitted**:
+  - Three PRs have been submitted related to DevNet 1.
+  - Two PRs involve updating the code according to spec changes.
+  - The third PR fixes issues to ensure DevNet 1 spec tests pass.
+  
+- **Test Status**:
+  - All tests for minimal and main nets are passing except for one.
+  - The failing test appears to be generated incorrectly, as it passes with an invalid beacon state.
+  - Investigating the cause of this issue is ongoing.
+
+- **Bug Fix**:
+  - The spec tests revealed a long-standing bug related to computing the proposer index for certain slots.
+  - Implemented a temporary workaround, but its permanence needs discussion.
+  - Comments will be added to the PR for further review and discussion.
+
+- **Request for Review**:
+  - Encouraged team members to review the submitted PRs to expedite joining DevNet 1.
+  - Plans to coordinate with Pari for DevNet 1 participation.
+
+**Anti-Correlation Penalty Logging**
+- **Logging Strategy**:
+  - Developed a list of items to log, divided into two groups:
+    - Variables involved in the penalty calculation (related to the EIP).
+    - Data to investigate validator correlation for Lido and the EF.
+
+Gajinder:
+
+- **Data Handling for Forks Implementation**:
+  - Completed a PR to make block data fork-aware, allowing for extension of data types based on forks or other defined boundaries.
+  - Added an enum field to indicate database types, useful for PeerDAS and ePBS/ILs.
+  - The PR has been reviewed, finalized, and merged.
+
+**Obol Validator Performance Issues**
+- **Issues Observed**:
+  - Validator responses to Obol's APIs showed poor scores on Holesky and Mainnet nodes.
+  - Performance degradation noted with the latest version 1.0.0 RC5, potentially due to Obol's middleware timeouts.
+  - Encountered an uncaught exception causing validator duties to freeze, impacting performance.
+  - Deployed a special Docker custom image that improved attestation performance by addressing the uncaught exception.
+  - Ongoing investigation into other causes of latency and failures.
+
+
+**Rebase and API Refactor for Electra**:
+ 
+- Working on rebasing the Electra PR and familiarizing with the SSZ API changes.
+- Identified unmodified APIs that need to be made fork-aware, such as `getAttestation`.
+
+- **API Updates**:
+  - Will align with the latest beacon API spec and refactor APIs accordingly.
+  - Plans to implement new V2 APIs, adhering to the updated spec for attestation and other functionalities.
+
+**PeerDAS Design Decisions**
+- **Custody Consistency**:
+  - Discussed ensuring consistent data custody by not changing peer ID on restart unless data is wiped or brute-forcing peer ID to land in the same data shard.
+  - Plan to use the flag `--persistNetworkIdentity` to store and reuse peer ID on each boot.
+
+- **Syncing Mechanism**:
+  - Considered two approaches for syncing data columns:
+    1. Sync blocks and incomplete data, then request remaining columns through request-response.
+    2. Continuously run sync cycles until a peer with the required columns is found.
+  - Leaning towards the first approach for its simplicity and ease of coding and maintenance.
+
+- **Development for DevNet**:
+  - Initial focus on custodizing the minimum required data to simplify development and avoid complex syncing issues.
+  - Will later extend custody requirements and refine syncing mechanisms.
+
+Tuyen:
+
+**Hash Tree Consumer Optimization**
+- **Memory Allocation**:
+  - Worked on the hash tree consumer to allocate memory more efficiently.
+  - Benchmark results showed a 5x speed improvement over SIMD SHA-256 hashing, even on an M1 Mac.
+  - Noted performance discrepancies between M1 and Intel Macs but identified no immediate consumer-side solutions.
+
+**Batch Hashing Experiments**
+- **Current Approach**:
+  - Implemented a proof of concept (POC) for lazy tree computation of each validator and batch processing.
+  - Resulted in saving 100 milliseconds per 850 validators, with significant time (over 50%) spent on validator tree creation.
+
+- **New Experiment**:
+  - Maintained both validator value and validator tree to optimize the write side.
+  - Achieved faster write operations with reduced hashing and no need to recreate the tree.
+  - Benchmark showed a 2x improvement over the original method.
+
+**Spec Tests and Deployment**
+- **Out of Memory Issue**:
+  - Faced out-of-memory errors during deployment, requiring a max heap node space of 16 GB RAM to load the state.
+  - Achieved one-second pre-compute epoch transition on Holesky but found the memory usage unsustainable.
+- **Alternative Approaches**:
+  - Will explore other methods for batch hashing next week due to the current approach's unsustainability.
+- **HackMD Document**:
+  - Shared a detailed document on [Improve BeaconState `hashTreeRoot()`](https://hackmd.io/zj9N5RIqQfCqYz8Y1Xc_hA)
+  - Encouraged team members to review the document for more detailed insights.
+
+***
+
 # June 11, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6855
 

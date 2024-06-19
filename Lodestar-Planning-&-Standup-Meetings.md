@@ -5,6 +5,282 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 ***
 
 # June 4, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6855
+
+## Planning and Discussions
+
+**v1.20 Planning**
+- **Timeline**: Tentative release planned for two weeks from now.
+- **Issue Tagging**: No specific issues have been tagged for v1.20 yet. Team members are encouraged to discuss or add any targets for the release.
+
+**Proposed Additions and Targets**
+1. **Historical State Region**:
+   - **Proposal**: Add a historical state region in the next release.
+   - **Action**: Target to get the related PR fixed and included.
+
+2. **Client Interoperability Fixes**:
+   - **Context**: Nico's recent PR fixes remaining client interoperability issues.
+   - **Urgency**: No immediate rush as there have been no recent user reports of interoperability issues with Prysm VC or Nimbus.
+
+3. Implement EL info into graffiti
+- Nice to have for v1.20
+- Marked for review
+
+4. Get BLST-TS back into mainnet deployment
+
+5. **Refactor Improve Types to Use Forks as Generics**:
+   - **Status**: Currently in draft, but a significant and valuable update.
+   - **Timeline**: Expected to be out of draft soon, with a hopeful inclusion in the next release after a thorough review.
+   - **Context**: Presented by Nazar in the previous week’s meeting. Team members are invited to review and provide feedback.
+  - Team members who missed the generic fork types presentation are encouraged to review the proposed changes and share any questions or concerns.
+  - **Specific Feedback**: Matt suggested considering splitting the changes, but a decision was made to review the whole change first to understand its impact and address potential issues.
+
+
+**EIP-7716: Anti-Correlation Penalties Implementation**
+- **Timeline**: NC was asked if the implementation of the anti-correlation penalty could be completed within two weeks.
+- **Data Logging**: The need to log data from the mainnet to understand the impact of the penalties was emphasized.
+
+**Logging Strategy: Data Dimensions**:
+  - NC highlighted that the penalty covers various dimensions such as ISP, geographic locations, etc.
+  - More comprehensive logging is needed beyond just proposed penalties and missed attestations.
+  - Team members were encouraged to suggest additional data points to log for a thorough analysis.
+- **Machine-Readable Logs**: Cayman suggested that logs should be machine-readable to facilitate data visualization and post-processing.
+- **Raw Data**: Logging raw data would help in interpreting penalties and their correlation with different factors like geography and infrastructure.
+
+
+**Current Status of the EIP**: The penalty calculation for the EIP is still in the early stages and not finalized.
+- **Additional Factors**: Logging should include more variables that contribute to the penalty calculation.
+
+**Implementation Considerations**
+- **Separate Log Stream**: Discussed whether to use a separate log stream for this data. A child log with a specific prefix was suggested as a convenient solution.
+- **Non-Critical for Release**: The logging implementation does not need to be part of the next release and can be done in a separate branch.
+- **Transparency**: The team agreed on the importance of transparency, ensuring that penalties and their data are not kept secret.
+- **Support for EIP**: Using the logged data to support and refine the EIP, contributing to community research.
+- **Potential Negative Impact**:
+  - Concerns were raised about the EIP potentially discouraging client diversity as operators might favor clients with the best attestation performance.
+  - The team acknowledged the need to consider these unintended consequences.
+
+**New Testing Infrastructure**
+Goals and Benefits
+1. **Standardized Naming**:
+   - Opportunity to standardize naming conventions for the servers.
+
+2. **Enhanced Coverage**:
+   - Ensure coverage of Docker, system, and binary deployments.
+   - Aim to catch problematic commits much earlier in the process.
+
+Weekly Checkpoints
+- **Tuyen's Proposal for weekly checkpoints**:
+  - Utilize the beta environment to deploy weekly checkpoints at the end of each week.
+  - This approach is intended to identify any significant performance deviations from the week's changes.
+
+**Infrastructure Changes**
+- **Server Groups**:
+  - The new layout involves adding a couple of additional servers to the existing groups to support the enhanced coverage and weekly checkpoints.
+- **Feedback and Request**:
+  - Team members are encouraged to provide feedback on the proposed layout and any additional considerations.
+
+
+**Proposer Boost Reorg Test Plan**
+- **Plan Confirmation**:
+  - There was a need to finalize the Proposer Boost Reorg test plan.
+  - Cayman agreed with the proposed plan.
+  - Coordination with the infrastructure team is necessary to implement the plan effectively.
+- **Ideal Node Selection**:
+  - Holesky testnet nodes were identified as ideal for deployment, with one node having up to 10,000 validators connected.
+  - Holesky-prod nodes with 5,000 validators each were also suggested as suitable options for deployment.
+  - Deploying on Holesky prod nodes, even if issues arise, would not significantly impact the larger Holesky network.
+
+
+## Updates
+
+Cayman:
+
+**SSZ Library in Golang**
+- **Development**:
+  - Completed work on a small SSZ library in Golang.
+  - The library will be handed off to Light Clients (Matt from the Geth team) once he returns to the office.
+- **Challenges**:
+  - Attempted to use Go generics to improve the library but faced limitations.
+  - Go generics do not support variadic generics, which are needed for containers with an unknown number of fields.
+  - Ended up not using generics in the core library but created a type-safe wrapper.
+
+**Collaboration with Matt**
+- **HashTree**:
+  - Worked with Matt on publishing HashTree.
+  - Completed a final review and merged the SSZ API PR, a significant update.
+
+**EIP-7688 StableContainer** 
+- **Integration Tasks**:
+  - Focused on integrating stable container on the consensus layer side.
+  - Identified additional tasks, including making parts of the code fork-aware where G indexes were hard-coded as constants.
+  - Working on a PR to update the EIP with these necessary changes.
+
+Matt:
+
+**HashTree and SSZ Integration**
+- **Merges and Implementation**:
+  - Merged the PR for HashTree in Potuz’s repository and also in the team's repository.
+  - Published the changes and integrated them into Tuyen's SSZ branch.
+  - Implemented the hasher using the HashTree library.
+  
+- **Testing and Results**:
+  - Built specification and performance tests, posting results in the developer channel.
+  - Observed mixed results: batch hashing is faster, but not as fast as Tuyen’s assembly script for individual runs.
+  - Need to test on an Intel machine with SIMD instructions to understand the performance fully.
+
+- **Blinding and Unblinding Branch Rebase**:
+  - Worked on rebasing the blinding/unblinding branch, which was stale and had many changes.
+  - Aimed to update the branch, deploy it, and gather metrics.
+  - Expected to complete the rebase and run unit tests, acknowledging potential issues due to the rebase process.
+
+- **Upcoming Shuffling Task**:
+  - Plan to address the shuffling task, which has been on the back burner.
+  - Intends to work on it if time permits.
+
+- **Upcoming BLST Debugging**:
+  - Awaiting feedback from Ben to start debugging BLST-related issues.
+  - Will prioritize this task based on the feedback received.
+
+Nico:
+
+**SSZ APIs Branch**
+- **Completion**:
+  - Finished the SSZ APIs branch after a detailed self-review, which took about six hours.
+  - Addressed the remaining points to ensure compatibility and stability.
+- **Documentation Updates**:
+  - Identified missing documentation updates to be addressed after fixing issues in the README examples.
+  - Planned to fix README verification before updating the docs.
+
+- **Light Client Routes Testing**:
+  - Planned to add SSZ to the light client routes and test them with Etan’s website to ensure functionality.
+
+**Electra EIPs**
+- **Implementation Planning**:
+  - Reviewed the Electra EIPs/APIs that need to be implemented.
+  - Discussed the need to rebase the Electra branch to remove hacks added for EIP-7549.
+- **Rebase Process**:
+  - Agreed to rebase against unstable, removing previous API changes to simplify the process.
+  - Confirmed that the SSZ refactor has been merged to unstable.
+  - Planned to merge a pending PR related to making blob data fork-aware before rebasing.
+- **Timeline**:
+  - Acknowledged that there is no immediate rush but aimed to be prepared for DevNet 1.
+  - Discussed the readiness of clients for EIP-7002, with an expected timeline of the following week.
+- **Attestation Pool**:
+  - Agreed with Tuyen's suggestion to avoid having two attestation pools, requiring reworking to align with proper APIs.
+
+Gajinder:
+
+**PeerDAS**
+- **Node ID Consistency**:
+  - **Issue**: Each time Lodestar starts, it assigns a new peer ID. This is inconsistent with data column sharding because a new node ID each time means losing custody of previous data, leading to potential bans.
+  - **Proposed Solutions**:
+    - Do not change the ENR (Ethereum Node Record) on restart unless there is a data wipe.
+    - On each restart, use a brute force method to generate the same ENR private keys to maintain consistent data shard assignments.
+  - **Considerations**: This issue was discussed in the PeerDAS breakout and requires a decision.
+
+**ePBS (Enhanced Proposer/Builder Separation)**
+- **Context**:
+  - **ePBS Without ILs**: Reviewing specs that exclude Intermediate Layers (ILs), specifically focusing on MaxEB and EIP-7002.
+  - **Beacon Block and Payload Coupling**:
+    - Current tight coupling between beacon blocks and payloads will become looser.
+    - Beacon blocks can continue building a chain even without a valid payload. The next proposer will build the payload on the last valid payload.
+    - There may be a series of invalid payloads, requiring bookkeeping for withdrawals and other data from the last valid payload.
+  - **Payload Validation Time**:
+    - Payload validation time is extended to the next attestation (three seconds into the slot).
+    - Only block producers need immediate payload validation to produce the next payload.
+    - Validating nodes, which form the majority, will have more time for payload verification. The impact on staking performance remains uncertain.
+  - **Takeaways**: These changes and their implications were discussed in the ePBS breakout calls.
+
+**EIP-6493: Stable Container**
+- **EIP-6493 Implementation**:
+  - **Introducing Stable Containers**: EIP-6493 proposes introducing stable containers at both block and transaction levels.
+  - **Impact on CL (Consensus Layer)**:
+    - The consensus layer will need to be aware of the new stable container.
+    - CL will need to process transactions using the stable container for serialization.
+  - **Discussion with Etan**:
+    - Future possibilities include having transactions as a separate mandatory field in the header to simplify processing.
+    - Current implementation might introduce complexity, but the consensus layer must adapt to the stable container if EIP-6493 is activated.
+  - **Observation**: The need for CL to handle the transaction stable container was noted, with potential future simplifications considered.
+
+Tuyen:
+
+**Batch Hash Computation**
+- **Implementation**:
+  - Worked on implementing batch hash computations by a single traversal.
+  - The previous approach involved two steps: committing from top-down and a separate hash computation traversal.
+  - The new strategy combines committing and hash computation in one step.
+  
+- **Benchmark Results**:
+  - Added benchmarks simulating epoch transition with partially modified trees.
+  - Results showed only a slight improvement in speed, which was unsatisfactory.
+  
+- **Integration Challenges**:
+  - When integrating the batch hash computation, it was not as fast as the previous two-step approach.
+  - Planning to spend more time understanding the cause of the performance issues.
+  
+- **Special Node Considerations**:
+  - Needs to address the branch node struct in SSZ, which lazily computes and stores values.
+  - If unresolved, may switch to using HashTree and revisit this optimization later.
+
+**n-Historical State and Other PRs**
+- **End-to-End Test PR**:
+  - Developed an end-to-end test for n-historical state.
+  - This PR was blocked due to the proposal boost reorg API, which has now been merged.
+
+- **Pruning Invalid SSZ Objects**:
+  - Worked on a PR for pruning invalid SSZ objects.
+  - The PR is currently under review, with comments from Nico.
+
+NC:
+
+**Reviews**
+- **Stable Container Consensus Spec PR**:
+  - Reviewed the PR related to the stable container consensus specifications.
+  
+- **Anti-Correlation Penalty PR**:
+  - Reviewed the PR for the anti-correlation penalty EIP.
+  - Spent additional time focusing on the details of the anti-correlation penalty.
+
+- **Next Release and DevNet 1**:
+  - Reviewed all content and PRs slated for inclusion in the next release.
+  - Implemented the EL trigger consolidation as part of the preparations.
+  - Planned to post another PR for an updated flow on the validator top-up.
+  
+- **Spec Test**:
+  - Awaiting the release of the next consensus spec to run the necessary spec tests.
+
+- **Proposal Boost Reorg**:
+  - Noted a follow-up PR needed for the proposal boost reorg.
+
+Nazar:
+
+**Type Refactoring**
+- **Completion**:
+  - Completed type refactoring across all packages.
+  - Presented the refactoring work to the team.
+  
+- **PR Conflicts**:
+  - After merging the API SSZ PR, encountered two conflicts.
+  - Currently resolving these conflicts to make the PR ready again.
+
+**SIM Test Refactoring**
+- **User-Friendly and Configurable**:
+  - Working on making the SIM test more user-friendly and configurable.
+  - Aiming to make it a standalone package soon.
+
+**ESLint Research**
+- **Latest Version**:
+  - Investigated the major overhaul in the latest version of ESLint.
+  - The latest version is a complete rewrite of ESLint.
+  - Conducting comparisons and research on the new ESLint features.
+  
+- **Future Updates**:
+  - Plans to share findings about the ESLint research next week.
+
+***
+
+# June 4, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6829
 
 ## Planning and Discussions

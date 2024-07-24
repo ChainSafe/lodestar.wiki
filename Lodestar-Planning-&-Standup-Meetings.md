@@ -4,6 +4,187 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# July 23, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/6970
+
+## Presentation from commit-boost Team
+
+The CommitBoost team, led by Drew and Kubi, presented their project aimed at providing a unified sidecar for Ethereum validators to make commitments safely and efficiently. The initiative focuses on decentralizing block construction and enhancing proposer autonomy while maintaining high operational security and compatibility with existing infrastructure.
+
+**Key Points from the Presentation**
+
+**CommitBoost Vision and Goals**
+- **Independence and Nonprofit Nature**:
+  - CommitBoost is an independent nonprofit entity, initially funded by Eigenlayer.
+  - The project aims to remain a public good, supported by grants, and avoid monetization.
+
+**Problem Addressed**
+- **Current Issues with Multiple Sidecars**:
+  - Validators face complexity and operational security risks when running multiple sidecars.
+  - Home stakers and sophisticated actors alike prefer a unified solution to minimize complexity and risks.
+
+**CommitBoost Features**
+- **Validator Autonomy**:
+  - Provides tools for validators to set conditions and constraints on block construction.
+  - Enables proposers to reclaim some control over block building, beyond relying on a few builders and relays.
+
+- **Modular Design**:
+  - Acts as an app store for validators, allowing them to opt into various proposer commitment protocols through modules.
+  - Unopinionated about downstream enforcement mechanisms, supporting a variety of approaches.
+
+- **Operational Security and Insights**:
+  - Standardizes module instantiation and resource allocation to enhance security.
+  - Offers real-time and historical insights into module performance via Prometheus and Grafana.
+
+**Governance and Development**
+- **Team Structure and Focus**:
+  - A dedicated team of 3-5 people, distributed globally, will manage CommitBoost.
+  - Focus on sustainability, development, and research.
+
+- **Governance**:
+  - A neutral party with experience in Ethereum infrastructure will oversee governance.
+  - Aims to maintain transparency and community involvement in decision-making processes.
+
+**Technical Details**
+- **Compatibility and Integration**:
+  - Short-term focus on using existing key managers (Web3 Signer, Dirk) to avoid consensus client changes.
+  - Future integration with consensus clients is planned to enable broader commitment functionalities.
+
+- **Testing and Deployment**:
+  - Currently testing on Holesky with plans for a significant release by mid-August.
+  - Targeting a production-ready version by the end of Q3 or early Q4.
+
+**Q&A Session Summary**
+
+**Timeline and Testing**
+- **Timeline for MEV Portion**:
+  - Simplified version of MEV boost is currently in Holesky testing.
+  - Full functionality, including additional extensions, expected by mid-August.
+  - Production readiness targeted for end of Q3 or early Q4.
+
+**Technical Clarifications**
+- **Replacement for MEV Boost**:
+  - CommitBoost acts as a unified sidecar, replacing the need for separate MEV boost instances.
+  - It facilitates execution payload construction based on user-configured commitments.
+
+- **Slashing Conditions**:
+  - Concerns raised about potential slashing conditions due to commitments.
+  - CommitBoost provides the framework, but enforcement and slashing conditions are determined by the individual protocols.
+  - Validators must ensure due diligence when opting into commitments.
+
+- **Compatibility with ePBS**:
+  - CommitBoost aims to remain compatible with ePBS and is in ongoing discussions to ensure alignment with evolving specs.
+
+**Client Team Collaboration**
+- **Support and Feedback**:
+  - Engagement from client teams is crucial for feedback on design and implementation.
+  - Specific areas for collaboration include testing, reviewing design decisions, and helping spec out future client-side changes.
+
+- **Communication Channels**:
+  - The CommitBoost team will share progress via GitHub and ETH Research.
+  - Future governance calls and community engagement planned for August.
+
+**Conclusion**
+The CommitBoost team provided a comprehensive overview of their project, addressing key issues related to validator sidecars and proposing a robust, modular solution. The presentation was well-received, with the team expressing eagerness to collaborate with client teams and the broader Ethereum community to refine and implement their vision.
+
+**Contact Information**
+- **GitHub**: [CommitBoost Repository](https://github.com/CommitBoost)
+
+## Planning and Discussions
+
+**Summary and Action Points for Merging "electra-fork" with "unstable"**
+
+**Discussion Overview**
+The team discussed the strategy and concerns around merging the "electra-fork" branch into the "unstable" branch. The primary considerations were to ensure a clean rebase, maintain passing CI tests, and address any compatibility issues. The goal is to integrate the changes from "electra-fork" while preserving the stability of the "unstable" branch.
+
+**Key Points and Action Steps**
+
+1. **Rebasing Strategy**:
+    - **Gajinder** proposed that the "electra-fork" branch should be rebased onto the "unstable" branch to resolve any conflicts.
+    - This would involve moving the head of "unstable" to the top of "electra-fork," effectively making a fast-forward inclusion.
+
+2. **Ensuring Stability**:
+    - **Nico** and **Gajinder** emphasized the importance of making sure that all spec tests and CI checks pass on the "electra-fork" branch before merging.
+    - Any remaining issues identified during the rebase should be resolved, ensuring that the baseline from previous forks remains unaffected.
+
+3. **Rebase and Cleanup**:
+    - **Gajinder** will handle the rebase and clean up any conflicts that arise.
+    - Post-rebase, a thorough review and cleanup of the code will be necessary. This includes addressing any suboptimal decisions made in the "electra-fork" branch.
+
+4. **Intermediate Commits**:
+    - The merge should be a non-squash merge to preserve all intermediate commits, ensuring that all contributions and credits are maintained.
+
+5. **Draft PR for Merge**:
+    - A draft PR for the merge already exists. This placeholder PR will be updated with the rebased changes.
+    - The team will use this PR to track and discuss any issues that need to be resolved before the final merge.
+
+6. **Testing and Benchmarking**:
+    - The team noted the need to run benchmarks on the new functions in state transitions, especially given the small validator dataset currently used for benchmarking.
+    - Tests that download real mainnet blocks need to be updated to reflect the current network situation.
+
+7. **Timeline and Release Planning**:
+    - The current plan is to target the integration for version 1.22, not to impact the upcoming 1.21 release.
+    - This approach allows time for thorough testing and ensures that the changes are stable before being included in a release.
+
+8. **Potential Issues and Considerations**:
+    - Any suboptimal decisions made in the "electra-fork" branch that do not affect the "Danube" branch will be noted and addressed separately.
+    - The team should avoid rushing the merge and ensure that the changes remain on the "unstable" branch for sufficient testing before final release.
+
+**Next Steps**
+- **Gajinder** will perform the rebase and address initial conflicts.
+- **Team** to review the rebased "electra-fork" branch, ensuring all tests pass and identifying any remaining issues.
+- **Team** to create issues or follow-up PRs for any additional cleanup needed post-rebase.
+- **Coordinate** on scheduling the merge to avoid impacting the 1.21 release and to plan for inclusion in 1.22.
+- **Continue Testing** and updating benchmarks to ensure the robustness of the changes.
+
+By following this structured approach, the team aims to merge the "electra-fork" branch into "unstable" effectively, maintaining stability and ensuring all contributions are recognized.
+
+## Updates
+
+**v1.21 Release Candidate - Target Release Date**
+- We aim to decide on the release candidate (RC) by the next stand-up.
+- The goal is to cut an RC next week.
+
+**Key Features and Updates**
+1. **NAPI-RS Bindings**:
+   - Cayman's work on NAPI bindings is nearing completion.
+   - Metrics look promising and targeting inclusion in this release.
+
+2. **Historical State Regen**:
+   - Another review has been called for.
+   - The diff has been simplified and is ready for review.
+
+3. **YAML Updates**:
+   - Deployed to feature three.
+   - Rebased on unstable from a few days ago and running well.
+   - Review scheduled for tomorrow.
+
+4. **ELClient in Graffiti**:
+   - This task has been delayed but is fairly close to completion.
+   - Targeting inclusion in this release.
+
+5. **SSZ Batch Hash**:
+   - Encountered memory issues that require refactoring.
+   - Testing needs more time.
+   - Will likely be deferred to the next release to avoid rushing.
+
+**Other Considerations**
+- The current set of features seems substantial.
+- Further updates and decisions on the RC will be discussed in the next week's stand-up.
+
+**ePBS Updates**
+
+**Breakout Room Insights**
+- Last Friday's breakout room had minimal discussions left on ePBS.
+- Other client teams like Nimbus and Prysm are starting implementations.
+
+**Action Plan**
+- Gajinder and NC have discussed work distribution.
+- Implementation work is set to start this week or next week.
+- Gajinder and NC will collaborate to advance the implementation.
+
+***
+
 # June 18, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6893
 

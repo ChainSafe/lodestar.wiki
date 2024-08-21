@@ -4,6 +4,258 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# August 20, 2024 Planning and Standup Meeting
+
+## Planning and Discussions
+
+1. **Rebase of Electra-Fork Branch**:
+   - **Proposal**: Gajinder proposed rebasing the Electra-Fork branch.
+   - **Status**: 
+     - The branch is close to being mergeable.
+     - Most features for Phase 0 and Pre-Electra are implemented.
+     - Remaining tasks include addressing PR comments and polishing.
+     - There are some merge conflicts, likely related to recent changes in hex formatting.
+
+2. **Coordination with Upcoming Releases**:
+   - **1.21 Release**:
+     - The team agreed that v1.21 is stable.
+     - There's no urgent need for further updates before merging Electra.
+   - **1.22 Release**:
+     - The plan is to merge the Electra-Fork branch after the 1.21 release.
+     - This merge will prevent further rebasing cycles and help streamline feature development.
+     - The team prefers to merge Electra sooner rather than later to test its impact on the fleet pre-Electra.
+
+3. **Impact on Workflow**:
+   - **PeerDAS and ePBS**:
+     - Both will be based on the Electra-Fork, so merging it will clear the way for further work.
+   - **Production Considerations**:
+     - Merging Electra will align the devnet and production environments, aiding in the productionization process.
+     - Being among the first to merge Electra will position the team well as devnets progress.
+
+4. **Ansible Maintainability and Best Practices**:
+   - **Current Issues**: The team faces challenges due to varying Ansible versions across different machines, which causes inconsistencies in deployments.
+   - **Proposal**: 
+     - Move to running Ansible within a Docker container to ensure consistency.
+     - Use **Ansible Navigator**, a tool that simplifies running Ansible in a container, ensuring that all Ansible tools and versions are pinned and consistent across environments.
+     - Update the internal Lodestar ansible repositories to include an Ansible Navigator YAML file, which will specify the Ansible version.
+     - The transition will require Docker and Ansible Navigator as dependencies on the host machines.
+
+5. **Benefits of Using Ansible Navigator**:
+   - **Consistency**: Ensures everyone is using the same Ansible version and tools, avoiding issues caused by version discrepancies.
+   - **Linting and Testing**: Opens the door for consistent linting and testing using the same methods.
+   - **Future Exploration**: 
+     - Potentially explore using Ansible Tower (AWX), which provides a web interface for deploying playbooks.
+     - Ansible Navigator provides playbook artifacts that enhance auditability, showing what was run and its outcomes.
+
+6. **Security Enhancements**:
+   - **Non-Standard SSH Ports**: The team plans to update the SSH configuration on dev servers to use non-standard ports to mitigate security risks.
+   - **Ansible Configuration**: The Ansible playbooks will be updated to include the new SSH port, so deployment processes should remain unaffected.
+   - **Manual SSH Access**: 
+     - Users will need to update their SSH configurations or use the `-P` flag to specify the port when SSH-ing into machines manually.
+     - An update will be made to the "update host" playbook to also change the SSH port configuration.
+
+## Updates
+
+Nazar:
+
+**Differential Backups PR**
+- **Current Status**: 
+  - Nazar has submitted a PR for differential backups and received initial feedback from Tuyen.
+  - Most of the feedback has been addressed.
+
+- **Critical Feedback**:
+  - The default values for differential backup intervals (e.g., snapshots every 1000 epochs, differential snapshots every 256 epochs) were based on initial assumptions.
+  - Tuyen suggested conducting more thorough research to justify these default values.
+
+**Research and Simulation**
+- **Algorithm Development**:
+  - Nazar is developing an algorithm to generate a score for different sets of parameters to determine the optimal settings for differential backups.
+  
+- **Simulations**:
+  - Currently running simulations to visualize and analyze the effectiveness of different default values.
+  - The goal is to ensure that the selected parameters are optimal based on system performance and assumptions.
+
+- **Documentation**:
+  - Nazar plans to document the research process, including the algorithm, simulations, and final recommendations.
+  - This documentation will serve as a reference for why specific default values were chosen.
+
+**Next Steps**
+1. **Complete Research and Finalize Defaults**:
+   - Finalize the default values for differential backup parameters after completing the simulations.
+   - Document the rationale behind the chosen values.
+
+2. **PR Review and Deployment**:
+   - Update the PR with the finalized values and open it for further review from the team.
+   - Once finalized, deploy the feature to a feature group for further testing and metric collection.
+
+3. **Gathering Metrics**:
+   - Deploy the finalized feature to a beacon node with validators in a feature group to gather real-world metrics and validate the effectiveness of the chosen parameters.
+
+**Note**: Nazar emphasized the importance of these defaults as they are immutable once set, requiring a full resync if changed later. Therefore, thorough validation is necessary before final deployment.
+
+Matt:
+
+**PRs Submitted**
+1. **Async Shuffling PR**:
+   - **Current Status**: 
+     - Submitted the PR and received review comments.
+     - Currently addressing those comments.
+
+2. **Block Deduplication PR**:
+   - **Current Status**: 
+     - Substantially complete but encountering a few issues during sim tests.
+     - Actively debugging those issues.
+
+**Goals for the Week**
+- **PR Comments**:
+  - Aim to fully address all review comments on the Async Shuffling PR.
+  
+- **Block Deduplication**:
+  - Plan to fully debug the block deduplication issues and get it running on a feature branch.
+
+- **PeerDAS Branch Update**:
+  - A request from Kev in research to update the PeerDAS branch using his library.
+  - Intends to prioritize this task and possibly complete it ahead of other tasks this week.
+
+Gajinder:
+- Focused on PeerDAS and ePBS
+- **Bug Fix in Electra Devnet 2**:
+  - **Issue**: 
+    - Lodestar beacon node encountered a bug in Electra DevNet 2.
+    - The bug was related to using `withdrawalIndex` instead of `withdrawal.index`.
+  - **Resolution**: 
+    - Debugged and fixed the issue.
+    - NC also provided an explanation on why the spec test did not catch the bug: 
+      - The spec test used a very specific index (`0`), which wouldn't have highlighted the mistake.
+
+N.C.:
+
+- **Light Client Workflow for Pectra**:
+  - Reviewed the Light Client workflow.
+  - Identified missing pieces in Lodestar for a functional Light Client for Electra.
+  - **PR Draft**:
+    - Created a draft PR with necessary patches.
+    - Waiting for the July 30th Electra branch to be merged before marking the PR as ready for review.
+
+- **Beacon API**:
+  - Realized the Beacon API is not up-to-date for Light Client features in Electra.
+  - Engaged in discussions with the API Discord channel.
+  - **Discussion**:
+    - It was suggested that the only required change might be adding the new `Electra.lightclientUpdate` type, as the Light Client API is already fork-aware.
+    - The API likely doesn't need a major change, just the inclusion of the new container type for Electra.
+  - NC will proceed by adding the necessary types to the Beacon API.
+
+**Attestor Slashing Workflow for Electra**
+- Currently reviewing the attestor slashing workflow for Electra.
+- Noted that some minor changes may be needed in Lodestar.
+
+**Bug Fix for DevNet-2**
+- Plans to open a PR to the consensus spec to add additional test cases to cover the bug found in Lodestar, which was related to DevNet-2.
+
+- **ePBS Branch**:
+  - Gajinder created an ePBS branch in the Lodestar repo.
+  - Began working on the PTC (Payload Timeliness Committee) portion of ePBS.
+  - Wrote some initial code and plans to focus more on it this week.
+
+Nico:
+
+- **Electra Branch Review**
+  - Completed the review for the Electra branch.
+  - Added a few additional differences, though not significant.
+  - Ensured compatibility with pre-Electra versions.
+  - Implemented v1 APIs and added support for attestation and attestation slashings.
+
+- **Event Stream and API Considerations**
+  - Uncertainty about the usage of the event stream, but it could be useful for data observation or debugging.
+  - Open question regarding whether to update the entire API or just add new events.
+  - Current workaround involves extracting the fork type from the slot of the data, which works due to the lack of SSZ support, simplifying the process.
+
+- **Continuous Integration (CI) and Release Automation**
+  - Made updates to the CI in the beacon spec, leading to fully automated releases.
+  - Previously, releases required opening two pull requests and approvals, which was cumbersome.
+  - Now, releases can be done by simply pushing a tag, potentially leading to more frequent releases.
+
+- **Keymanager Overhaul**
+  - Conducted a major overhaul of the key manager, with the last release being one or two years ago.
+  - Current CI is broken for releases, but efforts are being made to enable a new release.
+
+- **MEV Boost and SSZ on Builder API**
+  - Participated in a joint MEV Boost call to promote SSZ on the builder API.
+  - Current process involves receiving a blinded block as SSZ and unnecessarily serializing it to JSON, which is inefficient for publishing or proposal flows.
+  - There is support from MEV Boost for this change, and it is simple to implement on Lodestar.
+
+Tuyen:
+
+- **Message ID Conversion Improvement**
+  - Developed a PR to improve the conversion of a message ID from gossipsub to a string in Lodestar by reusing a buffer, resulting in better garbage collection (GC) performance.
+  - Implemented the `toRootHex` function, which reduced GC from 2.9% to 2.3% in the test mainnet node.
+  - Plans to follow up with additional PRs to refine consumer-side implementations, as some areas still use SSZ to hex string conversion.
+
+- **Refactoring Bytes to Utils**
+  - Submitted a PR to refactor bytes into the utils package, separating import paths for browser and Node.js to ensure the correct utility is used.
+  - Discussion with Nico on whether to merge this before the Electra branch and the implications for browser compatibility.
+  - Nico suggested using the optimized version for Node.js while maintaining compatibility for browser applications.
+
+- **State Regeneration Improvement**
+  - Working on improving state regeneration, which currently takes longer when reprocessing blocks.
+  - Proposed loading blocks simultaneously from the database to avoid unnecessary delays, with the PR nearly ready.
+
+- **Bug Fix in SSZ SliceFrom**
+  - Identified and fixed a bug in SSZ `slicefrom`, though it was not caught in the spec test.
+  - Applied the latest SSZ updates to the Electra branch.
+
+- **SSZ PR Review and Testing**
+  - Continuing to review and test the SSZ PR on the Lodestar side, focusing on code cleanup.
+
+- **Future Plans**
+  - Opened an issue to address loading two versions of state at startup, aiming to streamline the process by using the log state API.
+
+- **Discussion on Utils Package and Conditional Exports**
+  - Nico raised concerns about using subpaths for imports due to limitations in browser compatibility.
+  - Proposed using conditional exports to differentiate between browser and Node.js implementations, allowing for optimized use in both environments.
+  - Tuyen agreed on separating implementations for browser and Node.js initially, with plans to explore isomorphic solutions later.
+
+Cayman:
+
+- **BLS Optimization and Collaboration**
+  - Met with Sebastian from ChainSafe to discuss BLS optimization, receiving informal approval.
+  - Sebastian will draft a formal document detailing the optimization in mathematical terms for cryptography experts.
+  - The document aims to facilitate broader vetting and potential adoption by other teams, including sharing on ETH Research.
+  - The optimization, known as the Tuyen optimization, involves adding randomness to public keys and is similar to Vitalik's approach of adding randomness to messages.
+  - Internal and external security audits are planned to ensure the optimization's security guarantees, especially as more clients adopt it.
+
+- **GossipSub Update**
+  - Opened a PR in the GossipSub repository to implement a new control message, "IDONTWANT" to optimize bandwidth usage by preventing redundant message transmissions.
+  - The feature is particularly useful for large messages, such as blocks, by sending minimal data to avoid unnecessary bandwidth consumption.
+  - The PR includes mechanisms to manage lists of "I don't want" messages and requires further review and testing.
+
+- **TLS and QUIC Support**
+  - Investigated TLS support for libP2P, noting the absence of current support.
+  - Started developing a TLS module using self-signed certificates, incorporating peer ID as per libP2P specifications.
+  - The TLS module will also support QUIC, which uses similar certificate-based handshakes.
+
+- **EIP 4881 Deposit Snapshot Interface - Current Status and Concerns**
+  - The team discussed the status of the deposit contract snapshot interface (EIP-4881) in the context of EIP-4444, which proposes pruning historical data older than one year.
+  - There is concern about not being prepared if EIP-4444 is implemented, as it could affect the ability to access historical deposit data necessary for syncing.
+  - The deposit contract snapshot interface was deprioritized previously due to perceived phasing out with in-protocol deposits and reliance on a contributor who did not follow through.
+
+- **Importance and Priority**
+  - The team acknowledged the importance of implementing EIP-4881 to ensure continuity in deposit data management, especially if historical data is pruned under EIP-4444.
+  - It was noted that while the implementation is important, it is not currently urgent unless there is an imminent timeline for EIP-4444's adoption.
+
+- **Potential Impact of EIP-4444**
+  - EIP-4444 would eliminate the requirement for storing historical blocks, affecting the ability to fetch historical deposits if not addressed.
+  - The implementation of EIP-4881 would simplify the user experience by reducing the need for extensive deposit syncing when starting a node.
+
+- **Industry Context and Next Steps**
+  - There is uncertainty about the finalization of EIP-4444, with ongoing discussions about how to manage historical data, including potential solutions like the portal network.
+  - The team discussed the status of other clients regarding EIP-4881, noting that Lighthouse has implemented it, and there is a desire not to be the last client to adopt it.
+
+- **Action Items**
+  - Tuyen volunteered to work on implementing the deposit contract snapshot interface while awaiting other reviews, indicating a shift in priority to address this gap.
+
+***
+
 # July 23, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/6970
 

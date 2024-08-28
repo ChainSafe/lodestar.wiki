@@ -111,6 +111,24 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/7040
   - He plans to continue engaging with operators, focusing on those who are open to discussions and have shown interest in running multiple clients.
   - Andrew will update the team on progress and refine the survey as needed based on ongoing discussions with operators.
 
+## Updates
+
+**Tuyen**
+
+- Improve archive state using BufferPool, this is a prerequisite for state diff PR, PR is ready to review
+- electra: fix performance regression with processEffectiveBalancesUpdate, PR was merged
+- electra: improve getExpectedWithdrawals, PR is under review
+- improve state regen: now it takes around 120ms (instead of ~375ms, 3x faster) to reprocess a block, PR is under review
+- no progress for ssz batch hash, PR is under review
+- Working on having single state tree at start up, this should save us 25%-30% of blocking time at start up as analyzed here https://github.com/ChainSafe/lodestar/issues/7027#issuecomment-2311468547
+- Other TODO: Snapshot APIs EIP-4881
+
+**Cayman** 
+- Spent last week working on a js-libp2p-quic implementation. It's coming along slowly but surely.
+- Current design is to use napi-rs to wrap quinn and rust-libp2p-tls and rust-libp2p-identity. Work has been done to figure out workable patterns to facilitate having rust-created data be emitted into js.
+- Cayman has a sanity test running locally that creates a quic server and client, connects and creates connections, and opens a stream and sends and receives data -- all controlled from js.
+- Current work is in implementing the js-libp2p interfaces (there is/will be a decent amount of glue code), as well as exposing all necessary things from the rust side and adding some polish there.
+
 ***
 
 # August 20, 2024 Planning and Standup Meeting

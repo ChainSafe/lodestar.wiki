@@ -4,6 +4,115 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# August 27, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7040
+
+## Planning and Discussions
+
+**SemVer and Lodestar Internal Packages**
+  - The discussion was initiated by concerns over how Lodestar handles semantic versioning (SemVer) for its internal packages. See: https://github.com/ChainSafe/lodestar/issues/7052 
+  - There was a recognition that major version upgrades have been reserved for specific events, not necessarily reflecting breaking changes, which could lead to issues for users unaware of these changes.
+
+- **Current Practice and Challenges**
+  - Lodestar uses a single version across the monorepo, focusing on the top-level CLI package for versioning decisions.
+  - This approach has led to breaking changes in underlying packages without corresponding SemVer updates, causing issues for users.
+  - There is a need to revisit dependencies on sub-packages to decide if it's worth maintaining separate versioning.
+
+- **Potential Solutions and Considerations**
+  - The team discussed the possibility of breaking apart the published flow to allow for independent version updates.
+  - Using tools like Lerna, which supports different versions for different packages, was suggested as a potential solution.
+  - Implementing a process to track breaking changes, possibly using conventional commits with package-specific tags, was also considered.
+
+- **Community and External Feedback**
+  
+  - Andrew from EthereumJS shared insights on managing SemVer in their monorepo, highlighting the challenges of maintaining different version numbers and the importance of adhering to SemVer to avoid breaking downstream dependencies. However, EthereumJS only does one breaking change per year and much longer release cycles.
+  - The importance of supporting other teams and projects, like Ultralight, that rely on Lodestar's packages was emphasized.
+
+- **Action Items and Next Steps**
+  - The team agreed on the importance of adhering more strictly to SemVer for Lodestar's packages.
+  - We should also note that a lot of communications to communicate breaking changes are geared towards node operators, rather than library users. 
+  - Release notes aren't sufficient if someone can just easily break by updating to the latest minor via `npm install` as an example without a `.lock` file.
+  - An action item was proposed to explore what changes would be necessary to implement more granular versioning without causing disruptions. We can continue the discussion on how to approach this via the issue here: https://github.com/ChainSafe/lodestar/issues/7052
+  - The discussion concluded with a commitment to avoid breaking changes until a more robust versioning strategy is in place.
+
+**Current Status of .era file compatibility in Ultralight**
+  - Andrew has partially developed .era files and has a halfway functioning package.
+  - A version 0.0.1 has been published, but there is no commitment to maintaining backward compatibility at this stage.
+  - The implementation is incomplete, and Andrew is open to discussions if others are interested in utilizing this work.
+
+- **Dependencies and Challenges**
+  - Andrew intends to use one of Lodestar's libraries as a dependency due to its Snappy decompression capabilities.
+  - The challenge lies in the fact that Snappy frame compression is not directly compatible with Snappy.js, leading to the use of an older Node.js library.
+  - There is a need to add an API from Rust, but Andrew lacks the time for WASM testing required for this addition.
+
+- **Future Plans**
+  - Andrew plans to further develop the .era files over the next month or two.
+  - He is considering contributing a pull request to the relevant library to avoid using C++ underlying code, even though it might not be used in Node.js or browser environments.
+
+**Electra-Fork Rebase Branch**
+
+- **Current Status and Importance**
+  - The Electra-fork rebase branch is currently blocking several other pull requests (PRs), making its progress critical for ongoing development.
+  - Most tests are passing, and there are no conflicts, indicating readiness for a fresh rebase and merge.
+
+- **Rebase and Merge Plan**
+  - A fresh rebase is planned, followed by a non-squash merge to maintain commit history.
+  - There is a minor rebase mistake identified, which can be addressed in a subsequent PR.
+  - The team discussed merging the branch and then incorporating performance improvement PRs into the unstable branch.
+
+- **Performance and Fork Awareness**
+  - Two PRs from Tuyen aim to fix performance issues, with one already approved.
+  - The importance of ensuring new compounding validators are fork-aware was discussed, particularly in relation to block forking and cache management.
+  - The effective balance process is confirmed to be fork-aware, addressing concerns about cache updates during epoch transitions.
+
+- **Final Steps and Approval**
+  - The final plan involves completing the rebase, obtaining a final approval, and merging without squashing.
+  - The team agreed to wait for the final rebase and ensure there are no issues before proceeding with the merge.
+
+**Devnet-3 Readiness**
+
+- **Current State and Objectives**
+  - The team discussed the preparations for DevNet-3, which is based on the Alpha 4 version of the specifications for the Electra fork.
+  - Gajinder mentioned a forthcoming consolidation PR to address remaining spec-related changes.
+  - The team considered bumping the spec version to identify any breaking changes, with a focus on PeerDAS-related updates.
+  - Discussion included whether to include the `max blobs per block` variable for PeerDAS testing, noting that it has been moved from preset to config in the latest release.
+  - Gajinder indicated that this adjustment should be quick and there was no immediate urgency.
+  - The team aimed to cut a release for Barnabas by the following day, aligning with plans to start DevNet-3 preparations.
+
+**Discussion and Feedback on Product Research with Andrew Levy**
+
+- **Survey and Data Collection**
+  - Andrew has initiated a survey targeting node operators to identify trends and gather initial insights.
+  - The survey results are intended to guide deeper discussions and are not operator-specific to maintain privacy.
+  - Andrew highlighted the importance of understanding operators' expectations versus their experiences with Lodestar, particularly concerning reliability and performance.
+
+- **Feedback on Survey Approach**
+  - Participants suggested focusing on specific questions related to setup, configuration, and performance metrics to uncover underlying issues.
+  - Emphasis was placed on understanding operators' methods for measuring performance and reliability.
+  - The need for open-ended questions to allow operators to express specific issues or suggestions was highlighted.
+
+- **Improving Communication and Support**
+  - There was a discussion on improving communication channels with operators beyond Discord, to facilitate better support and feedback mechanisms.
+  - Suggestions included identifying preferred communication methods and establishing more direct lines of contact.
+
+- **Additional Questions for Consideration**
+  - What version of Lodestar are operators running, and what does their upgrade cycle look like?
+  - What type of hardware and deployment methods (e.g., Docker vs. bare metal) are they using?
+  - Are there specific features or improvements operators wish to see in Lodestar?
+  - How do operators define and measure reliability and performance, and what benchmarks are they using for comparison?
+
+- **Engagement Strategy**
+  - Andrew was advised to engage with operators who are already running multiple clients, as they may be more open to diversifying and adopting Lodestar.
+  - The importance of refining the survey based on initial feedback before expanding outreach was discussed.
+  - There was a suggestion to leverage insights from operators who are eager to provide feedback to refine the approach before reaching out to less engaged operators.
+
+- **Action Items**
+  - Andrew will incorporate the feedback and additional questions into his research process.
+  - He plans to continue engaging with operators, focusing on those who are open to discussions and have shown interest in running multiple clients.
+  - Andrew will update the team on progress and refine the survey as needed based on ongoing discussions with operators.
+
+***
+
 # August 20, 2024 Planning and Standup Meeting
 
 ## Planning and Discussions

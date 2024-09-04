@@ -4,6 +4,144 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# September 3, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7054
+
+## Planning and Discussions
+
+**Retrospective of electra-fork branch**
+- **Large Branch Rebasing Challenges**
+  - Rebasing was initially chosen for its ability to maintain a clean and linear commit history.
+  - However, rebasing can disrupt collaboration as it requires force pushes, altering the branch history and affecting in-progress PRs.
+  - The reliance on a single person to manage rebases can create bottlenecks and complicate collaboration.
+
+- **Merging as an Alternative**
+  - Merging offers a less pristine commit history but provides a consistent view of the branch for all collaborators.
+  - It allows GitHub to serve as a reliable source of truth, reducing confusion about the branch's status.
+  - Merging avoids the destructive history updates associated with rebasing, making it easier to track changes and debug issues.
+
+- **Tradeoffs and Considerations**
+  - The team discussed the tradeoff between maintaining a clean history and facilitating easier collaboration.
+  - Merging can result in a less organized commit history, but this can be mitigated by performing an interactive rebase at the end to clean up the history before the final merge.
+  - For large, long-running branches with contributions from multiple developers, merging may be more practical.
+
+- **Developer Preferences and Tools**
+  - Some developers prefer rebasing for its linear history, which simplifies command-line operations like `git diff`.
+  - Others find merging preferable for public branches due to its non-destructive nature, especially when multiple developers are involved.
+  - The discussion included suggestions for using tools like VS Code for visual diffs to aid in debugging and understanding changes.
+
+- **Action Items and Experimentation**
+  - The team considered experimenting with merging on the PeerDAS branch to evaluate its effectiveness in improving collaboration.
+  - There was a consensus to try merging for the next large feature branch and assess the impact on collaboration and workflow.
+
+**Monthly PR Cleanup/Updates**
+
+- [**Use Snappy WASM**](https://github.com/ChainSafe/lodestar/pull/6483)
+  - The Snappy WASM implementation is functional but has shown mixed performance results.
+  - It is more performant in terms of WebAssembly (WASM) execution, but there are concerns about increased node overload.
+  - Initial metrics indicated improved performance for nodes with fewer validators, while nodes with more validators or those subscribed to all subnets experienced performance degradation.
+  - The plan is to merge the latest unstable branch and redeploy to gather more specific metrics.
+  - The goal is to better understand the performance impact and identify any issues that need addressing.
+  - The team aims to analyze these metrics to determine the feasibility of incorporating Snappy WASM into the main branch.
+  - The core motivation for the PR is to leverage SnappyWASM's speed, as Snappy compression is a frequent operation in Lodestar.
+  - Optimizing this process is expected to yield significant performance benefits, particularly in scenarios with high compression demands.
+
+- [**make multiple api errors spec compliant**](https://github.com/ChainSafe/lodestar/pull/6479)
+  - Matthew reached out to see if the external contributor would like to complete this or if we should push it to the finish line.
+
+- [**Remove `got` dependency**](https://github.com/ChainSafe/lodestar/pull/6497)
+  - Determined to be low priority. It doesn't hurt anything to still have this.
+  - External contributor didn't complete the PR. It is now stale and will be closed.
+
+- [**Async Shuffling Refactor**](https://github.com/ChainSafe/lodestar/pull/6938)
+  - The PR has been successfully rebased on top of the Electra branch, and all tests are passing.
+  - It is ready for a final review to ensure the rebase was smooth and that no issues have arisen from the integration with Electra.
+  - Matthew plans to deploy the updated branch to a feature server to gather metrics and further validate its performance.
+  - Previous deployments showed mixed results, with smaller nodes performing better and larger nodes experiencing some performance issues. These will be re-evaluated with the latest changes.
+
+- [**Use binary diff to persist finalized states**](https://github.com/ChainSafe/lodestar/pull/7005)
+  - Still in it's initial state. 
+  - More TO-DOs to be completed before review.
+
+- [**Cache pubkeys using base64**](https://github.com/ChainSafe/lodestar/pull/7022)
+  - Will try new suggestion with the pubkey index map and deploy another branch for more investigation.
+
+- [**Improve regen state** is ready for review](https://github.com/ChainSafe/lodestar/pull/7033)
+- [**Srchive state using BufferPool if provided**](https://github.com/ChainSafe/lodestar/pull/7042) is ready for review. 
+- [**Improve performance of getExpectedWithdrawals**](https://github.com/ChainSafe/lodestar/pull/7045) ready for review. Follow up on spec naming considerations.
+- [**Single state tree at start up**](https://github.com/ChainSafe/lodestar/pull/7056) is ready for review. Would like to include this with v1.22.0 release to save time and memory during startup.
+- [**toPubkeyHex**](https://github.com/ChainSafe/lodestar/pull/7065) ready for review.
+- [**Add electra support for light-client**](https://github.com/ChainSafe/lodestar/pull/7063) is rebased with tests fixed and ready for review 
+
+- **CKZG PRs**
+  - [**Update ckzg to final DAS version**](https://github.com/ChainSafe/lodestar/pull/7050): This PR involves publishing the PeerDAS KZG implementation now that it is available in the main repository. It also involves removing redundant code related to the trusted setup, as this is now included in the library itself.
+  - **[Integrate peerdas-kzg](https://github.com/ChainSafe/lodestar/pull/6923)**: Focuses on implementing the Rust KZG for Kev, which includes adding new functions and addressing a stub function discussed in previous threads. This work is aimed at completing the necessary functionality for Gajinder.
+
+- **PeerDAS Integration**
+  - The integration of CKZG into the PeerDAS branch is a significant step forward, as it enhances the data availability sampling process, which is crucial for Ethereum's consensus layer.
+
+**v1.22.0 Release Prep**
+- PRs added include: 7065, 7064, 7063, 7056
+- Nice to haves: 7042, 7033
+- Waiting on more feedback for 7022
+- More to follow on: 6483
+
+## Updates
+
+Cayman:
+- Cayman has been focused on developing the QUIC binding and reports significant progress, with most libp2p compliance tests now passing.
+  - The code is shaping up well, indicating that the integration is on track for success.
+  - The plan is to continue testing to pass additional compliance tests and to integrate the QUIC binding into Lodestar.
+  - Cayman intends to deploy a branch with the QUIC integration to observe performance metrics and ensure stability.
+  - The integration of QUIC is expected to improve Lodestar's network performance by leveraging QUIC's capabilities for faster and more reliable data transmission.
+  - The deployment and testing phase will provide insights into real-world performance and help identify any remaining issues.
+
+Gajinder:
+- **PeerDAS Interoperability**
+  - Gajinder attempted to achieve interoperability between Lodestar's supernode and full node using Kurtosis, but encountered failures with other clients.
+  - Efforts to connect Lodestar's supernode with supernodes from other clients also failed, indicating broader issues with client interoperability.
+  - Debugging is ongoing to resolve these issues, and a spec change regarding the CSC type on the get metadata call was noted. This change was reverted, and further testing with Kurtosis devnets is planned.
+
+- **Verkle Tree Branch Rebase**
+  - The Verkle branch has fallen behind, and Gajinder is working on rebasing it to incorporate performance gains.
+  - There have been reports of node instability on the current Verkle testnet, prompting efforts to deliver improvements from the Verkle branch.
+  - Work is also being done on EPBS (Ethereum Proof-of-Burn System) state transition tasks to enhance performance.
+
+NC:
+- **ePBS Implementation**
+  - NC has started working on ePBS but identified several refactoring tasks that need to be completed on the unstable branch before proceeding.
+  - The ePBS integration is described as "destructive" to the protocol, indicating that it involves substantial changes that could impact existing functionality.
+
+- **Refactoring Tasks**
+  - One of the primary refactoring tasks involves removing the assumption of three intervals per slot, which is currently hardcoded in various parts of the codebase.
+  - This change is necessary to accommodate the ePBS requirements and ensure the codebase is flexible enough to support future protocol updates.
+
+Phil:
+
+Phil discussed the potential value and adoption of web user interfaces (UIs) for controlling Ethereum nodes, referencing existing UIs like Lighthouse's Siren and Prism's deprecated web UI. The conversation focused on assessing the demand and utility of such interfaces among node operators and how they might enhance Lodestar's usability.
+
+- **Current Perception and Use**
+  - Web interfaces for node control have not been widely popular or adopted, as seen with Prism's UI, which was eventually deprecated due to low usage.
+  - Lighthouse's Siren UI presents a visually appealing and seemingly useful tool, but its actual necessity and demand among users remain uncertain.
+
+- **Research and Exploration**
+  - Andrew has been tasked with incorporating questions about web UI usefulness into his ongoing research with node operators to gather insights on demand and potential features.
+  - The goal is to determine whether such interfaces are desired by users and what specific functionalities would be most beneficial.
+
+- **Potential Features and Benefits**
+  - Ideas for useful UI features include pruning the archive database, displaying validator duties, and providing real-time state snapshots.
+  - A web UI could serve as a local block explorer, offering insights into the current chain state, forks, and other critical metrics, which could aid in debugging and monitoring.
+
+- **Challenges and Considerations**
+  - Many settings require node restarts, which might limit the immediate utility of a web UI for configuration changes.
+  - The discussion highlighted the need for a UI that balances technical detail with accessibility, potentially leveraging existing tools like Forkmon for visualizing fork choices.
+
+- **Next Steps and Community Feedback**
+  - The team is interested in exploring existing open-source tools that could be integrated into a potential UI for Lodestar.
+  - Gathering feedback from node operators about their experiences and needs will be crucial in determining the feasibility and design of a web UI.
+
+***
+
 # August 27, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7040
 

@@ -4,6 +4,85 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# September 10, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7068
+
+## Updates
+
+Cayman:
+- **JSLibP2P Maintainers Retreat**
+  - Cayman is attending the js-libp2p maintainers retreat and invited team members to share any thoughts or topics they would like him to discuss.
+  - The release of js-libp2p 2.0 is imminent, with no major new features but some breaking changes, such as decoupling peer IDs from private keys.
+
+- **QUIC Binding Development**
+  - Cayman has been focused on debugging the QUIC binding, which is now fully functional but has encountered issues such as segmentation faults.
+  - The problem appears to be related to a bug in the NAPI-RS code generation, particularly with high-level types like Uint8 arrays and buffers.
+  - He plans to investigate further and explore different techniques to resolve these issues.
+
+- **Current Challenges and Next Steps**
+  - While gossip messages are being received correctly, there is an issue with request-response functionality, suggesting a bug in Lodestar's code rather than the QUIC implementation.
+  - Cayman intends to continue debugging this week to address these issues before the retreat.
+
+Matt:
+- **Branch Management and PRs**
+  - Matt has successfully reshuffled a branch and is awaiting final approval.
+  - He completed three pull requests (PRs) for the PeerDAS branch, including two rebases and one validation of columns.
+  - These PRs are ready for Gajinder's review, and Matt is open to responding to any additional feedback.
+
+- **Protocol Knowledge Enhancement**
+  - Matt spent time reading through various annotated Ethereum specifications to fill gaps in his protocol knowledge.
+  - He found resources like Ben's annotated spec, Vitalik's annotated spec, and others valuable for understanding protocol intricacies.
+
+- **Fixture Creation for Testing**
+  - Developed functions to create fixtures for all block types to test blinding processes.
+  - Plans to use these fixtures in testing and may include them in a separate PR. 
+
+- **Collaboration and Debugging**
+  - Matt expressed interest in collaborating with Cayman to investigate potential related issues encountered by Afri.
+  - He is curious about whether these issues are interconnected and aims to narrow down the problems through joint debugging efforts.
+
+Tuyen:
+- **Snapshot API Implementation**
+  - The main focus is on implementing the `toSnapshot` and `fromSnapshot` APIs to facilitate efficient data snapshots.
+  - The implementation is straightforward in the persistent-merkle tree but presents challenges in SSZ due to the introduction of a new type that represents a partial tree rather than a full tree.
+  - Tuyen has created new methods, such as `DUPartialTree`, and has made adjustments where certain methods throw errors due to the unique nature of this type.
+
+- **Review and Feedback**
+  - The pull request for this implementation has been submitted and reviewed by Gajinder. Tuyen is seeking further review from Cayman to refine the approach.
+  - The goal is to finalize and release the snapshot API before proceeding with additional tasks like batch hashing.
+
+- **Next Steps**
+  - Tuyen plans to continue working on batch hashing, focusing on `HashTreeRoot`, while awaiting feedback on the current PR.
+  - The release of the snapshot API is prioritized to ensure a smooth transition to subsequent tasks.
+
+Gajinder:
+- **PeerDAS Development**
+  - Gajinder has been actively working on fixing issues and bugs in PeerDAS to improve its functionality.
+  - The availability of other client builds has allowed for more extensive debugging and testing against different setups.
+
+- **EPBS State Transition**
+  - Initial work has been done on EPBS to get the state transition working, but it remains a work in progress.
+  - The focus shifted back to PeerDAS due to the availability of other clients for testing.
+
+- **Review and Collaboration**
+  - Gajinder reviewed Matt's pull requests related to PeerDAS and is in the process of merging them.
+  - He also conducted a peer review of Tuyen's snapshot API work, praising its generic implementation that enhances Lodestar's capabilities. 
+
+NC:
+- **Consensus Specification Review**
+  - NC spent considerable time reviewing consensus spec changes, which are promising for DevNet4.
+  - The changes discussed in the ACDC call appear to have minimal resistance, indicating a smooth path for adoption.
+
+- **Major Spec Changes**
+  - Some of the spec changes are substantial, such as finalizing deposits after processing and moving execution requests from the beacon block body to the execution payload.
+  - These changes are anticipated to be significant for DevNet4, although they will not impact DevNet3 as its spec is already frozen.
+
+- **Implementation Efforts**
+  - NC has begun implementing smaller spec changes to stay on schedule for DevNet4.
+  - Work on larger spec changes is also underway, preparing for their integration into the development network.
+
+***
+
 # September 3, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7054
 

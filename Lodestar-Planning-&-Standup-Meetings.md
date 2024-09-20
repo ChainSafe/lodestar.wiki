@@ -4,6 +4,118 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# September 17, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7087
+
+## Updates
+
+- **Agenda and Release Plans**
+  - The team is planning to release version 1.22 of Lodestar. It has been in beta for testing, with no significant issues reported.
+  - Improvements noted include better garbage collection and enhanced epoch transition performance, with a 200-millisecond improvement over version 1.21.
+  - The Electra branch merge into unstable did not negatively impact pre-Electra functionality, indicating readiness for release.
+
+- **Devcon Impact Booth Success and Objectives**
+  - The impact booth at DevCon in Bogota was successful, leading to the hiring of two protocol engineers.
+  - The goal is to replicate this success in Bangkok by showcasing Lodestar and engaging with attendees.
+
+- **Planning and Preparation**
+  - A television will be used to display metrics and dashboards, potentially highlighting Lodestar's competitiveness against other clients? To be further discussed.
+  - Marketing collateral such as banners, t-shirts, USB sticks with Lodestar binaries, and other unique swag items were considered to attract visitors.
+
+- **Logistics and Staffing**
+  - Existing marketing materials from previous events will be utilized, with local options available for printing additional items if needed.
+  - Staffing will involve both Lodestar and ChainSafe team members, ensuring a mix of technical expertise and broader company representation.
+
+- **Engagement and Networking**
+  - The booth will serve as a hub for networking and collaboration, with opportunities to connect with other developers and projects.
+  - Plans include participating in protocol workshops prior to DevCon to engage with core developers and the Ethereum Foundation.
+
+- **Feedback and Ideas**
+  - The team brainstormed various swag ideas, emphasizing the importance of unique and memorable items that attendees will appreciate.
+  - Suggestions included practical items like AirTags or socks branded with Lodestar, balancing creativity with budgetary constraints.
+
+## Updates
+
+Tuyen:
+- **Memory Optimization**
+  - Tuyen identified a method to reuse balance history from the pre-finalized state for the current epoch, which reduces the need to create new branches for balances at every epoch transition.
+  - This approach, while initially unconventional due to its mutative nature, addresses significant memory usage issues during epoch transitions.
+
+- **Performance Improvements**
+  - The optimizations have resulted in reducing the time for preparing the next epoch to approximately 1.3 to 1.4 seconds.
+  - Tuyen aims to further reduce this time to 500-600 milliseconds after merging Matthew's PR and rebasing his branch.
+
+- **Additional Work**
+  - Tuyen is continuing work on applying new APIs, `toHex` and `fromHex`, as part of ongoing improvements.
+  - A PR has been submitted to add metrics for state regeneration, which was included in the last release but lacked Grafana metrics.
+
+Matt:
+- **BLST Repository Issue**
+  - Matt identified and resolved an issue in the Superanational's BLST repo related to platform identification. The problem was due to assembly code being sent incorrectly for certain CPUs, specifically older Celeron models.
+
+- **Pull Requests and Merges**
+  - Several PRs are ready for merging following the release of version 1.22. Some PRs have already been merged into the PeerDAS branch by Gajinder.
+  - Matt is working on reconstructing the matrix once the threshold for having columns is met, which may require system refactoring of the PeerDAS branch.
+
+- **Testing Challenges**
+  - Unit tests for blinding and unblinding are passing, but simulation tests continue to fail.
+  - Matt plans to write an end-to-end test to diagnose why simulation tests are not passing and will revisit this after focusing on PeerDAS.
+
+- **Future Goals**
+  - Continue making progress on reconstructing the matrix for PeerDAS.
+  - Collaborate with Cayman to investigate potential related issues encountered by Afri and others.
+
+NC:
+- **DevNet 3 Issue Investigation**
+  - Lodestar was stuck in DevNet 3 due to issues with withdrawal requests, specifically related to large amounts rather than validator indices.
+  - NC is working on adding test cases to the spec tests to cover scenarios with larger withdrawal amounts.
+
+- **Electra Light Client Spec Tests**
+  - NC enabled spec tests for the Electra light client, which revealed some bugs. These have been fixed, and all tests are now passing.
+
+- **ePBS Implementation**
+  - Progress has been made on the ePBS front, particularly in the PTC (Proof-of-Time Commitment) aspects.
+  - NC has completed the client-side PTC service and duty service and calculated PTC validator indices on the Beacon Node side.
+  - The next step involves handling incoming PTC attestations.
+
+- **Upcoming Focus**
+  - NC plans to shift focus back to upcoming DevNets due to significant spec changes that have been merged into the consensus spec repo. These changes need to be implemented promptly to stay on schedule.
+
+Nazar:
+- **Deployment Script Issue**
+  - Nazar identified a problem with the Ansible deployment scripts, which preserve chain database data even when switching networks during deployment.
+  - This led to debugging challenges when switching from mainnet to the Holesky testnet without resetting the database, causing slot number mismatches.
+  - Nazar suggested updating the scripts to reset the database when changing networks to prevent similar issues in the future.
+
+- **Differential Library Limitation**
+  - The differential library used for generating binary differences faced issues with state sizes over 250 MB due to fixed-length data limitations in the Node.js binding.
+  - Nazar explored alternatives but found none that support streaming data, which is necessary for handling larger state sizes on mainnet.
+
+- **Custom Binding Development**
+  - To address the limitation, Nazar began writing a custom binding for the C library (Xdelta3) to support streaming data.
+  - He plans to share this implementation with Matthew for review once it's ready.
+
+- **Discussion on Binding Libraries**
+  - Matthew and Nazar discussed using NAPI-RS versus traditional NAPI for creating Node.js bindings.
+  - Matthew expressed caution about using NAPI-RS due to potential unpredictability and suggested sticking with NAPI for simplicity and reliability.
+  - Nazar considered using the NAN library but acknowledged its deprecation and agreed to explore replacing it with C++ functions using NAPI.
+
+Nico:
+- **Pull Requests and Testing**
+  - Nico spent time reviewing PRs and engaging in discussions to ensure smooth progress.
+  - He conducted testing on the latest release candidate, noting improvements and ensuring stability.
+
+- **Electra Branch Finalization**
+  - The primary focus for the week is finalizing Electra-related updates on the Beacon API.
+  - This includes moving requests out of the execution payload and aligning with updates in the builder spec, particularly concerning blinded blocks.
+  - Nico plans to verify Lodestar's implementation to ensure compliance with these changes.
+
+- **Remote Signing and Spec Extensions**
+  - Work is ongoing for implementing remote signing capabilities, although it has not yet been completed.
+  - A new PR has emerged with extensions to the specification, which Nico plans to review.
+
+***
+
 # September 10, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7068
 

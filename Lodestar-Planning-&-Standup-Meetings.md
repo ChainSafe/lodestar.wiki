@@ -4,10 +4,116 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# September 24, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7096
+
+## Discussions
+
+**JS-libp2p offsite**
+Cayman attended an offsite with the js-libp2p team to discuss the roadmap and future developments. The discussions focused on browser connectivity improvements, transport protocols, and potential impacts on client development.
+
+- **Browser Connectivity**
+  - Significant progress has been made towards making browser connectivity feasible, with discussions centered on three web-compatible transports: WebSockets, WebRTC, and WebTransport.
+  - **WebSockets**: Reliable but require server configuration with SSL/TLS certificates for browser dialability.
+  - **WebRTC**: Allows browser-to-browser connections via circuit relays but is limited by its availability only on the main thread and slower performance compared to WebSockets.
+  - **WebTransport**: Built on QUIC and aims to improve over WebSockets by allowing self-signed certificates. However, a Chrome bug limits its usability due to a connection cap.
+
+- **Future Developments**
+  - Efforts are underway to improve WebRTC using QUIC and to address the Chrome bug affecting WebTransport.
+  - The LibP2P Foundation is working with Let's Encrypt to create a workflow for auto-configuring TLS certificates, enhancing browser dialability.
+
+- **Implications for Lodestar**
+  - While current developments are not directly related to consensus, they could impact client-side implementations in the future.
+  - Discussions included potentially skipping Yamux in favor of QUIC for improved performance.
+
+- **Metrics and Observations**
+  - The team discussed adding histograms and summaries to available metric types in libp2p, focusing on connection upgrade times and other performance metrics.
+
+**Persisting Help Information**
+
+- **Discord Forum Channel**
+  - The idea of using a Discord forum channel was proposed to organize help discussions better than the current chat format, where information can easily get lost.
+  - A forum format allows for easier recall of solutions, as discussions are categorized and persistent.
+
+- **GitHub Discussions**
+  - GitHub Discussions was suggested as an alternative for persisting questions and answers, as it is web-searchable and can appear in Google search results.
+  - This platform could serve as an interactive wiki, where resolved issues from Discord can be documented for broader accessibility.
+
+- **Workflow Suggestions**
+  - When a problem is solved on Discord, the team can create a new post in GitHub Discussions with the question and answer to persist the solution.
+  - Alternatively, a link to the relevant Discord chat can be included in a GitHub issue with a brief summary of the resolution.
+
+- **Considerations**
+  - The team acknowledged that users might be more accustomed to the informal nature of Discord chats but emphasized the importance of documenting valuable information.
+  - Using GitHub Discussions or issues provides a structured way to store information that is easily accessible and searchable.
+
+**IPv6 Status in Lodestar**
+
+- **Current Setup and Proposed Change**
+  - Currently, the system defaults to listening on IPv4 unless a specific listen address is configured.
+  - The proposal is to change the default setting to listen on both IPv4 and IPv6, which would require code adjustments at the CLI layer.
+
+- **Considerations and Concerns**
+  - There are concerns about performance impacts and potential attack vectors, such as DDoS threats, when enabling IPv6 by default.
+  - Testing is recommended before implementing this change to assess any performance issues or security vulnerabilities.
+
+- **Community Input**
+  - The suggestion came from a community member advocating for wider adoption of IPv6.
+  - The team acknowledged the importance of community input but emphasized the need for thorough testing.
+  - You have to add IPv6 in your ENR so you can be dialed.
+
+- **Technical Details**
+  - If implemented, the system would listen on both protocols by default, using addresses like 0.0.0.0 for IPv4.
+  - DiscV5 would handle public IP discovery to populate the ENR (Ethereum Node Record), allowing nodes to be dialed over both protocols.
+
+**Offload Shuffling Computation to Worker Threads**
+
+- **Current Status and Observations**
+  - The PR related to this change has been merged, but initial observations indicate that while epoch transition times have decreased, the `prepareNextEpoch` function has not shown improvement.
+  - The team noted that benefits from this change would only be realized once the computation is offloaded to a separate thread.
+
+- **Implementation Options**
+  - Two main options were considered: using NAPI-RS or implementing the offloading with a custom worker thread.
+  - Tuyen suggested copying Lighthouse's shuffling logic and wrapping it in NAPI-RS for asynchronous execution.
+
+- **Timeline and Release Planning**
+  - The team discussed targeting this improvement for version 1.23, with a general two-week planning period.
+  - Matt expressed confidence that wrapping the shuffling logic in NAPI-RS could be accomplished quickly, potentially within a week.
+
+- **Next Steps**
+  - Matt plans to work on the implementation and aims to have a preliminary version ready for testing by the end of the week.
+  - The team agreed to monitor progress and adjust timelines as needed, with flexibility to push the milestone if necessary.
+
+**Enabling N-Historical State Feature on Production**
+
+The team discussed the proposal to enable the n-historical state feature by default in Lodestar, based on the analysis and testing outcomes from the related pull request [(PR #7104)](https://github.com/ChainSafe/lodestar/pull/7104). This feature aims to improve state management during network operations.
+
+- **Current Testing and Observations**
+  - Tuyen highlighted that during testing, the CIP node did not require any state reloading. However, the Holesky production node experienced a state reload due to receiving an old orphan block.
+  - The reload was triggered by a gossip block with a parent 32 slots ago, prompting an investigation into parameter settings.
+
+- **Parameter Adjustments**
+  - The default parameter for `maxSkipSlots` was initially set at 32, focusing on minimizing memory usage.
+  - Tuyen proposed increasing the `maxBlockStates` to 64 to align with other parameters like `max_skip_slot` and `latest_permissible_slot`, ensuring no state reloads are necessary under normal conditions.
+
+- **Feature Stability and Confidence**
+  - The feature has been tested for three months, providing confidence in its stability.
+  - The team discussed whether to enable the feature by default in the upcoming release, given its robustness and alignment with Lodestar's goals to handle long periods of non-finality.
+
+- **Implementation Plan**
+  - The feature is currently behind a feature flag and can be enabled by turning on this flag.
+  - Tuyen suggested reviewing the parameter changes in the PR to validate conclusions before enabling the feature.
+
+- **Team Consensus**
+  - There was general agreement on enabling the feature by default, as it aligns with the goal of improving Lodestar's resilience during network splits or non-finality periods.
+  - The PR is tagged for milestone 1.23, allowing time for further testing and adjustments if needed.
+
+***
+
 # September 17, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7087
 
-## Updates
+## Planning
 
 - **Agenda and Release Plans**
   - The team is planning to release version 1.22 of Lodestar. It has been in beta for testing, with no significant issues reported.

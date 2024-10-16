@@ -4,6 +4,174 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+***
+
+# October 15, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7136
+
+## Discussions
+
+- The last standup before Devcon is scheduled for October 22 (next week) before synchronous meetings become hard to coordinate due to travel.
+
+**v1.23 Planning**
+  - The v1.23 release is tentatively planned for early next week, pending further testing this week.
+  - Initial issues were identified with the rc.0 release, particularly related to libp2p, which need addressing before finalizing the release.
+  - A specific issue was noted where libp2p hangs during startup on Nico's German server but not on other test servers or environments.
+  - The problem seems to occur when opening a TCP socket, preventing the `libp2p.start` function from completing.
+  - The team discussed investigating network-related causes and potential differences in server configurations that might contribute to the issue.
+  - More detailed information about the network setup on the affected server is needed to diagnose the problem.
+  - An issue may be opened with libp2p for further insights, and discussions will continue in a call after the standup.
+ - There is caution around deploying v1.23 without understanding the root cause of the libp2p issue, as it could potentially affect other users.
+  - The team will continue to monitor progress asynchronously and make decisions based on further findings.
+
+
+**Checkup on Additional features**
+ - A fix for BLST-related illegal instructions has been completed and could be included in the release if time permits.
+     - The team agreed to focus on resolving the libp2p issue first before expanding the scope of changes in this release.
+ - The `getBlobsv1` feature is still under testing, primarily with Nethermind.
+  - Current tests have not returned any non-null responses, indicating potential issues or bugs that need to be addressed.
+  - Gajinder plans to coordinate with Marek to identify and resolve these issues and may test with ChainSafe's Geth nodes if necessary.
+- **Blobs Availability and Network Performance**
+  - Concerns were raised about the availability of blobs before they can be imported via gossip, which could affect network performance and latency.
+  - The team discussed the importance of testing this feature on solo staker setups to understand its behavior and impact better.
+
+**Standup Time Change Post-Devcon**
+- The team agreed that standups after the Devcon conference will be pushed by one hour to start at 15:00 UTC to account for timezone differences and daylight savings ending.
+
+**SSZ Release and New Features**
+
+  - Nazar confirmed that everything is ready for the SSZ release, with automatic release processes in place to facilitate the update.
+  - All necessary PRs have been merged, including a new API for upgrading trees to new types, which is considered essential for the release.
+  - A draft feature for batch hash tree root is included but marked as "do not merge" for further testing and refinement.
+  - Cayman plans to review the new API for upgrading trees and proceed with merging and releasing once confirmed.
+
+**Electra: Separate Type for Unaggregated network attestations**
+
+- The [pull request](https://github.com/ethereum/consensus-specs/pull/3900) introduces a `SingleAttestation` type to address complexities and inefficiencies in the current on-chain attestation format introduced by EIP-7549.
+- By placing validator and committee indices directly in the attestation type, the proposal aims to simplify processing, reduce hash computations, and increase security.
+- The change is intended to affect only network encoding, minimizing implementation impact on clients.
+- **Implementation Challenges**
+  - Nico expressed a desire to adopt this change but noted delays due to other priorities and difficulties in implementation.
+  - There is a need for further review and consideration of suggestions from Tuyen and others.
+- **Community and Client Feedback**
+  - Some client teams, including Teku and Lighthouse, are already implementing the changes, though the PRs are extensive.
+  - There are mixed opinions about the benefits versus the complexity introduced by this change. While it offers a cleaner spec perspective, it adds chaos from an implementation standpoint.
+- **Consensus and Next Steps**
+  - The team generally favors the single attestation change but is moderately in favor of additional changes related to aggregated attestations.
+
+## Updates
+
+**NC:**
+- **Alpha-8 Spec and DevNet 4**
+  - Consensus was reached on the engine API regarding execution requests, unblocking further development.
+  - The Alpha-8 or DevNet 4 specification is now frozen, with all changes implemented and consolidated into a single branch and PR draft.
+  - The implementation is passing all spec tests but experiencing performance degradation in block processing, failing benchmark CI tests.
+
+- **Performance Investigation**
+  - NC is investigating the source of performance degradation to address store performance issues before finalizing the draft.
+
+- **Client Testing and Readiness**
+  - Lucas has begun testing with an EL client, with EthereumJS being the only EL client currently ready for DevNet 4.
+  - NC plans to test with EthereumJS to ensure compatibility and functionality.
+
+- **Single Attestation**
+  - Progress is being made on single attestation, with validation and optimization parts left to implement. Completion is expected in three to four days.
+
+**Tuyen:**
+- **Fork Choice Improvements**
+  - Implemented enhancements in fork choice by partitioning queued attestations into slots. This allows for efficient removal by slot, improving the handling of queued attestations.
+
+- **Attestation Metrics**
+  - Addressed inconsistencies in queue attestation metrics, where discrepancies were noted in the expected number of attestations per slot across different nodes.
+  - The fix involves computing the queue attestation numbers from the previous slot to ensure consistency in metrics reporting.
+
+- **SSZ Batch Hash**
+  - Progress is being made on the SSZ batch hash with a draft PR nearly complete. Testing is ongoing on the Lodestar side.
+  - Encountered challenges with outdated PRs and manual cherry-picking, leading to spec test failures that require further investigation.
+  - Despite these challenges, the main branch testing the batch hash has remained stable for over two months.
+
+**Nazar:**
+
+- **Lint Setup Migration**
+  - The team has successfully migrated to a new lint setup using different rules from Biome, aimed at improving efficiency.
+  - Nazar encouraged team members to reach out if they encounter any issues with the new setup.
+
+- **Differential Hierarchical Backup**
+  - Nazar is revisiting long-standing issues related to differential hierarchical backup of states.
+  - A new PR is being prepared to enable this feature under a feature flag, allowing it to be tested as an experimental feature in real environments without being set as default.
+
+- **Testing and Edge Cases**
+  - Testing on the feat4 node has shown that upgrading Xdelta3 to their own package has resolved previous errors.
+  - An edge case involving checkpoint sync was identified, where issues arise if a node is stopped and restarted during a checkpoint sync that is behind a snapshot slot. Nazar is working on resolving this issue.
+
+**Gajinder:**
+
+- **getBlobsV1 Issue**
+  - Gajinder encountered issues with not receiving blobs and raised this with the Nethermind team for further investigation.
+  - Progress on other fronts, including PeerDAS, has been limited due to these challenges.
+
+- **PeerDAS Synchronization**
+  - A key issue identified is Lodestar attempting to range fetch from two different forks on the same batch, causing synchronization problems.
+  - Some Lodestar nodes are synced to the major fork, while others are not due to this issue.
+  - The discussion in the PeerDAS call focused on using a super node-based DevNet to simplify debugging and address data availability issues.
+
+- **DevNet Strategy**
+  - The current strategy involves ensuring all clients are working fine on a super node-based DevNet before introducing full nodes.
+  - Gajinder plans to resolve the issue preventing some nodes from syncing and aims to stabilize Lodestar's presence on DevNet.
+
+- **Super Node Functionality**
+  - There was a discussion about whether reconstructing columns is necessary for becoming a super node.
+  - While not required for super node functionality, reconstructing columns can improve network stability and performance by reducing the need to fetch all columns.
+
+**Nico:**
+- **v1.23 Release Preparations**
+  - Finalized several pull requests (PRs) tagged for the v1.23 release, focusing on proposal duties for historical epochs.
+
+- **DevNet 4 and Specification Reviews**
+  - Conducted reviews related to DevNet 4 and specifications, ensuring that both the beacon and builder specs are finalized for the current phase.
+
+- **Grafana Metrics and HTTP Timeout**
+  - Addressed outdated panels in builder metrics on Grafana, updating them to better monitor the newly added HTTP timeout of one second for header requests as per the specification.
+
+- **libP2P Issue Investigation**
+  - Actively investigating issues related to the recent release candidate (RC) and collaborating with Cayman to resolve a libP2P issue. Nico is open to testing any potential solutions or suggestions.
+
+**Matt:**
+
+- **Segfaults and Tokio Async Issue**
+  - Matt addressed segfaults related to Tokio async in shuffling. The issue was identified and fixed by Brooklyn, but now the system hangs due to a deeper issue in the Tokio runtime.
+  - Matt has [documented the issue further](https://github.com/napi-rs/napi-rs/issues/2300) but finds it challenging to debug due to its complexity.
+
+- **BLST and API Issue Resolution**
+  - [Resolved an issue related to Afri](https://github.com/ChainSafe/lodestar/issues/7074) by creating a portable build, ensuring compatibility across different client builds.
+  - Performance tests showed minimal difference between portable and compatible builds, allowing for deployment on production for further observation.
+
+- **Bits of Randomness Discussion**
+  - A question arose regarding the use of bits of randomness in cryptographic operations. Matt proposed a fix that allows toggling between 64-bit and 128-bit randomness with minimal performance impact.
+  - The team debated the necessity of increasing randomness to 128 bits, with concerns about whether it truly enhances security or is just perceived as better due to larger numbers.
+  - Matt plans to rerun tests to confirm performance metrics before finalizing changes.
+
+- **Performance Metrics**
+  - Aggregating signatures showed a significant performance hit (5%), while other operations had minimal impact (1-3%).
+  - The discussion emphasized the need for clear mathematical justification for changes in randomness levels, rather than relying on assumptions about larger bit sizes being inherently more secure.
+
+**Cayman:**
+
+- **Issue Management**
+  - Cayman and Phil reviewed and closed numerous stale and unrelated issues across ecosystem repositories and historical Lodestar issues.
+  - The goal was to streamline and organize remaining issues to better inform prioritization and roadmap discussions during their upcoming offsite.
+
+- **Library Improvements**
+  - Investigated issues within the Yamux library and worked on getting the CI passing for the QUIC library to facilitate a release.
+  - Recent merges into NAPI RS now support generating ESM directly, simplifying the build process.
+
+- **QUIC Library Progress**
+  - A fix in NAPI RS also addressed a SEGFAULT issue in the QUIC implementation, though it remains unstable and can crash computers during certain operations.
+  - Plans to deploy the updated QUIC on a feature branch to further test stability and functionality.
+  - Aiming to finalize a version of QUIC before traveling to Devcon, as it is highly anticipated by the Libp2p community.
+
+***
+
 # September 24, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7096
 

@@ -4,6 +4,203 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# November 26, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7219
+
+## Discussions
+
+**Non-Finality Devnet-0**
+
+The team discussed the non-finality Devnet that EthPandaOps was working on, addressing several issues discovered during testing:
+
+- **Issues and Fixes**
+  - **Heap Increase Workaround**: Over the weekend, the heap size was increased as a temporary workaround for an issue.
+  - **Checkpoint State Cache**: A bug was identified where nodes that stopped and restarted after a non-finality period kept adding state to the checkpoint state cache. Tuyen submitted a PR to fix this issue, successfully tested on a node in their infrastructure.
+  - **State Transition Issue**: Another issue involved a "too many promises" error during state transition when syncing nodes. This was linked to processing old blocks and multiple forks simultaneously.
+
+- **Current Status**
+  - The main remaining issue is the "too many promises" error, which is under investigation. Matt suggested bumping a number related to old block processing as a potential fix.
+  - Discussions on why shuffling occurs during syncing raised questions about state regeneration processes.
+  - https://github.com/ChainSafe/lodestar/pull/7251
+
+- **Observations and Future Work**
+  - The data from this DevNet is being used to assess whether to adjust blob targets and maximums. Pari has documented observations in a shared link for further analysis: https://notes.ethereum.org/@parithosh/nft-devnets
+
+**Mekong Testnet Issue**
+
+The team discussed a deposit bug identified in the Mekong testnet, where double deposits for the same validator within an epoch led to unexpected behavior. NC is investigating the issue and working on a hotfix.
+
+- **Nature of the Bug**
+  - The issue arises when two new deposits for the same validator occur within an epoch, pointing to a validator that hasn't existed yet.
+  - The intended behavior is for the first deposit to add the validator to the registry, and the second to act as a top-up. However, both deposits are mistakenly adding the validator twice due to a bug in the spec.
+
+- **Technical Details**
+  - In Electra, deposit processing is queued until the epoch transition instead of processing immediately at the slot level.
+  - This results in two outcomes: 
+    1. The validator registry is updated twice.
+    2. The pubkey cache becomes inconsistent, with two indices pointing to the same pubkey but only one pubkey-to-index mapping.
+
+- **Challenges and Fixes**
+  - NC is developing a hotfix to specifically address this double deposit scenario, but acknowledges it as a temporary brute force solution.
+  - The issue wasn't caught in spec tests because they typically test single operations rather than scenarios involving multiple blocks within an epoch.
+
+- **Spec Test Considerations**
+  - There is a suggestion to enhance spec tests to cover scenarios with multiple operations across different blocks within an epoch, such as multiple deposits or withdrawals.
+  - Note that there are also multi-block spec tests and we should see how to potentially improve those.
+  - The team is considering potential implications for other operations like withdrawals and exits but requires more analysis.
+
+**PeerDAS Update**
+
+The team discussed the current status and challenges related to PeerDAS, focusing on synchronization issues and strategies for improving peer selection and data availability. The discussion also touched on the potential need to rebase the PeerDAS branch onto Electra.
+
+- **Synchronization Challenges**
+  - An issue was identified where Lodestar nodes were attempting to sync data from one fork while syncing blocks from another, leading to synchronization problems.
+  - This behavior is due to the current sync mechanism, which does not differentiate between peers from different forks. The system shuffles between peers until it finds one that can provide the required data.
+
+- **Peer Selection and Scoring**
+  - Gajinder highlighted the need to improve peer scoring strategies to avoid retrying failed peers and to better manage peer selection based on column subnets.
+  - Tuyen suggested using a mechanism similar to attestation subnets for balancing data columns, ensuring that peers providing unique or needed columns are prioritized.
+
+- **DevNet and Testing**
+  - Barnabas plans to launch a Devnet soon, which will help in further debugging and testing these issues.
+  - The team discussed the importance of maintaining a healthy balance of peers across subnet samples to ensure data availability and network stability.
+
+- **N-Historical State Feature**
+  - The N-historical state feature, which helps manage long non-finality periods, is enabled in unstable branches but not in PeerDAS. The team considered rebasing PeerDAS onto Electra to incorporate this feature, given its potential usefulness in long non-finality scenarios.
+
+**Merging vs Rebasing PeerDAS feature branch**
+
+The team discussed the decision to use merge instead of rebase for handling long-lived feature branches, particularly those involving multiple contributors. The conversation highlighted the trade-offs between the two approaches and the implications for project workflow.
+
+**Key Arguments for Merge**
+
+- **Ease of Coordination**: Merging is preferred for long-lived feature branches as it simplifies coordination among multiple contributors. It allows developers to continue their work without needing to constantly rebase their changes onto the latest branch state.
+- **Preservation of Work**: Merging helps preserve in-progress work without requiring contributors to resolve conflicts that arise from rebasing.
+- **Team Consensus**: The general consensus among team members, including Cayman and Nico, was in favor of merging due to its practicality in collaborative environments.
+
+**Key Arguments for Rebase**
+
+- **Clean Commit History**: Rebasing offers a cleaner commit history by applying changes sequentially, which can be beneficial when integrating a feature branch back into the main branch.
+- **Final Integration Complexity**: While merging simplifies ongoing development, it can complicate the final integration into the main branch. Rebasing avoids cyclic dependencies and maintains a linear history.
+
+**Decision and Implementation**
+
+- **Preference for Merge**: The team decided to proceed with merging for long-lived feature branches, acknowledging that while it may complicate final integration, it facilitates easier collaboration during development.
+- **Handling Final Merge**: When merging back into the main branch, the team will evaluate whether to squash commits or preserve specific changes based on their relevance and impact.
+- **Case-by-Case Basis**: The decision to merge or rebase will be made on a case-by-case basis, considering factors such as the complexity of conflicts and the number of contributors involved.
+
+**Gas Fee Mechanism to EIP-7742**
+
+Gajinder provided an update on his work related to EIP-7742, focusing on the gas fee mechanism for blob base fees. The discussion centered around the proposed changes to dynamically adjust network blob gas limits and the implications for the Ethereum protocol.
+
+- **EIP-7742 and Target Changes**
+  - EIP-7742 is designed to scale target gas limits dynamically without requiring changes in the execution layer (EL).
+  - The current proposal does not include target changes, but Gajinder's amendment ensures that if target changes occur, fee computations remain correct and aligned with consensus layer (CL) directives.
+
+- **Proposed Target Adjustments**
+  - Paritosh has proposed a radical change to increase the target and max from 3/6 to 6/9. Gajinder suggests a more conservative approach of 4/6, where 4 is the target and 6 is the current max.
+  - The amendment aims to update fee mechanisms so that any target changes are seamlessly integrated without further EL modifications.
+
+- **Consensus Layer Control**
+  - Once the Engine API passes target and max values, the CL can independently manage fee mechanisms without concern for EL operations.
+  - This allows for flexible strategies in target adjustments, whether time-based, hard fork-based, or coordinated client updates.
+
+- **Implementation Details**
+  - The change involves including target and max values in block production and new payloads within the Engine API.
+  - The execution payload header may be extended with "target blobs per block" to reflect these changes, although it could also be determined by hard fork configurations.
+
+- **Strategic Implications**
+  - This mechanism provides the CL with greater autonomy in managing network parameters, potentially enhancing scalability and efficiency.
+  - The upcoming All Core Developers Consensus (ACDC) call will decide on these proposals, influencing how future updates are implemented across Ethereum clients.
+
+**v1.24 Planning**
+
+- **Release Timeline**
+  - The target is to have v1.24 released before the Christmas break, with an RC planned for early December to ensure adequate testing time.
+
+- **Reverted Features from v1.23**
+  - The team discussed the possibility of reintroducing features that were reverted from v1.23, specifically focusing on js-libp2p 2.0 and async aggregate with randomness.
+  - The plan is to test the js-libp2p 2.0 update in two phases: first by applying the libp2p update without the IDONTWANT feature by downgrading gossipsub due to its potential network impact.
+  - The team will deploy this on a feature branch for testing.
+
+- **Async Shuffling and Snappy WASM**
+  - Async shuffling with randomness was previously reverted due to network thread congestion.
+  - There is a proposal to combine this with the Snappy WASM PR, which improves network thread performance, to see if both changes together balance out performance issues.
+  - Testing will be conducted on a feature branch to evaluate these combined changes.
+
+- **Parallel Testing and Deployment**
+  - Both the js-libp2p 2.0 and async shuffling with Snappy WASM will be tested in parallel over the next week.
+  - The aim is to gather data and ensure stability before including these updates in the final v1.24 release.
+
+**Consensus-Spec Alpha 9**
+
+- **Status**
+  - Spec test is failing a lot of test cases. It will take more time than expected.
+  - Mekong testnet fixes take priority.
+
+**JavaScript Runtime Discussion**
+
+The team discussed the potential benefits and challenges of experimenting with different JavaScript runtimes, specifically Bun and Deno, to improve performance and efficiency in Lodestar. The conversation focused on benchmarking results, compatibility, and strategic considerations for future development.
+
+- **Benchmarking and Performance**
+  - Tuyen conducted benchmarks comparing Bun, Deno, and Node.js. Bun demonstrated superior efficiency in memory usage and speed, particularly in tasks like deserializing blocks and updating Merkle trees.
+  - Bun required significantly less memory for operations (e.g., 48 bytes for a Uint8 array) compared to Deno (200 bytes) and Node.js (240 bytes).
+
+- **Strategic Considerations**
+  - Nazar suggested not limiting the project to a single runtime due to the rapidly evolving nature of these technologies. Both Bun and Deno should be supported to allow flexibility as performance characteristics change over time.
+  - The team discussed publishing packages on JSR.io, a modern TypeScript package registry developed by Bun, which could facilitate multi-runtime support.
+
+- **Compatibility and Implementation**
+  - Initial tests showed that SSZ packages run well on Bun, indicating compatibility with existing codebases.
+  - There was a discussion about the compatibility of Node-specific APIs like buffer classes. Bun appears to be 100% API compatible with Node.js, easing the transition.
+
+- **Future Testing and Development**
+  - Nazar is working on updating Dapplion's benchmark packages to run tests across different runtimes, providing real-time data for comparison.
+  - The team acknowledged that while Bun currently leads in performance, ongoing testing is essential to adapt to future changes in runtime capabilities.
+
+- **JavaScript Engine Differences**
+  - Cayman emphasized that the differences in JavaScript engines (V8 for Node/Deno vs. Chakra for Bun) fundamentally affect performance and memory characteristics. This distinction supports prioritizing Bun for its unique advantages.
+
+
+1. **Continue Benchmarking**: Update and run comprehensive benchmarks across Bun, Deno, and Node.js to gather detailed performance data.
+
+2. **Package Registry**: Publish Lodestar packages on JSR.io to facilitate multi-runtime support and streamline package management.
+
+3. **Monitor Runtime Developments**: Keep track of updates in JavaScript runtimes to reassess their performance characteristics regularly.
+
+4. **Evaluate Engine Compatibility**: Ensure that critical APIs used in Lodestar are compatible across all considered runtimes to prevent integration issues.
+
+5. **Strategize Runtime Adoption**: Develop a strategic plan for potentially adopting Bun as a primary runtime while maintaining flexibility to switch as needed based on future developments.
+
+**Concerns with Native Dependencies**
+
+- The primary concern with transitioning to new JavaScript runtimes like Bun and Deno is the handling of native dependencies. These dependencies, particularly those related to cryptographic operations and system resources (e.g., TCP/UDP sockets), may not be fully supported or optimized in WebAssembly (WASM).
+
+- **Performance Limitations**: While WASM offers a universal compilation target, it may not match the performance of native extensions for specific tasks that require low-level system access or specialized instructions, such as cryptography.
+
+- **Compatibility Challenges**: Current limitations in Bun and Deno regarding NAPI support pose challenges for running Lodestar, which relies on native modules. The roadmap for these runtimes includes NAPI support, but it is not yet fully implemented.
+
+- **FFI (Foreign Function Interface)**: Both Bun and Deno have their own methods for FFI, which may require additional work to wrap existing NAPI-based native modules for compatibility.
+
+**Experiments and Next Steps**
+
+1. **Benchmarking with FFI**:
+   - The team plans to experiment with using FFI in Bun for specific functions like `HashTree` and `HashTreeInto`. This will help assess the feasibility and performance of using FFI as an alternative to NAPI.
+
+2. **Dual Runtime Support**:
+   - Given the rapidly evolving nature of JavaScript runtimes, the team intends to support both Bun and Deno to maintain flexibility and adaptability as performance characteristics change over time.
+
+3. **JSR.io Registry**:
+   - Regardless of the chosen runtime, the team plans to publish Lodestar packages on JSR.io, a modern TypeScript package registry developed by Bun, to streamline package management across different environments.
+
+4. **Performance Monitoring**:
+   - Continuous benchmarking and monitoring of runtime performance will be essential to determine the most efficient runtime for Lodestar's needs. This includes updating benchmark packages to run tests across different runtimes.
+
+5. **Community Engagement**:
+   - Engaging with the broader JavaScript community to stay informed about developments in runtime capabilities and best practices for optimizing performance across different engines.
+
+***
+
 # October 15, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7136
 

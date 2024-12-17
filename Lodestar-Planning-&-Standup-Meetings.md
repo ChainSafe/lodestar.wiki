@@ -4,6 +4,136 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 
 ***
 
+# December 10, 2024 Planning and Standup Meeting
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7289
+
+## Discussions
+
+- December 17th will be the last standup of the year.
+
+**v1.24.0 Release**
+
+- Deployment of v1.24.0-rc.0 was done on December 6th.
+- After the meeting, there had been some issues detected related to the gossip validation queues.
+- The team continues to investigate what may have caused the regression and may delay the release to address the regression.
+
+**Devnet-5**
+
+- Alpha.10 specifications will be released and is assessed as minimal changes.
+- It is likely that devnet-5 will be launched in mid to late December.
+- Lodestar has minimal implementations remaining to complete alpha.10 changes including increasing blob target and max.
+
+**PeerDAS**
+- We need to merge unstable into PeerDAS.
+- There was a TODO PR to make the column subnet stable and not to subscribe to our own subnet column.
+- The reconstruction PR is mostly done and will be finished up this week by Matt.
+- There needs to be a rebase on Electra also.
+
+**Lodestar Ethereum Consensus Client - Benchmarking Tool Discussion**
+
+- The PR aims to refactor the benchmarking tool, removing the dependency on Mocha.
+- The core architecture remains unchanged, but the tool no longer requires Mocha as a peer dependency.
+- The smallest components required for benchmarking are now embedded within the tool itself.
+
+**Vitest vs. Custom Benchmarking Tool**
+
+- Vitest has its own benchmarking feature, but it lacks the ability to persist benchmarking results.
+- The team prefers maintaining their own tool for flexibility in making improvements and fixes.
+
+**Functionality and API**
+
+- The semantics of the benchmarking tool remain the same, with test files using `describe` blocks and `itBench` functions.
+- There's a discussion about whether to keep the `describe` and `it` blocks, which were legacy from Mocha.
+- The team considers removing the `it` block as part of a breaking change release[1].
+
+**Hooks and Setup**
+
+- Individual benchmarks support `before` and `beforeEach` hooks.
+- There's a debate about whether to include global `before` and `beforeEach` hooks for test suites.
+- Some existing performance tests use global `before` blocks for setup, such as caching states.
+
+**Peer Dependencies and Exports**
+
+- The team discusses whether to use Vitest as a peer dependency or re-export necessary functions.
+- There's a preference to avoid peer dependencies to reduce unnecessary library imports.
+
+**Conclusions and Next Steps**
+
+1. The team agrees to maintain their custom benchmarking tool for greater flexibility.
+2. They will likely remove the `it` block as part of a breaking change release.
+3. There's ongoing discussion about whether to include global hooks (`before`, `beforeEach`) in the benchmarking tool.
+4. The team is considering re-exporting necessary functions to maintain compatibility with existing tests.
+
+The final decision on these points is pending further discussion and consensus among team members.
+
+**Ethereum Coordination Issues**
+
+- Discussions scattered across multiple platforms:
+  - Twitter
+  - Telegram groups
+  - ACD (All Core Devs) calls
+  - Discord
+  - Ethereum Magicians
+  - Ethereum Research
+
+**Problems Identified**
+
+1. **Fragmentation**: Difficult to track ongoing discussions and decisions
+2. **Lack of Centralization**: No single source for all information on EIPs or features
+3. **Private vs. Public Discussions**: Some occur in private Telegram groups, limiting transparency
+4. **Signal-to-Noise Ratio**: Platforms like Twitter criticized for low signal-to-noise due to bots and trolls
+5. **Inconsistent Platform Usage**: Confusion about which platform to use for specific purposes
+
+**Proposed Solutions**
+
+1. **Standardization**: Develop guidelines for where different types of discussions should occur
+2. **Discord as Primary Forum**: Suggestion to use Discord as the main public discussion platform
+3. **Limit Telegram Use**: Reserve for private, security-related matters
+4. **Clarify Platform Roles**:
+   - Ethereum Research: Data collection, theoretical ideas
+   - Ethereum Magicians: EIP debates and coordination
+5. **Threaded Discussions**: Implement system similar to Scroll's Discord channel for better organization
+
+**Additional Considerations**
+- Need for balance between openness and noise reduction
+- Importance of preserving historical discussions
+- Potential for bringing proposal to ACD call after async discussion and consensus
+
+## Updates
+
+**Cayman:**
+
+**Lodestar with Bun: Debugging and Progress Approach**
+- Iterative debugging: Run, hit bug, patch, repeat
+- Goal: Understand extent of problems
+
+**Current Status**
+- Lodestar running and syncing
+- Some issues persist
+
+**Next Steps**
+- Deploy to feature group
+- Analyze metrics
+
+**NAPI Modules**
+- Working:
+  - PubkeyIndexMap
+  - BLST
+  - Hashing (hashtree)
+- Not working:
+  - LevelDB backend (reason unknown, possibly old NAPI version)
+
+**Debugging Information**
+- Stack trace available in GitHub issue: "Running Lodestar using bun"
+- Stack trace not very helpful
+
+**Future Plans**
+- Gather more metrics by end of week
+- Treat as experimental
+- Iterate based on benchmarks and metrics
+
+***
+
 # November 26, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7219
 

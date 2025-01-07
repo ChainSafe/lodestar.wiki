@@ -7,7 +7,7 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 2:00pm U
 # December 10, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7289
 
-## Discussions
+## Planning/Discussions
 
 - December 17th will be the last standup of the year.
 
@@ -137,7 +137,7 @@ The final decision on these points is pending further discussion and consensus a
 # November 26, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7219
 
-## Discussions
+## Planning/Discussions
 
 **Non-Finality Devnet-0**
 
@@ -500,7 +500,7 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/7136
 # September 24, 2024 Planning and Standup Meeting
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7096
 
-## Discussions
+## Planning/Discussions
 
 **JS-libp2p offsite**
 Cayman attended an offsite with the js-libp2p team to discuss the roadmap and future developments. The discussions focused on browser connectivity improvements, transport protocols, and potential impacts on client development.

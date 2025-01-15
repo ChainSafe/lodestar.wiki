@@ -4,6 +4,92 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-02 (January 14, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7337
+
+## Planning/Discussions
+
+### Release Planning
+
+- Metrics review for 1.25 release showed no concerning issues. Release planned for later today.
+- Next RC due date discussed for 1.26:
+  - Agreed to cut RC on January 24th, aiming for release on January 31st
+  - Acknowledged shorter timeframe but aligns with goal of more frequent releases
+
+### Major PRs and Features
+
+- Snappy WASM: Needs redeployment and rebasing off master
+- Libp2p 2.0 and GossipSub: To be retested without IDONTWANT feature
+- SIMD: Merged and ready for 1.26 release
+- Devnet-5 branch: Needs cleanup and integration plan back into unstable
+
+### Devnet-5 Branch Cleanup and Integration to Unstable
+The discussion around the Devnet-5 branch cleanup and integration plan back into unstable covered a few key points:
+
+   - There is a need to clean up the DevNet-5 branch.
+   - The branch contains changes that are not only related to Electra but also affect how forks are handled.
+   - The DevNet-5 branch includes changes to the NEP (Network Upgrade Process), which requires caution during merging.
+   - There are preset value updates in the minimal preset that affect CI and sim tests.
+   - Current CI is failing due to the preset changes.
+   - The team needs to wait for a Lighthouse image with updated presets to fix the CI issues.
+   - As a temporary measure, they might consider running tests up to Deneb instead of Electra until the Lighthouse image is available.
+
+**Action Items**
+   - Review and fix any issues in the DevNet-5 branch before merging.
+   - Wait for the Lighthouse image update to resolve CI problems.
+   - Plan the integration carefully to avoid disrupting the main development flow.
+
+The team emphasized the importance of not rushing the integration process and ensuring thorough testing before merging DevNet-5 changes into the unstable branch.
+
+### Electra Cleanup
+
+- Team to review and tag remaining Electra-related todos
+- Plan to integrate DevNet-5 changes into Unstable after 1.26 RC
+
+## Updates
+
+**Gajinder**
+
+- Reviewed latest PeerDAS spec changes
+- Investigated TypeScript and Rust interop for potential light client snarkification
+
+**Nazar**
+- Working on moving runtime setup to SSV repo
+- Debugging benchmark issues related to garbage collection
+
+**Nico**
+- Completed gas limit check PR
+- Finished remaining DevNet-5 tasks
+- Started looking into FOSSIL implementation
+
+**Matt**
+- Finished SSZ SIMD issue
+- Substantially complete with Groups PR for PeerDAS
+- Rebasing PeerDAS PR on top of FULU
+
+**Tuyen**
+- Continued work on BLST binding for Zig and Bun
+- Completed basic class bindings (signature, secret key, public key)
+- Working on two small PRs for PIDAS
+
+**NC**
+- Focused on FOSSIL implementation, estimated to be halfway complete
+- Participated in FOSSIL discussions and drafted Beacon API spec
+
+**Cayman**
+- Upcoming call with Alex Stokes and Peter for quarterly feedback
+- Coordinating team attendance for upcoming interops
+
+**Andrew**
+- Followed up on RPC endpoints discussion with infrastructure team
+- Preparing for next round of operator feedback
+
+**Peter**
+- Shared updates on Drew Wanderwerf's work on generalizing roll-up standards (Fabric)
+- Mentioned upcoming Ethereum Guild meeting discussing L2 connections
+
+***
+
 # Lodestar Standup 2025-01 (January 7, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7326
 

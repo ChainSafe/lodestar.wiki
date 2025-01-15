@@ -18,10 +18,10 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/7337
 
 ### Major PRs and Features
 
-- Snappy WASM: Needs redeployment and rebasing off master
-- Libp2p 2.0 and GossipSub: To be retested without IDONTWANT feature
-- SIMD: Merged and ready for 1.26 release
-- Devnet-5 branch: Needs cleanup and integration plan back into unstable
+- Plans include merging work to switch to Snappy Wasm for decompression once it is rebased and redeployed. 
+- They also want to revisit the libp2p 2.0 and GossipSub updates, testing them separately from the “IDONTWANT” feature to address prior latency issues.
+- SIMD support for SSZ was merged and tested, aiming for inclusion in 1.26
+- Continued benchmarks for different JavaScript runtimes (e.g., Bun, Node) are underway to handle garbage collection impacts on benchmarking consistency
 
 ### Devnet-5 Branch Cleanup and Integration to Unstable
 The discussion around the Devnet-5 branch cleanup and integration plan back into unstable covered a few key points:
@@ -54,7 +54,7 @@ The team emphasized the importance of not rushing the integration process and en
 - Investigated TypeScript and Rust interop for potential light client snarkification
 
 **Nazar**
-- Working on moving runtime setup to SSV repo
+- Working on moving runtime setup to SSZ repo
 - Debugging benchmark issues related to garbage collection
 
 **Nico**
@@ -63,30 +63,35 @@ The team emphasized the importance of not rushing the integration process and en
 - Started looking into FOSSIL implementation
 
 **Matt**
-- Finished SSZ SIMD issue
-- Substantially complete with Groups PR for PeerDAS
-- Rebasing PeerDAS PR on top of FULU
+- Finalized remaining work on the SSZ SIMD PR.  
+- Focused on PeerDAS groups PR and a thorough review of the overall PeerDAS code.  
+- Rebasing changes on Electra and merging updates for Fulu, aiming to test them in DevNet soon.
+
+**Cayman**  
+- Made PRs to discv5 for library improvements and removing costly crypto dependencies.  
+- Reviewed the SSZ ZIG implementation and has a PR coming for enhancements.  
+- Continues to review PRs such as Peer Discovery for subnet requests and related code[2].
 
 **Tuyen**
-- Continued work on BLST binding for Zig and Bun
-- Completed basic class bindings (signature, secret key, public key)
-- Working on two small PRs for PIDAS
+- Continued work on BLST binding for Zig and Bun testing signature, secret key, and public key classes.
+- Working on more advanced features like verifying multiple aggregate signatures.
+- Raised small PRs for PeerDAS improvements, including minimum subnet checks and batch download fixes.
 
 **NC**
-- Focused on FOSSIL implementation, estimated to be halfway complete
-- Participated in FOSSIL discussions and drafted Beacon API spec
+- Focused on FOCIL implementation, estimated to be halfway complete.
+- Contributing to the [Beacon API aspects](https://github.com/ensi321/beacon-APIs/pull/1/files) for FOCIL and coordinating on design discussions in the open spec documents. 
 
-**Cayman**
+**Phil**
 - Upcoming call with Alex Stokes and Peter for quarterly feedback
 - Coordinating team attendance for upcoming interops
 
 **Andrew**
 - Followed up on RPC endpoints discussion with infrastructure team
-- Preparing for next round of operator feedback
+- Reconnecting with operators for feedback, including questions on new release stability and validator effectiveness data
 
 **Peter**
-- Shared updates on Drew Wanderwerf's work on generalizing roll-up standards (Fabric)
-- Mentioned upcoming Ethereum Guild meeting discussing L2 connections
+- Highlighted an upcoming blog post draft for a new “Fabric” standard for rollups, aiming to unify L2 solutions without introducing new networks or tokens
+- Mentioned synergy with potential L2 API expansions in Lodestar and continuing research on universal rollup definitions
 
 ***
 

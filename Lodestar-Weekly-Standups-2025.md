@@ -4,6 +4,120 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-04 (January 28, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7395
+
+## Planning/Discussions
+
+### Electra and 1.26 Release
+
+- Version 1.26 is scheduled for RC release on Friday.
+- DevNet 6 is expected to happen this week, but the timeline is uncertain as teams are still fixing DevNet 5 bugs.
+- The team aims to include some hard fork numbers by Thursday's ACD call.
+- SSZ 1.0.2 release is facing CI issues, but the team plans to swap the token and try again.
+- Most remaining Electra tasks are optimizations and not urgent for the 1.26 release.
+- The team wants to include the Electra attester slashing handling in Friday's release.
+
+### Pectra Retrospective and Future Hard Forks
+
+- The team discussed the challenges faced during the Petra upgrade and how to improve for future hard forks like Fulu.
+- Key issues identified:
+  1. Scope creep and difficulty in maintaining timelines
+  2. Challenges in prioritizing features and EIPs
+  3. The need for better communication and consensus-building mechanisms
+- Suggestions for improvement:
+  1. Consider implementing a more structured approach to EIP inclusion and hard fork planning
+  2. Potentially increase the frequency of hard forks (e.g., two per year) with smaller scopes
+  3. Improve tooling and processes for identifying consensus and prioritizing features
+  4. Balance between decentralized decision-making and the need for clear direction
+
+### Technical Considerations
+
+- The team discussed the difficulty of removing features from a hard fork once implementation has begun, as they are often intertwined in the codebase.
+- There was a discussion about the potential benefits of a more modular architecture that would allow for easier feature toggling, similar to what some other clients have implemented.
+- The importance of maintaining Ethereum's high reliability standards was emphasized, with the team agreeing that shortening hard fork cycles should not compromise security or stability.
+
+## Updates
+
+- The team is working on fixing CI issues for the SSZ 1.0.2 release.
+- Work continues on optimizing and finalizing Electra features for the upcoming 1.26 release.
+- The team is closely monitoring DevNet 5 and preparing for DevNet 6.
+- There was a discussion about recent developments in the L2 ecosystem, particularly regarding the Fabric initiative and its potential impact on Ethereum's development process.
+
+The team will continue to work on the 1.26 release and prepare for upcoming discussions at the ACD call and town hall meeting.
+
+***
+
+# Lodestar Standup 2025-03 (January 23, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7360
+
+## Planning/Discussions
+
+### Lodestar V2 Planning
+
+- The team discussed the roadmap for Lodestar V2, reviewing a pinned issue with the planned milestones.
+- There was a debate about whether to support old forks in V2:
+  - Consensus was to keep old forks for now unless they become blockers, as removing them would require significant effort.
+  - The team agreed to remove the sim merge test, as pre-merge networks are no longer relevant.
+
+### DevNet 5 Metrics Review
+
+- Some regressions were observed after merging DevNet 5 to Unstable:
+  - Increased job wait times
+  - Issues with mesh peers
+  - Higher GC on the main thread
+  - Increased attestation reprocessing (from 4 to 24 per slot on average)
+
+### EIP 4881 (Delayed State Root)
+
+- Gajinder reviewed the new EIP for delayed state root computation.
+- Concerns were raised about potential complications for CL validations:
+  - Without the state root, it's harder to verify if a block was properly executed.
+  - Suggested adding a commitment or hash of state diff changes to address this issue.
+
+### RC Release Schedule
+
+- The scheduled RC release this week may be pushed to next week, depending on the progress in fixing the regressions on unstable and to accommodate potential hard fork release epochs for public testnets.
+
+## Updates
+
+Matthew:
+- Merged non-SIMD changes
+- Worked on PeerDAS integration with DevNet 5
+- Reviewing PeerDAS specs for discussion with Gajinder
+
+Nazar:
+- Fixed memory leak in benchmark setup caused by Vitest runner
+- Working on migrating Lodestar repo benchmarks to the upgraded version
+
+Cayman:
+- Worked on a PR for Tuyen's ZIG SSZ library (paused for now)
+- Analyzed metrics for libP2P 2.0 branch (feat-4), looking promising
+- Started familiarizing with sync code for potential refactoring or backfill sync work
+- Planning to revisit the Bun runtime effort for running Lodestar
+
+Gajinder:
+- Assisted with Kurtosis configs debugging
+- Investigated NAPRS and TypeScript type interactions
+- Reviewed and commented on EIP for delayed state root (EIP 7732)
+
+Nazar:
+- Fixed memory leak in benchmark utility related to Vitest runner
+- Working on migrating Lodestar repo benchmarks
+
+Andrew:
+- Reaching out to node operators for feedback
+- Potential new node operator interested in testing Lodestar
+
+Nico:
+- Discovered issues with some testing servers not running binaries as expected
+- Planning to rejig testnet infrastructure, consolidating smaller validator nodes
+- Participated in Twitter spaces event bridging builders with core devs and researchers
+
+The team will continue to debug the Unstable branch issues asynchronously and reassess the RC release schedule based on progress.
+
+***
+
 # Lodestar Standup 2025-02 (January 14, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7337
 

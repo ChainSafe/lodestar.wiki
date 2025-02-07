@@ -4,6 +4,87 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-05 (February 4, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7422
+
+## Planning/Discussions
+
+### 1.26 Release Update
+- RC1 was pushed yesterday with a change from Nico to increase block production timeouts
+- No issues reported so far on beta deployment and Nico's mainnet validators
+- Team will do a final review after the call before releasing
+
+### Infrastructure Restructuring 
+- Discussion on optimizing testing infrastructure and server configurations
+- Focus on covering both Docker and binary setups due to performance differences
+- Proposal to have ARM64 servers in unstable, stable, and beta groups for sanity checking, not required in feature groups.
+- We should make sure that all servers of a similar type are actually using similar hardware.
+- Redunancies to the core use case/workload that we measure against is important
+- Consider that subscribe all subnets helps spot regressions more than it is to be performant while subscribing to all subnets
+- We should have holesky validators attached with subscribe all subnets, same hardware to do better apples to apples comparisons
+
+### Subscribe All Subnets Discussion
+- Debate on the usefulness and performance impact of subscribe all subnets feature
+- Consensus that it's not beneficial for validator effectiveness but useful for testing
+    - We generally see performance of validators suffering under it and is not really beneficial at all.
+    - Head votes are worse
+    - Block imports are delayed
+    - A worse peer overall
+- Might be worth putting in our documentation that subscribe all subnets is not recommended for normal use in any validator staking configuration
+- We've come to the conclusion that some changes improve validator performance but may regress metrics on subscribe all subnets. There is no correlation that shows better performance on subscribe all subnets means better validator effectiveness for normal users.
+- Decision to use it as a tool for spotting regressions and optimizations, but not to cater resources specifically to being performant with subscribe all subnets
+- Agreement to not advertise or advocate for subscribe all subnets as a primary feature
+
+### Monthly Pull Request Grooming
+- [Snappy-wasm + async aggregate](https://github.com/ChainSafe/lodestar/pull/6483) will be rebased and tested on a feature server for inclusion
+- [JS-libp2p](https://github.com/ChainSafe/lodestar/pull/7359) will also be rebased and tested on a feature server for inclusion
+- Matt will also re-test Multi-Scalar Multiplication (MSM) functionality for blst-ts as an independent feature on unstable
+- PeerDAS devnets are turning into Fulu devnets, additional PRs going in to ensure readiness for the next devnet, including Tuyen's optimizations:
+    - [feat: peerdas - ensure there are at least n peers per sampling column subnet](https://github.com/ChainSafe/lodestar/pull/7274)
+    - [fix: peerdas - partially downloaded batch](https://github.com/ChainSafe/lodestar/pull/7354)
+
+### Binary Diff and State Archive
+- Expected to be ready for review soon
+- This is a breaking change but will be hidden under a flag for merging to unstable and disabled by default
+- It is not backwards compatible once upgraded
+- Once we test everything and the feature is matured, we can then think about writing a migration to completely deprecate and remove the old format which is more important for historical nodes rather than validators
+- It is also possible to just use a different bucket name to prevent it from being a breaking change
+- Consideration for making it default in Lodestar 2.0 after thorough testing where we can see the reduction of disk size usage
+- Note that computation will likely be higher for generating binary diffs
+
+### Pruning
+- Discussed having a pruning history flag to get rid of historical blocks and states (we currently store one state every 4096 slots by default) for better UX.
+- Some validator type users can have up to 500GB of worthless storage that can be cleaned up via startup using this flag to purge history
+- https://github.com/ChainSafe/lodestar/pull/7427
+
+### Code Management for Forks
+- Discussion on managing long-lived fork branches
+- Agreement to merge sooner into unstable branch to avoid conflicts
+- Emphasis on merging code that's already in consensus spec into unstable
+
+## Updates
+
+### NC
+- Working on FOCIL implementation
+- Encountering issues with Engine API and syncing
+- Planning to focus efforts on resolving these issues before the next FOCIL call
+
+### Nazar
+- Binary diff PR nearly ready for review
+- Will deploy to feature group for testing after review
+
+### Matt
+- Completed work on PeerDAS
+- Planning to look into MSM implementation
+- Working on refactoring PeerDAS code and implementing Twiyn's suggestions
+
+### General Team Updates
+- Discussion on deprecating deposit snapshot after Pectra goes live
+- Consideration of pruning old blocks for improved storage management
+- Ongoing work on various PRs including flattening fork logic and deprecating eth1 data poll
+
+***
+
 # Lodestar Standup 2025-04 (January 28, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7395
 

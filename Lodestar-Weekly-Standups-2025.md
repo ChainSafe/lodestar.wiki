@@ -94,6 +94,75 @@ Next Steps:
 
 ***
 
+# Lodestar Standup 2025-06 (February 11, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7436
+
+## **Planning/Discussions**
+
+### **Pectra Testnet Release**
+- The team is preparing for the Pectra testnet release, scheduled for Thursday.
+- Several PRs (e.g., Snappy and Async Aggregate) will be reverted due to unresolved issues.
+- The `pruneHistory` feature will not be reverted but hidden via a flag as it is not yet production-ready. Concerns were raised about its behavior during restarts, particularly with LevelDB compaction delays.
+
+### **Electra and Mainnet Planning**
+- The Pectra release will focus on testnets and include hard fork numbers for Sepolia and Holesky.
+- A mainnet release date will be decided after the Sepolia fork, with expectations for one or two more releases before the official Pectra mainnet release.
+- Discussions highlighted whether to integrate the PeerDAS (Fulu) code into the Pectra release. The consensus was to delay merging large changes until after mainnet to ensure stability and thorough testing.
+
+### **Validator Custody and Super Nodes**
+- Validator custody complexities were debated, with concerns about its implementation difficulty and enforcement. Suggestions included manually increasing custody data for nodes with more validators.
+- The role of super nodes in PeerDAS was discussed. While they can enhance network performance, their necessity for network stability was questioned. It was emphasized that availability should not hinge on super nodes alone.
+
+### **Beam Chain and Fabric Initiatives**
+- Preliminary discussions on Lodestar's involvement in the Beam chain highlighted ongoing work in cryptographic advancements (e.g., post-quantum signatures) and modular architecture to support future proof systems.
+- The Fabric initiative, focusing on L2 standardization (e.g., bridging, DA layers), was introduced as a potential direction for Lodestar's modular architecture.
+
+## **Updates**
+
+**Matt**
+- Progressed on PeerDAS integration:
+  - Spec tests, unit tests, and linting are nearly complete.
+  - PeerDAS branch is synced on DevNet.
+- Proposed renaming fork-related types (e.g., Fork Blobs) in line with spec conventions (e.g., pre-Deneb/post-Deneb).
+  
+**Nico**
+- Reviewed remaining Electra tasks; identified an attestation/block production issue on DevNet.
+- Beacon API cleanup is ongoing; deprecated the deposit API following community consensus.
+
+ **NC**
+- Focused on Fossil development:
+  - Resolved Engine API issues with Geth.
+  - Ran local devnets with Lodestar-only setups, achieving finalized inclusion lists.
+  - Encountered state root mismatches when testing with Prysm; debugging continues.
+  
+**Tuyen**
+- Worked on Proposal Boost reorg fixes; tests passed but sync tests need refinement.
+- Released BLST-Zig integration using Zig compiler for BLST bindings.
+- Addressed PeerDAS issues, including ensuring minimum match pieces per group.
+
+**Cayman**
+- Finalized `pruneHistory` flag implementation but will hide it due to rough edges.
+- Reverted Snappy and Async Aggregate PRs due to regressions when combined; plans to test individually moving forward.
+- Continued SSZ-Zig refactoring; nearing completion despite challenges from ongoing updates.
+
+**Gajinder**
+- Highlighted critical issues in delayed block proposals:
+  - Suggested upfront transaction fee deductions to prevent invalid blocks from impacting coinbase payouts under deferred execution models.
+  - Advocated delaying Fossil until delayed execution is fully tested.
+- Engaged in discussions on validator custody and super node roles within PeerDAS.
+
+**Helena**
+- Announced an upcoming blog post on censorship resistance by Ben and Phil.
+- Encouraged team members to submit speaking proposals for Protocol Guild and ECC events.
+
+**Action Items**
+1. Finalize Pectra testnet release by Thursday, ensuring reverted PRs are excluded or flagged appropriately.
+2. Investigate Electra attestation/block production issues further before testnet deployment.
+3. Continue debugging Prysm state root mismatches for Fossil compatibility testing.
+4. Prepare a unified message for Lodestar’s stance and contributions to the Beam chain initiative ahead of Friday’s call.
+
+***
+
 # Lodestar Standup 2025-05 (February 4, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7422
 

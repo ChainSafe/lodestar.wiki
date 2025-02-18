@@ -4,6 +4,96 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-07 (February 18, 2025)
+Agenda: N/A
+
+## **Planning/Discussions**
+
+### **Pectra Hard Fork Preparation**
+- The team is nearing readiness for the Pectra Hard Fork scheduled for next Monday.
+  - Holesky Genesis validators and Sepolia groups are updated and ready. Awaiting mev-boost for updating
+  - Execution Layer (EL) clients connected to testnet infrastructure are being upgraded.
+  - Feature branches need to be rebased to v1.27 and redeployed to ensure proper forking. If not completed, version `v1.27` will be deployed as a fallback at the end of the week
+- A potential consensus issue was reported by Gnosis, but its root cause remains unclear. It may relate to differences in presets or hardcoded constants between mainnet and Gnosis chain.
+
+### **Pectra: Consensus Issue Investigation**
+- A specific Lodestar node showed a state root mismatch during state transitions one Gnosis node only, while others were unaffected.
+  - Suspected causes include caching issues or discrepancies in pre-state data.
+It was noted that states are different from the problem node and the healthy node. Slot 68,120 it seems like it has a different pre-state in the bad node.
+  - Further investigation is required, including downloading API data and comparing states.
+
+### **Pectra: Sync Aggregate Issues**
+- https://github.com/ChainSafe/lodestar/issues/7299
+- Sync aggregate problems were observed on DevNet 6 and potentially Holsky/Mainnet.
+  - Some blocks failed due to delayed parent block visibility of greater than 6 seconds or other unknown factors.
+  - The team will continue monitoring and investigating these issues.
+
+### **PeerDAS Updates**
+- DevNet is being restarted due to issues with the Geth client. Fixes are pending release.
+- Optimistic syncing was identified as a cause for nodes appearing synced without validator attestations. This issue should resolve once EL fixes are applied.
+- Matt continues working on refactor here: https://github.com/ChainSafe/lodestar/pull/7474
+
+### **SSZ and Future Lodestar Architecture**
+- SSZ repository has been added to ChainSafe with admin access pending setup for Lodestar teams: https://github.com/ChainSafe/ssz-z
+  - SSZ operations would benefit from being lightweight and fast in the native implementation.
+  - The design allows for seamless data retrieval and caching between native and JavaScript layers.
+- A proposal for modernizing Lodestar using Zig was discussed:
+  - Focus on native state transitions leveraging Zig's lightweight pointer management. A proposed mechanism involves storing pointers as numeric identifiers in JavaScript, which can be passed back to the native side for operations.
+  - Potential benefits include faster data access and shared memory between native and JavaScript environments.
+  - Concerns about memory space limitations (e.g., U32 vs. U64) were addressed with existing safeguards in place.
+- Native State Transition: This approach aims to improve performance and memory efficiency by bypassing JavaScript's limitations.
+- Pointer-Based Architecture: 
+  - A pointer in Zig is represented as an 8-byte value.
+  - Lodestar's architecture would maintain a "BeaconState" pointer, which can be passed to native functions for state transitions, reducing overhead.
+- Shared Data Access: Both native and JavaScript environments can access shared data structures, minimizing duplication and improving performance.
+- While some features may depend on unstable Zig APIs, the design ensures compatibility with existing tools and safeguards against potential limitations. It will require careful monitoring and updates as the language evolves.
+
+Next Steps:
+1. Begin prototyping the state transition module in Zig.
+2. Evaluate performance improvements through benchmarks.
+3. Address integration challenges with existing Lodestar components (e.g., SSZ serialization).
+4. Plan resource allocation, including potential team expansion, to support this roadmap.
+
+### **Docker vs. Binary Deployments**
+- Discussion on whether Docker and non-Docker deployments should be maintained across all testing groups:
+  - Docker deployments generally perform better due to up-to-date system libraries (e.g., glibc).
+  - Most users deploy via Docker, making it essential for testing.
+  - Decision: Maintain both Docker and binary testing but simplify where possible.
+
+### **Team Expansion**
+- Plans to hire additional engineers to alleviate workload and support the Zig-native roadmap. Referrals are encouraged.
+
+## **Updates**
+
+**Cayman:**
+- Developed a native version of sync committee computation using NAPI-RS, achieving a ~40x performance improvement (10–15ms computation time).
+- Worked on SSZ refactoring; seeking reviewers for progress discussion.
+
+**Matt**
+- Progressed on a major refactor PR, addressing errors in sync logic and range sync. The draft PR is available for preliminary review.
+
+**Nazar**
+- Four pull requests are under review; feedback will be incorporated this week despite health challenges.
+
+**Nico**
+- Updated fork testing from Altair/Bellatrix to Electra payloads, resolving spec issues in the Beacon API and Builder API.
+- Released a major Beacon API update validated against Lodestar.
+- Continued debugging interop issues, particularly with Prism clients.
+
+**Tuyen**
+- Investigated sync committee performance bottlenecks; native implementations show promising improvements.
+- Identified performance issues in PeerDAS deployments due to lack of unit tests; ongoing refactor expected to address this.
+- Explored callback integration for FFI but deemed it lower priority compared to other tasks.
+
+**NC:**
+- Fixed block attestations issue caught on devnet-6
+- Read about [ethspecify](https://github.com/jtraglia/ethspecify/) and investigate its potential benefit for Lodestar see [#7477](https://github.com/ChainSafe/lodestar/issues/7477)
+- Focil - caught a Prysm bug that its `state.fork` is not updated correctly on focil fork, which is one of the causes of state root mismatch I mentioned last week. 
+- Lodestar also has fork digest issue which I had fixed
+- Regarding running a stress test of having large number of deposit requests ⁠Electra Discussions⁠ I have pinged pk910, hopefully we can get some result soon.
+
+***
+
 # Lodestar Standup 2025-05 (February 4, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7422
 

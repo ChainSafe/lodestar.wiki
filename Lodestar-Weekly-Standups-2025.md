@@ -4,6 +4,86 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-11 (March 18, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7554
+
+## Planning/Discussions
+
+### 1.28 Release Candidate Review
+
+- The team discussed the 1.28 RC currently running on beta.
+- Metrics look good overall, but comparison is difficult due to Holesky testnet.
+- Proposed approach: Deploy to canary validators on CIP to get mainnet metrics before wider release.
+- An RC1 is needed with the latest fix for pre-Electra attestations, which addresses a regression from the past two months.
+- Some optimizations on pending consolidation may be included in a future 1.29 release rather than 1.28.
+
+### Infrastructure Migration
+
+- Chiemerie is working on migrating genesis validators from ETH Panda Ops to Hoodi servers.
+- Goal is to migrate testnet infrastructure to Hoodi by end of the week.
+- This will provide more stable metrics for collection.
+
+### Binary Diffs Feature Branch
+
+- Discussion on how to approach reviewing and merging large feature branches like binary diffs.
+- Consensus that an Architecture Decision Record (ADR) or similar high-level documentation would be helpful before implementation.
+- Suggestion to focus on interfaces and overall architecture first, then implementation details.
+- Agreement that big PRs into unstable are acceptable for formal review, but process could be improved.
+
+### Tooling Updates
+
+- Nazar presented work on package manager and release management tool updates.
+- Team decided to table major tooling changes until after Electra release to avoid disruption.
+- Discussion on potential future adoption of Bun and compatibility with current tools.
+
+### PeerDAS Collaboration
+
+- A developer from Base has offered to contribute to PeerDAS implementation.
+- Team discussing how to best leverage this external help, possibly focusing on validator custody.
+
+## Updates
+
+**Matt**
+- Reviewed PRs with Nazar
+- Discussed execution decoupling and range syncing ideas
+- Planning Ethereum Guild session on execution decoupling
+
+**Katya**
+- Opened PRs needing review
+- Working on data client metrics
+- Planning calls with Tuyen and Nazar for onboarding
+
+**Cayman**
+- Published JSLipP2Quick, which is performing well
+- Developed a Zig build tool, seeking feedback
+
+**Gajinder**
+- Worked on PeerDAS spec changes for validator custody and API endpoints
+- Discussing static vs dynamic validator custody implementation
+
+**Tuyen**
+- Fixed issue with pending deposits processing time
+- Syncing node from Genesis for BatchHash feature
+- Improvements to BLST-Z library build process
+
+**Nico**
+- Created GitHub issues from notes
+- Merged native compute implementation
+- Addressed critical security report from a white hat
+
+**NC**
+- Updated FOCIL implementation for easier testing with Electra
+- Working on lazy load pattern using generators for pending deposits and consolidation
+- Updated block and attestation rewards to support Electra
+
+**Nazar**
+- Refactoring archive store
+- Preparing to open PR for binary diff feature
+
+The team also discussed improving their process for reviewing large architectural changes and welcoming new team member Katya.
+
+***
+
 # Lodestar Standup 2025-10 (March 11, 2025)
 Agenda: N/A
 

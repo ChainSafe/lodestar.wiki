@@ -4,6 +4,88 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-10 (March 11, 2025)
+Agenda: N/A
+
+## Planning/Discussions
+
+### Release Planning
+- The team discussed the approach for the next release after the Holesky rescue efforts.
+- Initially considered a hotfix (1.27.2) but decided to aim for a full 1.28 release instead.
+- Plan to merge bug fixes and new features from the Holesky rescue branch into unstable.
+- Aim to have a 1.28 RC (Release Candidate) by the end of the week.
+- Considering a potential 1.29 release before mainnet for additional features.
+
+### Infrastructure and Testing
+- Plan to restore infrastructure using the latest Holesky rescue image.
+- Will test new features piece by piece before merging into unstable for 1.28.
+- Discussed using unstable branch for test infrastructure once critical fixes are merged.
+- Two priority fixes need to be merged to unstable:
+  1. https://github.com/ChainSafe/lodestar/pull/7547
+  2. https://github.com/ChainSafe/lodestar/pull/7499
+
+### Performance Improvements
+- Tuyen mentioned improvements in state root computation time (now ~1 second on Holesky).
+- Plans to push optimizations that could improve performance by 5x.
+
+### Client Comparison and Achievements
+- Lodestar performed well during the Holesky rescue, showing stability and efficiency.
+- Resource usage is significantly lower compared to other clients (12GB RAM vs 60-100GB).
+- Lodestar was stable for two weeks and produced blocks when network participation was low.
+- Currently the only client that can take an unfinalized checkpoint.
+
+### Future Testing and Development
+- Suggestion to focus on checking performance metrics on a stable Holesky network.
+- Discussion about potentially using feed groups for normal testing.
+- Consideration of keeping a 300-validator key node for comparison with mainnet Lido validators.
+
+## Updates
+
+**Tuyen**
+- Coordinated with Nico on Holesky Rescue.
+- Worked on BLST-Bun, completed spec tests and benchmarks.
+- Found performance issues on Linux (3x slower than BLST-TS), suspecting build optimization problems.
+- Requested Nico's help with the remaining work on unfinalized state feature.
+
+**Gajinder**
+- Discussed uncoupled execution payload with Potuz.
+- Explored potential complexities with delayed availability of data blobs.
+- Worked on a simplified version of PeerDAS validator custody architecture.
+- Presented the simplified version in the PeerDAS breakout meeting.
+
+**Cayman**
+- Updated js-libp2p-quic repo, an experimental napi-rs wrapper for QUIC library.
+- Helped with Holesky Rescue efforts.
+- Worked with Nico to spec out ERA file support for archive node functionality.
+- Continuing work on Zig build tooling CLI.
+
+**Katya**
+- Working on reorganizing metrics.
+- Focusing on the state transition package.
+- Learning the codebase and asking questions.
+
+**Nazar**
+- Has multiple PRs pending review, including one for erasable syntax.
+- Preparing to publish the first package on JSR, starting with the benchmark package.
+- Working on modernizing the publishing pipeline to support various ecosystems.
+
+**Nico**
+- Led efforts in Holesky Rescue, fixing critical issues.
+- Unfortunate that we had the attestation bug, but we performed very well comparatively.
+  - Resource usage was stable at around 12GB.
+  - We were stable for two weeks and still produced blocks.
+  - We were stable even throughout the 5% participation where the network almost collapsed.
+  - We pointed 100,000 validator keys to one beacon node and still performed well.
+- Experimented with loading 100,000 validator keys in a single validator client.
+  - Possible to load, the validator client had a 16GB heap memory usage
+  - Goes into a death spiral though for initializing the slashing DB for all 100k validators
+- Accidentally caused some validators to be slashed during key movements due to moving keys around
+- Emphasized Lodestar's strong performance and reliability during the rescue efforts.
+
+The team concluded the meeting by discussing the next steps for stabilizing the network and returning to normal development rhythms. They also mentioned upcoming opportunities for conference presentations and travel arrangements.
+
+***
+
 # Lodestar Standup 2025-09 (March 4, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7524
 
@@ -33,32 +115,32 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/7524
 
 ## Updates
 
-### Matt
+**Matt**
 - Continued work on a large code change, writing another thousand lines
 - Preparing to break down the changes into PR-able pieces
 - Reviewed Nazar's work and preparing for state diff transition
 
-### Nazar
+**Nazar**
 - Merged several PRs, working on renaming archive store
 - Preparing binary diff PR for review
 - Added support for JSR registry publishing in SSZ repo
 - Investigating Node erasable syntax for potential future TypeScript execution in Node.js
 
-### Tuyen
+**Tuyen**
 - Fixed option and historical state file data store issues
 - Working on syncing from unfinalized checkpoints
 - Progress on BLST in Bun, aiming for first release next week
 
-### Katya
+**Katya**
 - Started work on metrics, focusing on beacon metrics specs
 - Found some unused specs and planning to push initial PR after review
 
-### Nico
+**Nico**
 - Discussed pessimistic sync implementation challenges
 - Planning to test Tuyen's PR for syncing from unfinalized states
 - Considering testing NC's pessimistic sync on Holesky
 
-### Gajinder
+**Gajinder**
 - Proposed an EIP to uncouple execution payload from BeaconBlock
 - Discussed potential benefits of this approach compared to EPBS
 - Suggested a dedicated session to discuss the EIP in detail

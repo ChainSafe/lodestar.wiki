@@ -4,6 +4,69 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-09 (March 4, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7524
+
+## Planning/Discussions
+
+### Non-Finalized Chain Handling
+- Discussed pruning previous states and rejecting blocks before a certain depth
+- Considered using an epoch state at a particular depth as the finalized state, similar to non-finalized checkpoint start
+- Tuyen's PR to delete after 100 epochs was mentioned as an example of current practice on Holesky fork. We won't be able to regen beyond 100 epochs ago
+- Concerns raised about range sync always starting from the last finalized state, potentially causing issues with long non-finalized chains
+
+### Sync Challenges
+- Lodestar experiencing issues with continuous batch generation from last finalized state during long periods of non-finalization
+- Discussion on why nodes might be re-querying batches and potentially getting banned by peers
+- Speculation on how Lodestar handles sync when connecting to new peers
+
+### Testing Infrastructure
+- Current Holesky prod nodes are functioning, but testnet infrastructure is unstable
+- Need for testing infrastructure for 1.28 release and future updates
+- Challenges with testing on Sepolia due to low validator count (around 1700)
+- Consideration of using CIP validators for beta testing
+
+### Release Planning for 1.28
+- Plan to have 1.28.0-RC by the end of the week
+- Discussion on which PRs to include, such as peer manager updates and blacklisted block check
+- Agreement to release an RC with confident changes and deploy to CIP validators for sanity checking
+
+## Updates
+
+### Matt
+- Continued work on a large code change, writing another thousand lines
+- Preparing to break down the changes into PR-able pieces
+- Reviewed Nazar's work and preparing for state diff transition
+
+### Nazar
+- Merged several PRs, working on renaming archive store
+- Preparing binary diff PR for review
+- Added support for JSR registry publishing in SSZ repo
+- Investigating Node erasable syntax for potential future TypeScript execution in Node.js
+
+### Tuyen
+- Fixed option and historical state file data store issues
+- Working on syncing from unfinalized checkpoints
+- Progress on BLST in Bun, aiming for first release next week
+
+### Katya
+- Started work on metrics, focusing on beacon metrics specs
+- Found some unused specs and planning to push initial PR after review
+
+### Nico
+- Discussed pessimistic sync implementation challenges
+- Planning to test Tuyen's PR for syncing from unfinalized states
+- Considering testing NC's pessimistic sync on Holesky
+
+### Gajinder
+- Proposed an EIP to uncouple execution payload from BeaconBlock
+- Discussed potential benefits of this approach compared to EPBS
+- Suggested a dedicated session to discuss the EIP in detail
+
+The team also discussed plans for an upcoming Ethereum Guild meeting to debate various topics, including Gajinder's EIP proposal.
+
+***
+
 # Lodestar Standup 2025-07 (February 18, 2025)
 Agenda: N/A
 

@@ -448,16 +448,16 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/7422
 
 ## Updates
 
-### NC
+**NC**
 - Working on FOCIL implementation
 - Encountering issues with Engine API and syncing
 - Planning to focus efforts on resolving these issues before the next FOCIL call
 
-### Nazar
+**Nazar**
 - Binary diff PR nearly ready for review
 - Will deploy to feature group for testing after review
 
-### Matt
+**Matt**
 - Completed work on PeerDAS
 - Planning to look into MSM implementation
 - Working on refactoring PeerDAS code and implementing Twiyn's suggestions

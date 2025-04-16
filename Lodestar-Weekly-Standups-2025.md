@@ -121,6 +121,129 @@ The team agreed to explore this opportunity further, particularly after current 
 
 ***
 
+# Lodestar Standup 2025-14 (April 8, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7652
+
+Recording/Transcript: https://drive.google.com/drive/folders/1ULDPYnf--vSKuGIJY8y0W9rs2H9lExnC?usp=sharing
+
+## Planning/Discussions
+
+### PeerDAS Implementation
+
+**Validator Custody PR**
+- Derek reported that the basic validator custody PR is ready to go, which implements dynamic custody group count without backfilling old columns
+- The PR will include a flag to turn the feature on/off to prevent downscore issues since backfilling isn't implemented
+- Matthew spent time reviewing the architecture and will finalize the PR review
+
+**DevNet 6 Requirements Clarification**
+- Gajinder provided important clarification about distributed blob building vs. current PeerDAS implementation
+- Distributed blob building (where ELs distribute blobs based on node custody groups) is a future goal and not part of PeerDAS yet, as the spec isn't clear
+- Two critical features needed for DevNet 6:
+  1. Engine get_blobs_v2 API implementation
+  2. Supporting cell proofs in transaction bundles
+
+### Expanded Details on the Discussion Around `get_blobs_v2` for DevNet 6
+
+**1. Purpose and Behavior of `get_blobs_v2`**
+- The `get_blobs_v2` API is designed to allow Consensus Layer (CL) clients to fetch blobs from their local Execution Layer (EL) if the EL has all the required blobs for a block. This makes it a "hit-or-miss" feature:
+  - If all blobs are available locally, the API provides them.
+  - If even one blob is missing, the response is empty.
+- This behavior contrasts with distributed blob publishing, which is a future goal where ELs would aggressively distribute partial blob data (columns) based on custody groups. However, distributed blob publishing is not yet part of PeerDAS or DevNet 6 due to incomplete specifications.
+
+**2. Metrics and Data Collection**
+- The team emphasized the importance of collecting metrics to evaluate the effectiveness of `get_blobs_v2`:
+  - Metrics should measure how often `get_blobs_v2` would succeed in real-world scenarios by tracking hit and miss rates.
+  - Current metrics only show how many blobs were fetched but do not indicate whether all blobs for a block were locally available. This makes it challenging to assess the utility of `get_blobs_v2` accurately.
+- A proposal was made to add a flag to enable metric collection specifically for this purpose. This would involve making additional calls to `get_blobs_v2`, even when unnecessary, solely to gather data.
+
+**3. Incremental Implementation**
+- There was consensus that `get_blobs_v2` does not need to be a blocker for DevNet 6 and can be added incrementally:
+  - The team compared this approach to how `get_blobs_v1` was introduced in stages.
+  - The focus for DevNet 6 should remain on validating other critical features like cell proofs in transaction bundles and basic blob handling.
+
+**4. Debate on Partial vs. Empty Responses**
+- A significant debate arose regarding whether `get_blobs_v2` should return partial responses if some blobs are available or an empty response if all blobs are not present:
+  - One perspective argued for empty responses to maintain simplicity and avoid confusion.
+  - Another perspective highlighted potential benefits of partial responses in scenarios like local block building, where some blobs might already be cached locally.
+- Ultimately, it was noted that local block building typically involves importing blocks directly with all associated data already present, reducing the relevance of partial responses in this context.
+
+**5. Mainnet and DevNet Considerations**
+- For DevNet 6:
+  - It was agreed that EL clients should implement `get_blobs_v2`, but CL clients could defer its usage depending on collected metrics.
+- For mainnet:
+  - The team recognized that `get_blobs_v2` might become more critical as network conditions evolve and distributed blob publishing gains traction.
+  - Differences in how various EL clients handle blob propagation will likely influence its utility across implementations.
+
+**6. Broader Implications**
+- The discussion highlighted broader challenges in PeerDAS development:
+  - Effective coordination between CL and EL clients is crucial for features like blob handling.
+  - Network topology, bandwidth constraints, and private vs. public mempools significantly impact blob availability and propagation rates.
+- The team acknowledged that further research and testing are needed to refine these mechanisms before full-scale adoption.
+
+While `get_blobs_v2` is an important feature for PeerDAS, its immediate inclusion in DevNet 6 is not critical. The focus remains on collecting accurate metrics to inform its implementation and ensuring other foundational features are ready for testing.
+
+### Mainnet Release Planning
+
+- Team working toward releasing RC.0, targeting Thursday for the cut
+- PRs currently merged into unstable branch
+- Awaiting Tuyen's total effective balance sorting PR
+- Waiting for Gnosis's configs, expected by the next day
+- Additional potential PRs for consideration:
+  1. Reducing maximum retain epoch from three to two for the seen attester cache
+  2. Updating weak subjectivity calculation from the spec
+- Team agreed these are not critical blockers but would be nice to include if ready by Thursday
+
+## Updates
+
+**Matthew**
+- Spent significant time reviewing architecture and PeerDAS implementation
+- Got Tuyen's PR merged for global config
+- Researched specs for `get_blobs_v2` and cell publishing
+- Reviewed Nazar's PRs (~6 of them) focused on state diffs, linting, and JSR package management
+- Made progress on refactoring code with approximately 1000 lines committed locally
+- Focused on massage implementation and updating code to match newer paradigms
+
+**Derek & Hugh (Coinbase)**
+- Working on validator custody PR implementation
+- Planning to move on to distributed blob publishing and engine get_blobs_v2 once the custody PR is merged
+- Preparing for implementing cell proof support in transaction bundles
+
+**Katya**
+- Completed docs PR that's ready for review
+- Finished validator monitor refactoring
+- Running a beacon node (Hoodie) but having issues with metrics visibility in Grafana
+- Will coordinate with Philip to resolve Grafana access issues
+
+**Tuyen**
+- Focused on packing attestation deployment and performance testing
+- Deployed improvements over the weekend and gathered performance data
+- Started work on multi INV implementation, aiming to finish within a week
+- Encountered performance issues with BLST after SSZ 1.2 upgrade, particularly with hash computation
+- Despite 30% faster performance on mainnet, holding off on further optimization until migration to Bun
+
+**Nico**
+- Helped merge PRs by Tuyen and Cayman, including IPNM (IP Number Management) implementation
+- Spent time reviewing attestation-related code
+- Tuyen's scoring PR looks promising
+- Planning to coordinate with Luca for another data collection on Hoodie to compare with other clients
+- Focusing on deeper understanding of Mev (Maximal Extractable Value) to prepare for EPBS implementation
+- Reached out to Flashbots regarding MEV discussions, though they have limited time availability
+
+**NC**
+- Reported that Prysm and Lodestar fixed their consensus issue on FOCIL, now interoperating correctly
+- Multiclient network is working well with minor hiccups to resolve
+- Identified issue with Lodestar not publishing inclusion lists when slot time is set to 6 seconds
+- Shifting focus back to EPBS (Ethereum Protocol Blockchain Staking) discussions
+- Reviewing Tuyen's PRs and following attestation packing developments
+
+**Phil**
+- Working with Chiemerie on setting up the next fork group to track Electra fork progress
+- This will help monitor for regressions when merging PurDAS branch
+- Reminded about quarterly reviews deadline
+- Provided information about Petra book feedback form for team contributions
+
+***
+
 # Lodestar Standup 2025-11 (March 18, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7554
 

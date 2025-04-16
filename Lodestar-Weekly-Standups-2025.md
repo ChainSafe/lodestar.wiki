@@ -4,6 +4,123 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-15 (April 15, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7699
+
+Recording/Transcript: https://drive.google.com/drive/folders/1uvbbHIZlPYsFqRuz3N6K60A4Vt0Zj4Wi?usp=sharing
+
+## Planning/Discussions
+
+### DevNet 6 Status and Implementation
+
+DevNet 6 deployment is progressing well with the team successfully getting nodes stood up and participating in the network. Matthew reported that the three major features required for DevNet 6 are either merged and deployed or ready to merge. However, there are some remaining implementation tasks:
+
+- Hugh and Derek are working on updating validator custody implementation components, specifically:
+  - Updating peer registry to cache custody information from peers during status exchanges
+  - Updating network caches for optimized data fetching from appropriate peers
+  - Implementing ENR (Ethereum Node Record) updates when metadata changes
+
+Tuyen noted peer stability issues in DevNet 6:
+
+- Reporting low peer counts and connection failures: which is why we have hiccup issues sometimes getting out of sync and then getting back to normal.
+- He observed that about 90% of disconnections were due to errors, and many peers were being ignored due to bad scoring.
+
+Barnabas has reported that everything is going smoothly from the network perspective, despite these local peer issues[1].
+
+### PR Review Process and Workflow
+
+The team engaged in a thorough discussion about improving the PR review workflow. Matthew proposed formalizing the review request process when PRs don't get sufficient attention:
+
+- Developers should request specific reviewers through GitHub UI when PRs languish
+- This would serve as a signal that a PR needs immediate attention without requiring centralized management
+- Team members can decline reviews if they don't have the expertise or bandwidth
+
+Nico expressed concerns about formalized assignment creating pressure to prioritize others' work over current tasks. Nazar suggested it's a human factor that helps ensure teamwork and prevents PRs from hanging.
+
+The team reached consensus that:
+- The current workflow works well for most situations
+- Formal reviewer requests should be used sparingly when normal processes fail
+- Monthly PR grooming will continue to address stale PRs
+- The goal is to balance individual priorities with team needs
+
+### Pectra Fork Readiness
+
+The team discussed preparations for version 1.29 release and Pectra fork readiness:
+
+- Tuyen identified P2P issues as a potential blocker for 1.29
+- Nico mentioned work on a PR for 1.29 that needs to be merged
+- Phil assigned issue #7680 (producing block for build common block body while waiting for the builder) to Nazar
+- The team noted timing may not be critical as mainnet releases would likely happen after the current development cycle
+
+Nazar is working with NC on state diffing PRs, with a focus on breaking down the implementation into smaller, reviewable pieces.
+
+### PeerDAS CI Issues
+
+Tuyen raised concerns about failing tests and linting issues in PeerDAS.
+- Requesting team assistance to fix CI problems:
+- Need more people to help with getting CI green because it's annoying to merge PRs.
+- It doesn't require deep knowledge on PeerDAS to make this work.
+
+The team acknowledged the importance of cleaning up CI before merging to unstable, with Phil encouraging everyone to contribute to this effort to make the process smoother.
+
+### "War Mode" Testnet Invitation
+
+Matthew shared an invitation from Soispoke for the team to participate in a security-focused "war mode" testnet:
+
+- The initiative aims to simulate various attack scenarios to test network resilience
+- Monthly attacks would test different security aspects (51% attacks, finality reversion, censorship, P2P DoS, etc.)
+- The project appears to have originated from Vitalik's concern about "peacetime assumptions" in protocol design
+- Some team members expressed interest, particularly Nico who mentioned this aligns with concerns since the Bellatrix issue
+- Concerns were raised about publishing attack tools publicly, with suggestions to keep such capabilities in private forks
+
+The team agreed to explore this opportunity further, particularly after current fork priorities are addressed.
+
+## Updates
+
+**Matt:**
+- Successfully deployed to DevNet 6 with all three major features ready
+- Worked on refactoring, with first PR moving enums around and pushing branch for NEB classes
+- Developing a roadmap for code reviews and merging of refactored components
+- Identified remaining validator custody implementation needs with Derek and Hugh
+
+**Tuyen:**
+- Identified peer stability issues in DevNet 6 with low peer counts and connection failures
+- We should cherry pick noble issue from unstable to peerdas to see if it helps with networking
+- Working on implementing BLST-Z, achieving nearly 10x performance improvement in benchmarks
+- Noted concerns about stability with the new implementation that requires further testing
+- Planning to fix tests and implement reflective changes in the Bun side for BLST-Z release
+
+**NC**
+- Reviewed Tuyen's attestation packing PRs
+- Shifted focus to hierarchical state diff research
+- Studied Lighthouse implementation and reviewed Anton's hackmd notes
+- Started reviewing PRs related to state diffing
+
+**Nico**
+- Reviewed other clients' attestation packing implementations compared to Tuyen's work
+- Conducted preliminary analysis showing good results from the packing optimizations
+- Working on MEV topics and researching EPBS implementation challenges
+- Planning Ethereum guild discussions on MEV topics with potential guest speakers. Aiming for after Pectra hard fork.
+
+**Nazar**
+- Cleaned up linting and tooling-related issues
+- Researched bun implementation differences compared to NodeJS
+- Continuing work on state PRs based on NC's feedback
+- Breaking down state feature into smaller, reviewable pieces to facilitate merging
+
+**Katya**
+- Had first PR merged
+- Worked with Jim on server-side setups, restarting beacon node and setting up Grafana dashboard
+- Currently working on validator monitor with Nico's assistance
+- Launched local beacon node in testing mode (encountering hashing issues on Intel Mac that required workarounds)
+- Note that hashtree upstream in Potuz's implementation doesn't support Darwin x86.
+
+**Gajinder**
+- Reviewed PRs on PeerDAS
+- Commented on BPF4 configs and other specification-related matters
+
+***
+
 # Lodestar Standup 2025-11 (March 18, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7554
 

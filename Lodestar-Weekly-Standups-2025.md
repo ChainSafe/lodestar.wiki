@@ -4,6 +4,114 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-16 (April 22, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7706
+
+Recording/Transcript: https://drive.google.com/drive/folders/1ASUYXlWvKEzJ1VcfmYS7UOvhSTtlQors?usp=sharing
+
+## Planning/Discussions
+
+### PeerDAS DevNet 6 Stability Issues
+DevNet 6 experienced significant stability issues resulting in network failure. Multiple factors contributed to the problems:
+- Bad blocks causing forking across all clients
+- No client was able to stay synced even with itself, suggesting bugs across all implementations
+- Root cause appears to be related to incomplete validator custody implementations
+- Matthew explained that teams had to merge half-finished validator custody code when focus shifted to "getBlobsV2" and "getPayloadV5" implementation
+- Derek mentioned the initial trigger may have been EL out-of-memory issues with Reth and Geth that cascaded to Nethermind
+
+### Validator Custody Implementation Concerns
+Gajinder raised important concerns about peer custody updates:
+- Current Lodestar implementation uses static custody settings rather than dynamic ones
+- When peer custody changes dynamically, there's no established protocol for notifying other peers
+- Peers need to be informed to update their metadata when custody changes
+- The team discussed whether metadata is updated with each ping or if additional mechanisms are needed
+- This issue wasn't previously considered in the peerDAS planning discussions
+
+### getPayloadV5 Implementation Status
+The team discussed the relationship between getPayloadV5 implementation and DevNet 6 issues:
+- The PR for getPayloadV5 is ready for final approval from Gajinder
+- Gajinder clarified that in the current version, proofs from EL are discarded and replaced with self-computed proofs
+- In getPayloadV5, the proofs sent from EL will be used directly
+- This change relates to how cell proofs vs. blob proofs are handled
+
+### Testing Configuration Standards
+Nico initiated a discussion about test configuration standardization:
+- Question about which presets (mainnet vs. minimal) to use in unit and end-to-end tests
+- Nazar explained that only beacon node and state transition packages are still using mainnet preset for unit tests due to hardcoded fixtures
+- Team consensus is to prefer minimal preset for faster tests where possible
+- Noted concern that some unit tests take over a minute to run, which is excessive for developer feedback cycles
+- Nazar will open an issue to address removing mainnet preset from unit tests
+
+### Ethereum Protocol Fellowship Opportunities
+Phil noted that EPF applications are open:
+- Encouraged directing promising contributors to apply
+- Team can mentor EPF participants on Lodestar projects
+- The beacon harness has been tagged as a potential EPF project
+- Called for team members interested in mentoring to sign up and to tag any other projects of potential for EPF candidates
+
+### Pectra Fork Preparation
+The upcoming Pectra fork is scheduled for May 7th:
+- Will be early morning in North America, daytime in Europe
+- Configuration for mainnet has been triple-checked
+- Team is hoping for a smooth transition unlike some previous forks that required extensive debugging
+
+### SSZ in Beacon API
+Nico reported increased momentum for SSZ adoption in the Beacon API:
+- Prysm is now pushing for full SSZ Beacon API implementation
+- Discussion about making it mandatory in Fusaka
+- Performance concerns with hex-encoded blobs driving the need for SSZ
+- Lighthouse doesn't see JSON serialization as a significant issue
+
+## Updates
+
+**Nico:**
+- Critical vulnerability fix in consensus has been merged and is now public
+- Made improvements based on NC's ideas using a map
+- Fixed boot node issues identified by Nethermind on Chiado testnet
+- Reviewed Electra-related PRs
+- Participated in SSZ Beacon API discussions with other client teams
+
+**NC:**
+- Completed review of all state PRs, awaiting Nazar's feedback implementation
+- Opened Blob parameter only fork work PR, discovered common unhandled corner cases with Derek's parallel work
+- Updated weak subjectivity calculation for Electra
+- Reported on FOCIL breakout meeting where Prysm and Lodestar are successfully interacting, while Teku continues having issues with incorrect root calculations
+
+**Katya:**
+- Completed validator monitor implementation (now merged)
+- Working on validator monitor metrics and checks
+- Investigating issues with ParaD monitor running locally
+- Implemented validator activity metrics for active exits, consolidations, and withdrawals
+- Applied script for Grafana dashboard updates but facing version compatibility issues
+- Working on state transition metrics
+- Plans to collaborate with Derek on pure DAS metrics[1]
+
+**Tuyen:**
+- Tested multi-functions implementation - all working except randomness due to WASM callback issue
+- Continued work on pubkey index map implementation, using implementation from existing Zig code
+- Fixed issue with handling zero block returns
+- Fixed metric issue by tracking group index instead of group column index
+- Working on additional metrics for range syncing
+
+**Nazar:**
+- Working on parallelizing block processing
+- Current implementation processes block body attributes sequentially
+- Opened PR with necessary refactoring to split implementation into smaller parallelizable functions
+- Will address feedback on state diff PR based on NC's review
+
+**Derek:**
+- Planning to focus on testing this week
+- Will combine writing tests with running DevNets to identify any unusual behaviors
+
+**Gajinder**
+- Reviewing PeerDAS PRs as requested by team members
+- Investigating new exit mechanism proposed by Mike Neuter
+
+### Other Updates
+- Phil noted the peerDAS branch is now running on Hoodi testnet and visible in Grafana under "nextfork" group for metric collection
+
+***
+
 # Lodestar Standup 2025-15 (April 15, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7699
 

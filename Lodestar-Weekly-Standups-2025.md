@@ -4,6 +4,110 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-17 (April 29, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7739
+
+Recording/Transcript: https://drive.google.com/drive/folders/1YYXA-M-7aeaZeFxLvmju2EGTsRZ_axjN?usp=sharing
+
+## Planning/Discussions
+
+### PeerDAS Development Status and DevNet Readiness
+
+- Lodestar team is "in the middle of the pack" with PeerDAS implementation and ready for the next devnet-7. 
+- All necessary PRs have been merged, with a few more open from Derek and Hugh. 
+- The team has been conducting extensive testing with Kurtosis to ensure everything works smoothly.
+- Standby for another list of remaining items from Derek relating to PeerDAS work. Will be available on Discord as needed but ramping down contributions.
+
+A significant technical challenge discussed was column syncing, which Derek described as deceptively complex despite being just "a sentence in the spec." The team identified several implementation challenges:
+
+- Managing peer prioritization when syncing columns
+- Handling scenarios where specific columns aren't available from peers
+- Decision points around whether to block syncing or allow blocks to run ahead without data columns
+
+The team also discussed issues observed in DevNet-6:
+- Validator custody operations ran "wild" with fluctuating custody group counts. 
+- When nodes fell behind, they couldn't catch up because "nobody knew who had what columns anymore".
+
+### Refactoring Goals for Berlin Interop
+
+The team discussed two major goals to accomplish before the Berlin interop in June:
+
+1. Complete the refactoring of DA (Data Availability) modeling to make it more conceptually clear and easier to work with
+2. Get the PeerDAS branch merged into unstable
+
+- Matthew reported progress on the first piece of the refactor code structure, having gone through three different versions before settling on the right approach. He's currently working on block synchronization components including "by range," "by route," and "unknown block input sync".
+- Phil emphasized the importance of improving visibility into their own codebase to better identify problems during the interop. The team agreed that having PeerDAS merged into unstable before the interop would significantly improve their ability to iterate quickly without having to switch between branches. 
+- We should also target unstable for further Fulu related implementations as soon as we can get PeerDAS branch merged into unstable (after mainnet Pectra fork and stability).
+Cayman noted that while the timeline is tight, both goals are achievable and would greatly benefit their workflow during the interop.
+
+### Gnosis Node Testing Strategy
+
+- The team discussed setting up Gnosis nodes to gain performance insights, particularly around handling shorter slot times. 
+- Nico emphasized that running Gnosis nodes in their test infrastructure would provide valuable data on how different slot timing affects Lodestar implementation
+
+The team discussed potential approaches:
+- Running a basic node without subscribe all subnets
+- Potentially running validators (requiring GNO tokens at approximately 130 USD per validator)
+- Reaching out to the Gnosis Foundation to potentially delegate validators without requiring token ownership
+- We will run a `gnosis` group of servers that will collect data on our performance on the Gnosis network with and without subscribe all subnets.
+
+### Test Infrastructure Improvements
+
+Nazar reported investigating flaky end-to-end tests that have been causing issues. The team debated whether to fix, delete, or modify these tests:
+
+1. Nazar noted that while flaky, the tests cover important edge cases that verify specific error conditions crucial to network request flow
+2. Nico observed that the tests appear to fail due to timing/race conditions, particularly when CI runners are under load
+
+Several potential solutions were discussed:
+- Moving expensive/flaky tests to nightly cron jobs
+- Using beefier CI runners
+- Implementing self-hosted runners to eliminate GitHub runner-specific issues
+- Identifying specific configuration mismatches causing connection refusal errors
+
+Matt suggested the possibility that some issues might be related to how GitHub builds runners, potentially causing cross-VM interference.
+
+Nazar will continue investigating and we can conduct experiments with different hardware if we feel it is a cause of the issue.
+
+### Validator Genesis State Root Verification
+
+Mercy (external contributor) brought up work on validating Genesis state roots across different networks. The team discussed the value of embedding state roots in the client:
+
+1. Nico explained that currently we "yolo download the state from GitHub" without validation, and having Genesis state routes baked into the client would improve verification
+2. The team debated extending this approach to weak subjectivity checkpoints, with g11tech suggesting that regular releases could include updated checkpoints as a value-add
+3. Concerns were raised about baking in checkpoints potentially undermining the community consensus aspect of weak subjectivity, with Nico noting "the point of weak subjectivity is that it should be rough community consensus around the right chain, not controlled by five teams"
+
+## Updates
+
+**Cayman**
+- Completed work on the Zig SSZ implementation, passing all spec tests with promising benchmark results
+- Ready to merge the refactored branch to the main branch
+- Next step is creating codegen to expose the library to Bun via a NAPI-compatible interface
+- Made progress on libP2P-quic implementation but encountered segfaults requiring further investigation
+
+**Nazar**
+- Worked on parallelizing block processing and production to improve performance
+- Implemented processing steps for generating common block body and builder/engine block body in parallel
+- Received and addressed feedback from Tuyen on the implementation
+- Currently investigating flaky tests focusing on connection issues in the libp2p layer
+
+**Nico**
+- Completed cleanup work after the Electra release
+- Removed produce block v2 APIs to simplify the codebase
+- Investigated performance issues reported by Luca on Gnosis, identified high CPU usage in "aggregate with randomness" operations
+- Reviewing and merging various PRs
+
+**Katya**
+- State transition implementation merged with a follow-up issue identified for later work
+- Currently working on validator monitor metrics implementation
+- Approved for attendance at protocol.berlin
+
+**Derek & Hugh (Base Contributors)**
+- Continuing testing of PeerDAS implementation this week
+- Will create comprehensive documentation of remaining work needed for PeerDAS
+- Transitioning off the Lodestar project but will remain available via Discord
+
+***
+
 # Lodestar Standup 2025-16 (April 22, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7706
 

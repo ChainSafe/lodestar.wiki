@@ -4,6 +4,134 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-18 (May 6, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7778
+
+Recording/Transcript: https://drive.google.com/drive/folders/1dW0nBmlAO_Wt_gBemSnQbajgtvhhUrjQ?usp=sharing
+
+## Planning/Discussions
+
+### Pectra Fork Final Preparations
+- Team confirmed all Pectra-related preparations are complete
+- Pectra fork is scheduled to occur in approximately 20 hours
+- Phil acknowledged all mainnet preparations have been handled by the infrastructure team
+
+### Release Planning
+- Team agreed to target a release before merging PeerDAS changes
+- Aiming to cut RC on May 9th (Friday) with a potential v1.30 release on May 13th
+- Cayman emphasized the importance of maintaining the regular release cadence
+- Proposer boost feature was deprioritized over concerns about its implementation:
+  - Nico noted it's a significant change despite small PR size as it "triggers a lot of code"
+  - The implementation might not be correct based on current reviews
+- Discussion on potentially including async aggregate and snappy changes:
+  - Nico shared metrics from Gnosis nodes showing promising improvements
+  - Metrics show improved event loop lag performance, especially important for 5-second slot times
+  - Team will review additional metrics before deciding
+
+### Testing Strategy
+- Discussed integration of Kurtosis tests alongside current sim tests
+- Team agreed to maintain current sim tests as lightweight sanity checks for PR validation
+- Will implement more comprehensive Kurtosis tests to run nightly rather than on every PR
+- Focus on basic functionality rather than extensive assertions to prevent test instability
+- Naval shared examples from Ref team's approach of running tests every 12 hours
+- Nazar mentioned fixing e2e leaky tests (PRs #7762 and #7780)
+
+### Simple-serialize.com Extraction
+- Team confirmed agreement to extract simple-serialize.com from the main repository
+- Nazar received confirmation to preserve git history during the extraction process
+- Plan is to add an extra remote to the new repo and push the master branch
+- Team acknowledged the website needs improvement, but extraction will increase exposure to front-end developers
+
+### Unit Tests Preset Configuration
+- Discussion about whether to use minimal or mainnet preset for unit tests
+- Nico investigated and found minimal performance difference between presets for unit tests
+- Team agreed to use mainnet preset for unit tests as it's easier to reason about (32 slots vs. 8 slots)
+- Will continue using minimal preset for sim/e2e tests where the performance improvement is significant
+- Some tests that are more end-to-end in nature will be refactored and moved accordingly
+
+### Women in Ethereum Protocol (WiEP) Feedback Discussion
+- Ekaterina requested feedback on WiEP contributors
+- Nico provided feedback that contributors are enthusiastic but face technical knowledge barriers
+- Suggestions for improvement:
+  - Prepare easier "good first issues" that are additive rather than refactoring
+  - Create fresh issues rather than using old ones
+  - Potentially create onboarding materials specific to Lodestar structure
+  - Consider recordings explaining the repository structure
+
+## Updates
+
+**Matthew**
+PeerDAS & DevNet Updates 
+- Made progress on block input refactoring PRs
+- Blob code changes are being merged into unstable branch
+- Work on range and gossip syncing mechanisms progressing
+- Performance testing planned for next week once changes are merged
+- DevNet 7 being planned for this week after Pectra fork
+- Sunnyside network crashed and stopped syncing, team working on identifying the issue
+- Bug likely related to validator custody changes and column retrieval from database
+
+**Tuyen**
+State Transition in Zig 
+- Made progress on state transition utilities in Zig
+- Identified performance issues with SHA256 implementation:
+  - Shuffling is 20% slower compared to Rust implementation
+  - Committee indices computation is 40% slower
+- Fixed build issues in the hash tree implementation
+- Added unit tests and benchmarks
+- Expects to release the beta version within the week
+- Plans to start integration with Bun branch next week
+
+**Derek** 
+PeerDAS Updates
+- Available to help with DevNet 7 branch
+- Temporarily reassigned to work on general testing of the network
+- Will focus on improving stability and Kurtosis tooling
+- Working on identifying syncing issues across clients
+- May help with ProbeLabs testing to verify clients are properly custodying advertised data
+
+**Katya**
+Validator & Beacon Node Metrics
+- Updated beacon node for Petra using quickstart
+- Working on moving validator monitor metrics
+- Planning to implement Tuyen's validator metrics after current PRs are merged
+- Received guidance on what to monitor during Petra fork (blocks, attestations, justification, finalization)
+
+**Gajinder**
+getBlobsv2 Metrics
+- Shared metrics discussion from recent call
+- Reported 60-70% hit rate for getBlobs v2, validating the team's observations
+- Analysis showed that in 30% of failed cases, typically one blob was missing
+- Block blob propagation metrics show improvement:
+  - Previous: 700ms for six blobs at 95th percentile
+  - Current: approximately 200ms with aggressive pull strategies
+- Working on spec PR to improve get data column sidecar API
+- Engaged in discussions about edge cases for dynamic validator custody updates
+
+**NC**
+Proposal Boost Rework
+- Reviewing proposal boost rework implementation
+- Nico noted importance of first determining theoretical FCU call patterns before implementation
+- Attended FOCIL breakout session which presented a solution for delay execution coexisting with FOCIL
+- This could potentially allow both EIPs to go into Glamsterdam
+
+**Chiemierie**
+- Chiemerie confirmed he'll look into Kurtosis setup
+
+**Glenn**
+- Glenn introduced himself as taking over communications
+- Mentioned upcoming community update next week and plans for internal newsletters
+
+**Cayman**
+- Working on data availability refactoring and Zig build tools
+
+**Nazar**
+- Merged two PRs related to binary improvements, with two more coming this week
+
+**Nico**
+- Nico: Merged various PRs and added tests for "staring" functionality
+
+***
+
 # Lodestar Standup 2025-17 (April 29, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7739
 

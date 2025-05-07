@@ -33,7 +33,15 @@ Recording/Transcript: https://drive.google.com/drive/folders/1dW0nBmlAO_Wt_gBemS
 - Team agreed to maintain current sim tests as lightweight sanity checks for PR validation
 - Will implement more comprehensive Kurtosis tests to run nightly rather than on every PR
 - Focus on basic functionality rather than extensive assertions to prevent test instability
-- Naval shared examples from Ref team's approach of running tests every 12 hours
+- NC shared examples from [Reth team's approach of running tests every 12 hours](https://github.com/paradigmxyz/reth/blob/41a2d0f005a4580bfbbf44f988f6011faa5cb9c8/.github/workflows/kurtosis.yml#L2)
+- How much do we want to assert for every PR and nightly?
+  - A simple sanity check: Can the chain progress? It should at least progress and finalize.
+  - Maybe consider the top 3 assertions and use those?
+  - One request that was made from NC was for sim test assertions with execution requests (calling, sending and checking deposit transactions) 
+- There is some value in the current sim tests though, like how we found out Lighthouse deprecated mplex.
+- Sim tests: Should be interop related tests. Can we peer with Lighthouse? Can we work with mixed clients? Can we interop with Geth/Nethermind?
+- Kurtosis tests: Nightly cron job run with more assertions.
+- We may have self-hosted runners we should look into specifically for purposes like this.
 - Nazar mentioned fixing e2e leaky tests (PRs #7762 and #7780)
 
 ### Simple-serialize.com Extraction

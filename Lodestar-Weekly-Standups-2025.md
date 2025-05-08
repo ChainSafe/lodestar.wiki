@@ -58,7 +58,7 @@ Recording/Transcript: https://drive.google.com/drive/folders/1dW0nBmlAO_Wt_gBemS
 - Some tests that are more end-to-end in nature will be refactored and moved accordingly
 
 ### Women in Ethereum Protocol (WiEP) Feedback Discussion
-- Ekaterina requested feedback on WiEP contributors
+- Katya requested feedback on WiEP contributors
 - Nico provided feedback that contributors are enthusiastic but face technical knowledge barriers
 - Suggestions for improvement:
   - Prepare easier "good first issues" that are additive rather than refactoring

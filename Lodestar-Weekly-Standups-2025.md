@@ -4,6 +4,134 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-19 (May 13, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7807
+
+Recording/Transcript: https://drive.google.com/drive/folders/1YF_GCA4aFp037AIr_aYUax4Ljtc0LoMD?usp=sharing
+
+## Planning/Discussions
+
+### PeerDAS Integration
+- Matthew reported that PeerDAS DevNet7 is running smoothly with all monitored nodes performing well along with moving keys over to our local validators
+- Cayman's PR for PeerDAS has been merged, with Matthew working on a follow-up PR that will be pushed shortly
+- Team expects PeerDAS integration into the unstable branch within approximately two weeks
+- Integration work is being done incrementally with most components being merged directly to unstable as the refactoring progresses
+
+### Version 1.30.0 Release Review
+- The team performed an initial review of version 1.30 with no major issues detected
+- Nico identified one broken VM host panel issue, but this is unrelated to core functionality and will be fixed separately
+- Team noted that post-Pectra performance metrics show Lodestar performing better than before, while the network average has actually declined
+- Performance improvement appears to be related to optimized attestation handling, placing Lodestar in a favorable position compared to other clients
+
+### Blockprint Infrastructure
+- Chiemerie is setting up Blockprint for both the Execution Layer (EL) and Consensus Layer (CL)
+- The team discussed using the Blockprint's Blockdreamer for triggering block production, which Nico confirmed had been recently updated (within 10 hours) to add Electra support
+- Plan is to extract and trigger the build process to send blocks to the SigP Blockgauge instance rather than setting up a separate block print instance
+- Team decided to implement a prudent strategy regarding Electric Eel (Eleel) integration: start without it and implement only if block production degradation is observed
+- Concerns were raised about potential performance with blocks every 12 seconds, which may require Eleel faster block creation capabilities
+
+### Block Production Parallelization
+- Nazar and Nico presented different approaches to parallelizing block production steps
+- Two competing strategies are being considered: a minimal approach versus more extensive refactoring
+  - Nazar believes refactoring is needed due to the code's complexity
+  - Nico is concerned about introducing regressions. 
+  - Matthew also agreed that refactoring is a good idea but echoed concerns about the complexity and suggested a long testing period for any changes
+- Team acknowledged that the current block production code path is complex with up to 6-8 levels of indentation, making it difficult to read, understand, and debug
+- Matthew suggested that any refactoring should be thoroughly tested over an extended period (up to a month) to ensure no regressions occur under various network conditions
+- Cayman proposed using Blockdreamer to test block production every slot for comprehensive validation
+- Discussion will continue asynchronously in a dedicated Discord thread to determine the optimal approach
+
+### Proposer Boost Implementation
+- Team discussed how the proposed booster should work according to specification requirements
+- Technical conversation centered around ForkchoiceUpdate (FCU) call timing and suppression strategies
+- NC and Nico agreed on when to issue and suppress FCU calls, particularly regarding previous slot and T0 behaviors
+- Team considered Lighthouse's approach of issuing another FCU call 500 milliseconds before the slot
+- The discussion continued around ensuring the EL (Execution Layer) does not reorg due to multiple FCU calls. 
+- Tuyen suggested issuing two FCU calls with different payload IDs, but NC believed the EL would ignore the second call 
+- Nico clarified that the EL can be told to prepare a payload for the parent and later for the weak block without causing a reorg
+
+### CI/CD Infrastructure Improvements
+- NC opened a draft PR implementing Kurtosis CI nightly tests, which currently run in approximately 18 minutes
+- Additional test suites from external sources are available but not yet integrated, including Pectra, maxEB, and consolidation tests
+- Team decided to schedule the automated CI action at midnight UTC to minimize disruption to development workflows
+- Infrastructure will be adjusted if timing becomes problematic for team members across different time zones
+
+### Grafana Dashboard Access
+- Chiemerie acknowledged Cayman's request about sharing dashboards publicly
+- Work is underway to provide public access to Grafana dashboards before the week ends
+- Team discussed the feature availability on both self-hosted and cloud instance
+
+## Updates
+
+**Matthew**
+- Successfully maintaining PeerDAS DevNet7 with all monitoring showing positive results
+- Rebased and fixed issues in a PR that will be pushed within hours
+- Preparing additional PR with components already broken out from previous work
+
+**Nico**
+- Investigated approaches for block refactoring parallelization, focusing on understanding constraints before proceeding with implementation
+- Reviewed the proposer boost topic specification and implementation details
+- Noticed that Lodestar's performance improved post-Pectra while the overall network performance declined
+- Observed issues with Geth during reorgs when trying to incorporate multiple FCU calls
+- Working on various PR reviews
+
+**Nazar**
+- Working on integrating Bun-related unit tests into the Lodestar repository to track working and broken components
+- Developing a PR related to state diffing that will be opened soon
+- Advocating for refactoring complex block production code paths to reduce technical debt
+- Created simplified code snippets to help team members evaluate different parallelization approaches
+
+**NC**
+- Working on proposer boost reorg architecture implementation details
+- Set up Kurtosis CI integration with basic tests completing in approximately 18 minutes
+- Planning to add additional test suites for Pectra, max EB, and consolidation from available resources
+- Reached consensus with Nico on FCU call timing strategies for proposed booster implementation
+- Preparing to configure the CI workflow to run at midnight UTC
+
+**Tuyen**
+- Completed work on building for State Transition util with Bun integration
+- Developed a tool to handle publishing Bun libraries for different platforms
+- Working on implementing top-level await functionality based on Cayman's feedback
+- Migrated BLST-Z version to Zig 0.14
+- Fixed merge issue for PeerDAS
+- Identified performance issue with validating messages in PeerDAS taking approximately 30 seconds to execute
+
+**Katya**
+- Set up mainnet beacon node for testing and monitoring
+- Facing configuration challenges with Grafana when attempting to run both Hoodi and mainnet nodes simultaneously
+- Completed validator monitor metrics reorg
+- Discussing options with Nico for either adding network labels to Prometheus config or running separate Prometheus/Grafana instances
+- Planning to use Ansible for validator metrics configuration
+
+**Cayman**
+- Successfully merged core data structures for the data availability and block input refactors with Matthew's help
+- Creating tooling to support Zig projects with platform-specific library builds similar to the NAPI-RS approach
+- Starting work on persistent Merkle tree implementation for SSZ-zig
+- Developing proof infrastructure to differentiate Lodestar from other clients
+- Supporting Tuyen with Bun integration work
+- Highlighted Bun's advantages including built-in S3 client capabilities and better tooling
+
+**Chiemerie**
+- Setting up both Execution Layer and Consensus Layer for Blockprint
+- Researching options for Electric Eel implementation
+- Working on providing public access to shared Grafana dashboards
+
+**Mercy (External Contributor)**
+- Working on optimizing node traversal by combining get-all-nodes functionality into a single traversal method
+- Seeking guidance on implementation approach based on team feedback
+
+The meeting concluded with a final note to have Tuyen and Cayman review metrics for the upcoming release, and Tuyen highlighting a significant performance issue with message validation in PeerDAS that requires attention.
+
+### Action Items
+- Matthew to complete and push PeerDAS-related PRs
+- Team to review 13.0 release metrics before final approval
+- Chiemerie to implement public access to Grafana dashboards
+- Further discussion needed on block production parallelization approach
+- Matthew to investigate performance issue with PeerDAS message validation
+- Cayman to provide reviews for Matthew's upcoming PRs when ready
+
+***
+
 # Lodestar Standup 2025-18 (May 6, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7778
 

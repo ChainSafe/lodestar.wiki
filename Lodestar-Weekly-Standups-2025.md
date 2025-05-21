@@ -4,6 +4,103 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-20 (May 20, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7833
+
+Recording/Transcript: https://drive.google.com/drive/folders/11K-YGskKUk-V_wzX0HT-jst6eII5eaLz?usp=sharing
+
+## Planning/Discussions
+
+**Fusaka Progress & Berlin Interop Readiness**
+- The team is focused on completing Fusaka-related goals ahead of the Berlin interop event.
+- Key goals include:
+  - Completing the refactoring of the DA (Data Availability) module.
+  - Merging the `peerDAS` branch into `unstable`. Progress is ongoing; most PR comments have been addressed, with unit testing and final reviews underway. Some unit tests are being added to the `byRoot` and `byRange` routes. Cayman is assisting with reviews.
+  - Performance degradation has been observed in the `peerDAS` branch, but this will be addressed after functional code is merged and stabilized.
+  - There is discussion on whether merging to `unstable` before interop is necessary. The main concern is spec test downloads, but recent improvements mean download speed is no longer a bottleneck. The consensus is to ensure the code is in a merge-ready state, even if not merged, to minimize risk during Berlin.
+  - NC will reuse the `peerDAS` branch for Fusaka-Devnet-0, and we will cherry-pick commits such as BPO fork as necessary.
+
+**DevNet and Gossip Score Issues**
+- Tuyen noted low gossip scores on DevNet, [particularly for p7 where there are a lot of broken `IWANT` promises](https://github.com/ChainSafe/lodestar/issues/7849) due to slow responsiveness and not related to main thread.
+- There are ongoing efforts to update to the latest consensus spec tests, though some new test runners and processing logic require more sophisticated updates to pass.
+
+**EF Security "Trillion Dollar Initiative" Feedback**
+- The EF Security team is soliciting feedback from client teams on improving Ethereum security, including user experience (UX) concerns.
+- Team members highlighted persistent wallet UX issues:
+  - Lack of transparency in what users are signing, particularly with complex contract interactions and account abstraction.
+  - Even advanced hardware wallets often resort to blind signing for contracts, which is a security risk.
+  - The idea of a "debug transaction" RPC endpoint was discussed, allowing users or wallets to simulate transactions and see their effects before signing. Existing tools and UIs (like MetaMask) already simulate transactions, but trust in the UI remains a concern.
+- The team acknowledged that while simulation tools exist, reliance on UI can still be a vector for attacks (e.g., Safe wallet incident), and more robust, protocol-level solutions may be needed.
+
+**Lido Min-Bid and APR Discussion**
+- The team revisited the use of the `min-bid` parameter in Lido node operations, noting that changing network conditions (e.g., more local blocks, lower MEV) have made the current value potentially outdated.
+- It was observed that the team's APR is about 0.3% lower than top operators, despite similar effectiveness, likely due to the min-bid setting.
+- There is interest in collecting more data (e.g., from rated.network and Lido's reporting) to inform whether the min-bid should be adjusted for better network alignment and operator competitiveness.
+- The difference between builder and local block values has increased, raising questions about the current selection logic and whether it is still optimal.
+
+**P2P Config/Fork Handling and BPO Forks**
+- Ongoing discussions about how to handle configuration mismatches and fork awareness in the P2P protocol, especially as BPO (blob per block parameterization) and future forks proliferate.
+- Gajinder proposed an EIP to canonicalize and Merkle-ize the active configuration, allowing handshake-based config verification between peers, reducing the risk of accidental peering across incompatible forks.
+- There is some skepticism about feasibility for the Fulu fork, but consensus that long-term, protocol-level config verification is needed for network health and security.
+
+**Testnet Gas Limit Increases**
+- Phil checked with the team about increasing gas limits on the Hoodi testnet to 60M, noting no issues so far and alignment with Sepolia's current settings.
+
+**Sync Aggregate Issue**
+- Nico raised a concern about [mainnet blocks with zero sync aggregates](https://github.com/ChainSafe/lodestar/issues/7299), an unexpected situation possibly introduced by recent changes (e.g., Pectra). The team agreed to open a thread for further investigation.
+
+## Updates
+
+**Cayman**
+- Completed major work on the SSZ-zig library's persistent Merkle tree, achieving 5–15x performance improvements in tree navigation.
+- Ready to merge a large refactor PR; will shift focus to block input refactor to help accelerate progress.
+- Released[ `bun-ffi` utility library v1.0](https://github.com/ChainSafe/bun-ffi-z), enabling faster and more efficient use of native modules with Bun.
+
+**Tuyen**
+- Worked on Bun bindings with Cayman; only upgrade Bun FFI to the correct release version remains before merging and releasing.
+- Preparing to integrate into the `peerDAS` branch; merged unstable into peerDAS, with the PR ready and green.
+- Fixed an issue with PeerDAS [long job wait time](https://github.com/ChainSafe/lodestar/pull/7848) due to `isProcessingCurrentSlotBlock`. Context can be found here: https://github.com/ChainSafe/lodestar/issues/7847#issuecomment-2893179748
+-  Gossip score in PeerDAS is low, that's why we're not acccepting messages from some peers, should be resolved before the interop.
+- We don't run the merkle spec test in peerDAS. Discovered when trying to merge unstable in to peerDAS.
+- When we get the merkle proof, we fail it - might be an issue in SSZ but not sure why because it's been stable for a while.
+- Missing new `networking` spec tests in peerDAS: https://github.com/ChainSafe/lodestar/issues/7839
+
+**Matthew**
+- Progressed on Fusaka PRs, with unit tests and reviews ongoing.
+- Accidentally squash-merged a branch intended for regular merge; will revert and re-merge as required.
+- Continues to target merging into unstable before Berlin.
+
+**Nico**
+- Reviewed Barnabás's blob schedule work; branch is ready pending review and interop considerations with other clients.
+- Plans to resume work on block parallelization after DevNet zero is ready.
+- Discussed the need for improved fork/config handling in P2P.
+
+**NC**
+- Worked on BPO PR, tested with Barnabás's config, and followed BPO P2P discussions.
+- Updated Deneb attestation code and error messages, merged related PRs.
+- Fixed rewards API pre-state calculation.
+- Kurtosis CI test PR merged and running smoothly.
+- Reorg proposal PR will now include both refactor and fix, as little refactoring was needed.
+
+**Gajinder**
+- Opened a PR for consensus spec optimization, specifically around data sidecar byRoot request/response.
+- Provided feedback on Justin's KZG crypto crate.
+- Participated in BPO fork discussions, advocating for handshake-based config verification.
+- May draft an EIP to formalize Merkle-ized config for peer handshakes with Nico.
+
+**Katya**
+- Completed validator monitor refactor; follow-up PRs are open and approved.
+- Set up Ansible and resolved Python version/server storage issues.
+- Cleaned up server images and restored validator operations.
+- Working on pure dust metrics and a Kurtosis dashboard; validator activity metrics PR is ready for review.
+
+**Nazar**
+- Investigated Bun vs. NodeJS runtime discrepancies (e.g., MessageChannel differences) impacting tooling.
+- Developing polyfills to bridge compatibility gaps.
+- JSR publishing PR for SSZ packages pending Cayman's review; differential states PR reviewed by Matthew, awaiting further feedback.
+
+***
+
 # Lodestar Standup 2025-19 (May 13, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7807
 

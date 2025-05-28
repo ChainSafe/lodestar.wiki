@@ -4,6 +4,121 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-21 (May 27, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7851
+
+Recording/Transcript: https://drive.google.com/drive/folders/17k_ReeYL9JjGBZ84t7eRimaMHaT9Y3ht?usp=sharing
+
+## Planning/Discussions
+
+### Ethereum Foundation Collaboration and Administrative Items
+
+Phil initiated discussions about coordinating an Ethereum guild meeting with Toni from the Ethereum Foundation to discuss Lodestar's Lido validators and their impact on the network. 
+- Meeting is tentatively scheduled for June 3rd
+- The team also discussed the Ethereum Season of Internships program, with Phil clarifying that they can host interns and EPF fellows as long as they work on different projects, contingent on team bandwidth and establishing minimum qualifications for engineering proficiency.
+- The team evaluated implementing a CI workflow for nightly spec test vectors, which would track unstable test vectors that may frequently fail. 
+-Despite concerns about notification management and frequent failures, the consensus was to proceed with the implementation if the team finds it useful for development purposes.
+
+### Mainnet Attestation Performance Investigation
+
+- A significant discussion focused on sporadic attestation performance issues identified by Sam at ETH Panda Ops following the Pectra upgrade. 
+- Analysis of validator indexes revealed that Lodestar nodes are experiencing inconsistent attestation inclusions, with some blocks showing only 40% participation in attestation zero while sync aggregates maintain 99% participation. 
+- This represents a critical mainnet performance issue that appears sporadic rather than systematic.
+- Nico confirmed that individual validator performance remains excellent, with his validators achieving top 1% effectiveness ratings. 
+- The problem specifically relates to attestation packing during block production, where attestations from the previous slot are being omitted inconsistently. 
+- The team identified the need to implement comprehensive metrics dashboards to analyze:
+  - block production timing
+  - parent block processing
+  - potential correlation with network conditions
+  - reorgs
+
+### PeerDAS Performance Optimization
+
+- Matthew and Tuyen provided detailed analysis of performance bottlenecks identified through [Sunnyside Labs testing](https://testinprod.notion.site/Sunnyside-Devnet-Updates-05-20-1f88fc57f5468034a397d29017942763). 
+- Key optimization opportunities include:
+  - batching KZG commitments, which could save approximately 160 milliseconds per operation
+  - implementing signature verification caching to avoid redundant BLS verifications for identical block headers and signatures.
+- The team discussed CPU usage concerns, particularly related to subscribing to all 128 subnets instead of the standard 8 for normal nodes. - Tuyen [identified message ID inconsistencies](https://github.com/ChainSafe/lodestar/issues/7879) in gossip sub implementation that may be contributing to low peer scores and reduced mesh participation. 
+- The team acknowledged that while `fusaka-devnet-0` is functioning, performance optimizations are critical for mainnet readiness.
+
+### Berlin Interop Preparation
+- Work allocation for Berlin interop was discussed, with three main focus areas identified: 
+  - performance tuning and networking issue resolution, 
+  - PeerDAS implementation completion and testing
+  - comprehensive unit testing of the new block input system. 
+- The team emphasized the need for better preparation compared to previous Electra work
+
+### SSZ Library AVX Crash Resolution Strategy
+
+- A critical discussion addressed the [AVX instruction crash](https://github.com/ChainSafe/ssz/pull/487) affecting users without AVX support in their processors. 
+- Matthew presented two potential solutions: 
+  - a short-term fix using CPU detection in the application layer with the existing `nan` library (which breaks Bun and Deno compatibility), 
+  - a longer-term solution implementing CPU detection in the Rust binding layer using napi-rs.
+
+- Cayman advocated for the Rust-based solution to maintain cross-runtime compatibility, while Matthew emphasized the urgency of addressing user crashes before the Berlin interop. 
+- The team reached consensus to implement Matthew's temporary fix for the upcoming release candidate hotfix, with plans to develop the proper Rust-based solution post-interop. 
+- This decision prioritizes immediate user experience while acknowledging technical debt.
+
+### Release Planning and Timeline Coordination
+
+- With team members traveling to Berlin and potential participation in subsequent events, the window for release management becomes constrained. 
+- The consensus was to cut a hotfix 1.30.1 release candidate addressing the AVX crash issue, as this represents a critical user-facing problem that has caused users to switch to alternative clients.
+- Phil emphasized that without specific planning, the next release opportunity may not occur until after the Berlin interop period, making the current release candidate crucial for addressing known issues before the team's availability becomes limited.
+
+## Updates
+
+**Matthew**
+
+- Matthew reported significant progress on cache PR implementation, incorporating feedback from Cayman and Tuyen with comprehensive unit testing additions. 
+- He completed unit testing for the block input system, discovering and fixing minor bugs in the process. 
+- Range code unit testing is substantially complete with only minor remaining work.
+- His investigation into the AVX crash issue in SSZ resulted in a working CPU detection solution, though it introduces compatibility issues with Bun and Deno runtimes. 
+- He researched native C library alternatives and identified suitable options for long-term implementation. 
+- Matthew emphasized the need to balance immediate user needs against technical debt considerations for the upcoming release.
+
+**Tuyen**
+
+- Tuyen focused extensively on networking investigation for PeerDAS, discovering message ID inconsistencies in gossip sub implementation when connecting to different client types. 
+- His analysis revealed that the publish function in gossip sub was not updating the message tracer, for which he submitted a PR. 
+- He also identified duplicate message sending to peers and opened a PR to address sync contribution and proof metrics.
+- His attempt to merge v1.30.0 into the Bun branch encountered significant issues with high CPU usage and frequent disconnections, despite previous successful testing. 
+- Given the focus required for PeerDAS optimization before interop, he decided to deprioritize Bun development in favor of mainnet performance issues.
+
+**Nico**
+
+- Nico completed work on blob schedule functionality and addressed debugging issues raised by Barnabas, determining that reported problems were primarily on the external side rather than Lodestar implementation. 
+- He identified an orphan block issue on the PeerDAS branch where block imports were occurring 11-12 seconds into the next slot, suggesting potential problems with the unknown block handling or peer discovery mechanisms.
+- His priorities for the current week include investigating the attestation packing issue and potentially implementing his minimal approach for parallel block processing refactoring. 
+- However, he emphasized that bug fixes must take precedence over major refactoring efforts until critical issues are resolved.
+
+**NC**
+
+- NC completed the proposal boost rearchitecture PR and addressed review feedback from Nico. 
+- He [opened an issue with the Attestant go-eth2 client](https://github.com/attestantio/go-eth2-client/issues/230) regarding blob schedule format support in the beacon API, which affects the nightly Kurtosis CI testing. 
+- This external dependency issue may impact other teams using similar testing infrastructure.
+- With available capacity for the current week, NC offered to contribute to either PeerDAS development or attestation-related issue investigation.
+
+**Cayman**
+
+- Cayman achieved an additional 40% performance improvement in SSZ tree navigation
+- Collaborated with Matthew on block input unit testing, specifically focusing on get block by route functionality. 
+- He worked with external teams on SSZ EIP development, planning collaboration opportunities for the Berlin interop period that may result in stable container EIP modifications.
+- His continued focus remains on block input system development and providing support where needed for the team's interop preparation efforts.
+
+**Katya**
+
+- Katya opened a PR implementing getBlobv2 metrics to enable comparison between gossip and direct blob retrieval performance.
+- She continued development of validator activity metrics with significant refactoring collaboration with Nico. 
+- Her work on the Grafana dashboard script addressed testing issues that were subsequently merged.
+- Volunteered to assist with performance investigation despite limited experience with specific metrics and monitoring, demonstrating willingness to learn debugging processes through shadowing experienced team members.
+
+**Gajinder**
+
+- Gajinder worked on optimizations for data column sidecar requests but encountered resistance from other client teams who prefer batching blocks from different DAS sources via gossip rather than maintaining column consistency. 
+- The optimization PR may be dropped pending broader client team consensus on the approach.
+
+***
+
 # Lodestar Standup 2025-20 (May 20, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7833
 

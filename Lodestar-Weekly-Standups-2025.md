@@ -50,7 +50,7 @@ Phil initiated discussions about coordinating an Ethereum guild meeting with Ton
 
 ### SSZ Library AVX Crash Resolution Strategy
 
-- A critical discussion addressed the [AVX instruction crash](https://github.com/ChainSafe/ssz/pull/487) affecting users without AVX support in their processors. 
+- A critical discussion addressed the [AVX instruction crash](https://github.com/ChainSafe/lodestar/pull/7887) affecting users without AVX support in their processors. 
 - Matthew presented two potential solutions: 
   - a short-term fix using CPU detection in the application layer with the existing `nan` library (which breaks Bun and Deno compatibility), 
   - a longer-term solution implementing CPU detection in the Rust binding layer using napi-rs.

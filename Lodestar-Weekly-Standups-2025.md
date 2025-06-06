@@ -4,6 +4,102 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-22 (June 5, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7885
+
+Recording/Transcript: https://drive.google.com/drive/folders/1ydcYmPXusmjj8PAQyqd2V-nyPqcwfEfG?usp=sharing
+
+## Planning/Discussions
+
+### Standup Schedule and Travel Plans
+
+The team discussed scheduling for the upcoming weeks due to ZuBerlin attendance.
+
+The next standup was tentatively scheduled for July 8th, with the possibility of async updates during the interim period.
+
+### Release 1.31 Planning
+
+- The team finalized preparations for release 1.31, with Nico confirming the final PR had been merged. The release strategy involves cutting from unstable, creating an RC1 for sanity testing, then shipping. 
+- The release primarily contains UX improvements with minimal functional changes that would affect core operations. 
+- Post-release, the team plans to deploy to Lido to gather additional metrics and block data.
+
+### MEV Relay Configuration Updates
+
+- Based on conversations with Toni, the team discussed removing min-bid requirements on their Lido validators and connecting to the top four relays to reduce latency. 
+- They evaluated different relay options, noting that Titan offers both filtering and non-filtering relays, with preference for non-censoring variants. 
+- For Bloxroute, they identified avoiding the regulated relay in favor of their max profit option.
+
+### Berlin Conference Session Assignments
+
+Assignment to sessions were noted and members were assigned accordingly to ensure we have coverage on all important breakout sessions. Please see internal chat for scheduling.
+
+Cayman emphasized the importance of preparation, noting that attendees should read associated documentation before sessions to contribute meaningfully rather than passively absorbing information[1].
+
+### Ethereum Foundation Reorganization Impact
+
+- The team discussed significant changes at the Ethereum Foundation, including the elimination of several teams and reorganization into three initiatives: Scaling L1, Scaling L2/Blobs, and UX. 
+- Notable eliminations included EthereumJS (despite millions of monthly downloads) and the entire Portal Network team. 
+- The team expressed surprise at these decisions, particularly given EthereumJS's usage and their previous assumptions about Portal Network integration with history expiry. 
+- This reorganization appears to shift EF focus more toward research rather than implementation and tooling.
+
+### DevNet Readiness and Technical Preparation
+
+- Nico identified several items needed for DevNet preparation, including merging unstable into PeerDAS branch to include SSZ updates, digest mismatch fixes, and blob schedule improvements to maintain spec compliance. 
+- Matthew committed to handling the merge and addressing identified conflicts. 
+- The team also discussed the need to merge proposer look-ahead functionality into unstable and subsequently port it to PeerDAS for fusaka-devnet-1.
+
+### Validator Custody and Backfill Discussion
+
+Matthew provided extensive analysis of validator custody implementation challenges. 
+- While the team has working validator custody functionality, they face significant challenges with the 18-day expiry window for DevNet participation. 
+- The primary blocker is the lack of robust backfill capabilities, which Matthew described as a "fairly substantial body of work" that is "going to be pretty bugprone". 
+- The current approach will involve enabling validator custody (available as a simple flag) but not announcing custody changes to avoid penalties during the initial period when historical data isn't fully available. 
+- Matthew noted that the existing backfill code needs substantial refactoring, recommending a clean-slate approach using current range sync methodologies rather than the complex mix of range sync and root sync currently implemented.
+
+### Gas Limit Discussion
+
+- Phil raised the topic of the proposed 60 million gas limit increase, noting discussions from the ACDT call about EF signaling support. 
+- The team confirmed this falls within CL gossip limits (which cap around 65-70 million gas before hitting 10MB block limits). 
+- They plan to monitor existing Holešky or Sepolia nodes for performance data before implementing any default changes.
+
+### Future Roadmap Planning
+
+- The team scheduled a dedicated roadmap discussion for Monday evening (17:00-18:30) during the Berlin interop period. 
+- This session will focus on technical direction decisions including the transition to Bun runtime and Zig-based library development, incorporating findings from Cayman, Tuyen, and Nazar's research into Lodestar's future architecture.
+
+## Updates
+
+**Matthew:**
+
+- Matthew reported significant progress on by-range functionality debugging, including identification and resolution of multiple bugs through unit testing. 
+- He encountered a challenging out-of-memory issue that consumed two days of debugging time, ultimately traced to fixture building processes. 
+- Despite the debugging challenges, unit testing is proceeding smoothly and the codebase appears stable. 
+- Matthew confirmed completion of the merge from unstable and readiness to proceed with additional small PRs.
+
+**Tuyen**
+
+- Tuyen reported progress on data column site guide implementation and upcoming work on subnet subscription optimization. 
+- He's working on preventing nodes from subscribing to their own subnets, with an existing PR available but blocked by current data column work. 
+- The optimization focuses on topic-based subnet maintenance to improve network efficiency.
+
+**Nico**
+
+- Nico provided updates on specification compliance gaps, identifying several areas needing attention beyond backfill capabilities. 
+= He highlighted missing attestations as potentially more critical than backfill issues. 
+- Additionally, he identified a timing issue in block building where header requests are delayed after block body construction, which could be interpreted as timing games and violates builder specifications. 
+- Nico emphasized that while backfill is the major missing component, these other specification gaps also require attention.
+
+**NC (Async)**
+- Reviewed the EIP-7917 spec. Should be ready to merge today,
+- EIP-7917 PR is up https://github.com/ChainSafe/lodestar/pull/7902 . Already implemented it, just need to spec test it
+- Barnabus is trying to test fusaka devnet-1 which is pretty much 7917+peerdas. 
+- A temporary branch is set up for him to test https://github.com/ChainSafe/lodestar/pull/7904,
+- Still need to address the proposer boost reorg fix PR.,
+- Still need to review diff archive repo PR,
+- Going to find some time later this week to update the fork digest for BPO (this is for devnet-2)
+
+***
+
 # Lodestar Standup 2025-21 (May 27, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7851
 

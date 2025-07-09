@@ -1,4 +1,4 @@
-# Welcome to Lodestar 🌟 <br/> Zig+TypeScript Implementation of the Beacon Chain
+# Welcome to Lodestar 🌟 <br/> Zig+TypeScript Implementation of the Ethereum Beacon Chain
 Lodestar is an open-source Ethereum Consensus client for the Zig and TypeScript ecosystem, maintained by ChainSafe Systems.
 
 ***

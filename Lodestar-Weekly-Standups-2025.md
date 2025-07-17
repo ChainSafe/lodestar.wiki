@@ -72,12 +72,12 @@ The team discussed the upcoming Glamsterdam hardfork headliner selection, with t
 - **Single Attestation**: Planning to work on block production flow integration
 - **Testing Status**: Working to stabilize Zig implementation for broader team collaboration[1]
 
-### Cayman
+**Cayman**
 - **QUIC Integration**: Spent several days working on QUIC with Lodestar, encountering rate limiting, garbled responses, and uninitialized data issues
 - **Zig Fork Choice**: Continuing work on Zig fork choice implementation
 - **LibP2P Upgrade**: Discussed necessity of upgrading from year-old LibP2P version due to security and maintenance concerns
 
-### Bing Hwang Tan
+**Bing**
 - **Zig Libraries**: Reviewing state transition implementation and smaller library issues
 - **Beam Chain**: Recently discovered beam chain post-quantum devnet requirements involving QUIC with Zig LibP2P
 - **Issue Resolution**: Opening issues and fixing configuration problems in SSZ and other libraries

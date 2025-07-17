@@ -14,7 +14,7 @@ Recording/Transcript: https://drive.google.com/drive/folders/1N953MUSYSTDbjBH5Wh
 ### Lodestar 1.32 Release Status
 - The team discussed the readiness of Lodestar 1.32, which has been in beta for six days. 
 - Phil confirmed the team was ready to release later that day, noting improved performance metrics from recent updates. 
-- The release includes important optimizations for block production, parallelization of block building steps, and builder/engine race improvements[[2](https://github.com/ChainSafe/lodestar/releases)].
+- The release includes important optimizations for block production, parallelization of block building steps, and builder/engine race improvements[[see release notes](https://github.com/ChainSafe/lodestar/releases)].
 
 ### Fusaka Development Progress
 - **DevNet 2 Status**: The team reported that Fusaka DevNet 2 is running fine with some debugging work ongoing. 

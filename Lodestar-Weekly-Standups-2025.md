@@ -5,7 +5,7 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 ***
 
 # Lodestar Standup 2025-24 (July 15, 2025)
-Agenda: https://github.com/ChainSafe/lodestar/discussions/7926
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8050
 
 Recording/Transcript: https://drive.google.com/drive/folders/1N953MUSYSTDbjBH5WheVfua58vxjdN8V?usp=sharing
 

@@ -4,6 +4,96 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-24 (July 15, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/7926
+
+Recording/Transcript: https://drive.google.com/drive/folders/1N953MUSYSTDbjBH5WheVfua58vxjdN8V?usp=sharing
+
+## Planning/Discussions
+
+### Lodestar 1.32 Release Status
+- The team discussed the readiness of Lodestar 1.32, which has been in beta for six days. 
+- Phil confirmed the team was ready to release later that day, noting improved performance metrics from recent updates. 
+- The release includes important optimizations for block production, parallelization of block building steps, and builder/engine race improvements[[2](https://github.com/ChainSafe/lodestar/releases)].
+
+### Fusaka Development Progress
+- **DevNet 2 Status**: The team reported that Fusaka DevNet 2 is running fine with some debugging work ongoing. 
+- Matt mentioned debugging a memory issue brought up by Barnabas and completing blacklisting work
+- Peering issues with Nimbus client peering were noted, requiring further investigation with their team[1].
+
+- **DevNet 3 Preparation**: Two key PRs remain for DevNet 3: 
+  - Nico's ENR PR (needs fork digest function updates) and the submit blinded block v2 PR (awaiting spec discussions on status codes). 
+  - The team is preparing for DevNet 3 launch expected later in July.
+
+### Glamsterdam Hardfork Headliner Discussion
+The team discussed the upcoming Glamsterdam hardfork headliner selection, with the decision scheduled for July 24, 2025. Key topics included:
+
+- **EPBS (Enshrined Proposer-Builder Separation)**: Strong consensus in the Fusaka breakout room supporting EPBS as the headliner, with FOCIL as complementary
+- **Slot Timing**: Discussion of whether to pursue 6-second slots or maintain 12-second slots with EPBS implementation
+- **PureETH Advocacy**: Cayman suggested pushing for PureETH as the execution layer headliner to complement EPBS and Fusaka
+- Timeline considerations were discussed, with the team noting that shipping Fusaka before DevConnect seems impossible, with mainnet potentially targeting March 2026.
+
+### Graphite's Diamond AI Code Review Bot Trial
+- The team discussed their trial with an AI code review bot. 
+- Initial feedback indicated that 80% of suggestions were documentation-related, which was considered noise. 
+- The team decided to configure the bot to ignore documentation issues and focus on logic errors and bugs, extending the trial for another month.
+- The team decided to also include the bot for some of the Zig libraries being worked on.
+
+## Updates
+
+**Matt**
+- **Memory Issues**: Debugged memory issues and completed memory profiling work
+- **Blacklisting Implementation**: Finished blacklisting work using peerscore delay/decay approach
+- **Backfill Research**: Spent time with Katya reviewing backfill implementations, examining Teku codebase and preparing for Lighthouse research
+- **DevNet 3 Preparation**: Noted minimal PeerDAS changes needed for DevNet 3
+- **Nimbus Issues**: Planning to investigate libp2p protocol negotiation issues specific to Nimbus client
+
+**Katya**
+- **Dashboard Updates**: Updated PeerDAS dashboard with reconstruction metrics for DevNet 3 comparison
+- **Backfill Research**: Collaborated with Matthew on backfill strategy, examining Teku and Lighthouse codebases
+- **Nimbus Engine Issues**: Identified missing responses from Nimbus on engine_getBlobsV2, requiring investigation
+- **Metrics Work**: Preparing FOCIL metrics implementation for the Fusaka group's evaluation needs
+
+**NC**
+- **DevNet 3 PRs**: Two key PRs remain - ENR PR needing fork digest updates and submit blinded block v2 PR
+- **Fusaka Support**: Confirmed EPBS + Fusaka combination is popular in breakout rooms and technically feasible
+- **FOCIL Development**: Working on FOCIL branch rebasing and preparing for spec updates
+- **SSZ Implementation**: Implementing JSON functions in Zig with bug fixes already merged
+
+**Nico**
+- **ENR PR**: Needs to update PR due to fork digest function renaming
+- **Block Production**: Working on block packing profitability testing and single attestation implementation
+- **Fusaka DevNet 2**: Debugging issues resolved, major differences now on unstable branch
+- **Performance Testing**: Conducting proposal boost profitability analysis
+
+**Tuyen**
+- **State Transition in Zig**: Achieved 90-95% port completion of TypeScript state transition to Zig
+- **PeerDAS Work**: Implemented data column subnet piece availability to unblock subscription optimizations
+- **Single Attestation**: Planning to work on block production flow integration
+- **Testing Status**: Working to stabilize Zig implementation for broader team collaboration[1]
+
+### Cayman
+- **QUIC Integration**: Spent several days working on QUIC with Lodestar, encountering rate limiting, garbled responses, and uninitialized data issues
+- **Zig Fork Choice**: Continuing work on Zig fork choice implementation
+- **LibP2P Upgrade**: Discussed necessity of upgrading from year-old LibP2P version due to security and maintenance concerns
+
+### Bing Hwang Tan
+- **Zig Libraries**: Reviewing state transition implementation and smaller library issues
+- **Beam Chain**: Recently discovered beam chain post-quantum devnet requirements involving QUIC with Zig LibP2P
+- **Issue Resolution**: Opening issues and fixing configuration problems in SSZ and other libraries
+
+### EPF Fellows Updates
+- **Grapebaba**: Working on Zig LibP2P proposal for GossipSub and QUIC, validating C API calls and preparing specification draft
+- **Nena**: Researching Lodestar's sim test framework for Kurtosis integration, preparing requirements documentation
+- **Vedant**: Exploring backfill implementations across clients, benchmarking performance, developing algorithm from scratch in coordination with Matthew and Katya
+
+### Lodestar 2.0 Development
+- **Bun Runtime**: Cayman reported challenges with LibP2P compatibility in Bun, requiring monkey patching and significant debugging
+- **State Transition**: Tuyen's Zig implementation showing strong progress despite current instability
+- **Timeline**: Estimated 3-month timeline for Lodestar 2.0 completion, potentially targeting DevConnect for major announcements
+
+***
+
 # Lodestar Standup 2025-23 (July 8, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/7926
 

@@ -4,6 +4,73 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-25 (July 22, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8068
+
+Recording/Transcript: https://drive.google.com/drive/folders/1ICiSIUrCw4rVDaz_h5O6Mq_EKEWgo-BI?usp=sharing
+
+## Planning/Discussions
+
+### PeerDAS and Column Overlap Issues
+
+- The team identified critical issues with networking performance related to PeerDAS implementation. 
+- The primary issue involves **column overlap** causing excessive requests to the same peers, resulting in rate limiting and disconnections - Matt explained that the sync struggles stem from how range sync requests (reqresps) are happening, leading to "hammering the same peers for lots of batches" because of column overlap.
+- This issue causes nodes to get downscored and disconnected from peers, requiring a cooldown period before they can reconnect and resume syncing. 
+- The same fundamental problem affects genesis sync, where nodes encounter rate limiting after approximately 1,000 slots and must wait again.
+
+- **Tuyen is actively working on implementing rate limiting solutions** to prevent constantly hitting the same peers and getting banned. 
+- The fix involves reducing the download requirement from 128 columns to 64 columns for super node configurations, though the issue affects both super nodes and regular nodes.
+
+### DevNet Status and Performance
+
+- `fusaka-devnet-2` has been stabilized and all systems are running smoothly. 
+- The network is now fully operational after resolving the peer connectivity and rate limiting issues [[2](https://ethereum-magicians.org/t/allcoredevs-execution-acde-216-july-17-2025/24770/4)][[3](https://etherworld.co/2025/07/05/fusaka-devnet-2-recast-as-bug-hunt-devnet-3-as-happy-path/)].
+- `fusaka-devnet-3` preparation is progressing well with only an update required for https://github.com/ethereum/builder-specs/pull/123.
+- Matthew noted that DevNet 3 should be smooth since it's essentially a spec freeze running the same code to ensure it passes all BPO forks without problems. 
+- The team expects DevNet 3 to launch soon, with three PRs remaining to be merged before launch 
+
+### Proposer Reorg
+
+- Merged feature into unstable branch: https://github.com/ChainSafe/lodestar/pull/7810
+- Testing can be done in Kurtosis with artificial block delays to see if it is properly reorging weak heads, then we can determine whether to enable it by default
+- Small issue found and fixed in a follow up PR: https://github.com/ChainSafe/lodestar/pull/8079
+
+### **Testing and Simulation Framework Discussion**
+
+A significant portion of the discussion centered around **Antithesis-style deterministic simulation testing**. 
+Cayman shared insights from a conversation about Tiger Beetle's development approach, which started with building a simulation framework first, then creating a database that could hook into their simulation.
+
+**Key points about deterministic simulation testing:**
+- Tiger Beetle was created by first building a simulation framework for transactions, then building a database that could integrate with their simulation
+- This approach enables deterministic testing where you can "change time" and replay scenarios exactly
+- Antithesis provides deterministic testing capabilities that have been successfully used for blockchain testing, including extensive use during the Ethereum Merge 
+- The framework acts like a "time machine" where you can recreate any problem down to the second
+
+The team expressed strong interest in exploring this approach for Lodestar, with Cayman noting it's "definitely worth looking into" as an "interesting paradigm of programming" for their new initiatives.
+
+### **Integration Strategy with Kurtosis**
+
+Nena is coordinating with Matthew on integrating **Kurtosis testing** with Lodestar's existing simulation tests. 
+
+The plan involves:
+- Understanding the differences between what Kurtosis currently covers versus Lodestar's assertion coverage
+- Determining how to bring both frameworks together effectively
+- Figuring out session management and data retrieval mechanisms (HTTP RPC vs hooks)
+
+## **Updates**
+
+- Successfully stabilized all networks with comprehensive fixes for the sync and peer management issues 
+- DevNet 2 is now fully operational with all nodes running smoothly
+- DevNet 3 is ready for deployment with the same stable codebase
+- **Blacklist PR** has gone through another round of review comments and has been addressed, with only timing considerations remaining
+- Completed work on the **rec rest PR** that was pending, moving changes from the "puras branch to unstable"
+- Making progress on the **by-root sync** implementation with updated unit tests planned for completion this week
+- Matthew confirmed that getting everything from the PeerDAS branch onto unstable is "the heart of the issue". 
+- Cayman provided excellent review comments on the by-root sync implementation
+- Matthew has started addressing these with additional unit tests planned.
+
+***
+
 # Lodestar Standup 2025-24 (July 15, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8050
 

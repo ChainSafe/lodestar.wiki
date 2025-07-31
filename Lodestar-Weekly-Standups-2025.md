@@ -4,6 +4,77 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-26 (July 29, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8081
+
+Recording/Transcript: https://drive.google.com/drive/folders/1rmMOalE_iS73jB-_roHvrEOSNOIsNfeR?usp=sharing
+
+## Planning/Discussions
+
+### Fusaka Updates
+
+- **DevNet 3 Launch Status**: DevNet 3 has successfully launched with generally minimal problems reported 
+- However, significant syncing issues have emerged as the primary concern, particularly affecting the team's super nodes
+- **Issue #8093 - Genesis Validator Handling**: The team discussed a technical issue brought up by Barnabas regarding how Genesis validators are considered as finalized state. The core problem centers around the custody group count (CGC) that only updates on finalized blocks. Nico proposed an alternative approach where CGC updates could trigger on every validator registration rather than waiting for finalized state, sparking technical debate about the proper implementation according to the Ethereum consensus specifications.
+- **Syncing Infrastructure Problems**: The most critical issue identified involves three super nodes and Erigon-2 experiencing synchronization problems. Matthew reported that the super nodes are not properly connecting to super node peers, with the root cause still under investigation. This represents a significant operational challenge that requires immediate attention.
+
+### Bun Technical Architecture Discussions
+
+- Benchmarks posted here seem to indicate much better performance with bun-ffi: https://github.com/ChainSafe/lodestar/issues/7280#issuecomment-3113254649
+- Getting Bun to work with beacon-node is a priority and we're keeping track of external blockers in this issue: https://github.com/ChainSafe/lodestar/issues/7280
+- LevelDB NAPI Binding is erroring: If you require the binding from the main thread and then you require the same binding from a worker thread, there is an error instead of resolving the module properly.
+  - The issue described in the Lodestar standup refers to a well-documented Node.js problem where native modules with NAPI bindings fail to load properly when required in worker threads. This is a common issue that affects many native Node.js modules, including the classic-level (LevelDB) database module that Lodestar uses.
+- **Classic-level Database Module Issues**: A complex technical problem was identified with the classic-level database module when used in worker thread contexts: 
+  - The classic-level module uses native C++ bindings through NAPI to interface with the LevelDB database. When a native module is loaded in the main thread and then subsequently loaded in a worker thread, Node.js can encounter several problems:
+  - "Module did not self-register" Error: This is the most common error message that appears when native modules fail to properly initialize in worker thread contexts.
+  - Context Awareness Problem: Native modules need to be "context-aware" to work properly across multiple V8 contexts (main thread vs worker threads). Many older native modules were not designed with this requirement in mind.
+  - Binding Singleton Issues: As mentioned in the transcript, there are "two pointers that need to get shared" - the native database pointer and the bindings singleton. These don't properly transfer between main and worker processes.
+  - Cayman discovered that while the module functions properly in the main process, it fails when required within worker threads. The issue appears to stem from module loading and caching mechanisms not properly handling the transition between main and worker processes.
+  - Issue posted here: https://github.com/oven-sh/bun/issues/21432
+- The technical discussion revealed that the problem involves two critical pointers that need proper sharing: the native database pointer and the bindings singleton. Multiple team members (Cayman, Matthew, Nazar) are collaborating to understand why the same bindings aren't being loaded consistently across main and child processes
+- Currently a blocker for using level. We will consider using SQLite or something else that's more stable.
+- Issue with being able to use bun types as it relies on react types as a peer dependency. 
+  - Seems like they use it for experimental types
+  - We are in favor of creating an issue and reference it into the exception list we have
+- Hashtree now has a generic C fallback: https://github.com/OffchainLabs/hashtree/pull/43/files
+  - We will clone from a commit hash
+- Migration to pnpm starting
+- Once dependency issues are complete, we will move onto runtime issues for Bun
+
+### Lodestar Zig Updates
+- Tuyen continuing with testing `process_epoch` function. Having sanity tests there continue to help catch bugs.
+- Bing continuing on the main state transition function and breaking out PR into smaller PRs.
+- Additional work was completed on QUIC bindings with Grapebaba (Kai) and connecting it with the larger zig-libp2p implementation
+- Grapebaba focused on writing the QUIC transport tests, Had issues troubleshooting this week potentially due to differences between Zig/C/C++ compilers, but upstreamed some issues with lsquic. Temporarily bypassed by forking repo.
+
+## Updates
+
+**Matthew**
+- Actively investigating super node connectivity issues in DevNet 3
+- Debugging why super nodes aren't connecting to designated peers
+- Contributing technical expertise to the classic-level worker thread problem analysis
+- Taking ownership of complex infrastructure debugging tasks
+
+**Nico**
+- Conducted research into issue #8093 regarding Genesis validator CGC handling
+- Proposed alternative technical approach for CGC updates based on validator registration events
+- Challenged existing implementation assumptions about finalized state requirements
+- Bringing fresh perspective to established technical patterns
+
+**Cayman**
+- Identified and documented specific technical issue with classic-level module in worker threads
+- Confirmed reproducible failure pattern: works in main process, fails in worker context
+- Leading investigation into module loading and caching problems
+- Providing detailed technical analysis of Node.js worker thread behaviors
+
+**Nazar**
+- Contributing technical analysis on worker thread binding issues
+- Questioning fundamental assumptions about binding consistency across processes  
+- Helping debug native database pointer sharing problems
+- Bringing systems-level expertise to complex threading issues
+
+***
+
 # Lodestar Standup 2025-25 (July 22, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8068
 

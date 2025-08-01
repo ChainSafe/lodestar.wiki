@@ -47,6 +47,55 @@ Recording/Transcript: https://drive.google.com/drive/folders/1rmMOalE_iS73jB-_ro
 - Additional work was completed on QUIC bindings with Grapebaba (Kai) and connecting it with the larger zig-libp2p implementation
 - Grapebaba focused on writing the QUIC transport tests, Had issues troubleshooting this week potentially due to differences between Zig/C/C++ compilers, but upstreamed some issues with lsquic. Temporarily bypassed by forking repo.
 
+### Backfill
+**Database and Repository Refactor:**
+- Drafted and submitted a PR for changes to the database repositories.
+- Waiting for Matthew to review this initial PR.
+- Focused on understanding and implementing updates to the SSZ types, specifically around encoding and decoding, to improve familiarity and map out next steps.
+
+**Backfill Mechanism Research:**
+- Investigated how **Prysm**'s codebase handles backfill:
+  - Noted support for **batch-based backfill**—fetching backfill data in batches of one epoch (32 slots per batch).
+  - Observed that Prysm provides **configuration flags** for backfill behavior, such as batch size and the ability to parallelize backfilling using multiple worker threads.
+  - Discovered that backfill in Prysm is still in a developmental stage and is **disabled by default**.
+
+**Comparisons with Other Clients:**
+- Began reviewing **Lighthouse** and **Teku** implementation strategies:
+  - Noted that TEKU seemingly fetches blocks iteratively (one-by-one), but indicated uncertainty and plans to confirm details.
+
+**Next Steps and Workflow:**
+- Working on a main backfill class redesign and plans to draft a PR with this new design.
+- Intends to create a walkthrough video to explain this work when ready.
+- Mentioned this week's progress was slower due to spending time learning aspects of Golang and other client codebases, but expects to realign and catch up next week.
+
+### Tuyen's Work on SingleAttestation
+
+- **Optimized Pool Scanning:** Tuyen discussed improvements in handling attestations, focusing on reducing redundant scans. After a new attestation is processed, there is typically no need to rescan already-seen attestations in the pool. This leads to a much smaller and more efficient attestation pool.
+- **Mainnet Performance:** When running a node that subscribes to subnets on mainnet, Tuyen observed effective consolidation of attestations, with 98–99% of cases reaching the expected "package" (i.e., group) size for attestations. The impact on block profitability was minimal or only slightly positive, indicating the optimization is safe and practical for production use.
+- **Future Improvements:** Tuyen mentioned that, in the future, once the proposer assignments for the next epoch are known, the node can preemptively subscribe for those proposers. This would maintain the same efficiency, further improving the attestation handling pipeline.
+- **Extensive Unit Testing:** Significant effort was devoted to building comprehensive unit tests for the new code. The last step before full completion is to confirm that a regular (non-validator) node can successfully run the implementation, produce a block, and see it included on-chain. Tuyen hopes to achieve this milestone in the near-term (possibly by slot 123).
+- **Proposal Lookahead Enhancements:** Tuyen made improvements in "proposal lookahead" by introducing a final process for epoch handling, addressing differences between epoch zero ("fu") and later epochs to make the logic more straightforward.
+- **Benchmarking NAPI vs. FFI:** Tuyen ran benchmarks comparing native code integrations (FFI vs. NAPI bindings, e.g., for hash functions). Results indicated that NAPI performance was actually worse than not using it, particularly for hash operations. Since FFI lacks async support, this highlighted a need to revisit and re-benchmark using the current module (possibly BSD).
+
+**Key Takeaways**
+- Attestation pool management is more efficient, reducing CPU/scan overhead.
+- Mainnet testing confirms practical effectiveness and negligible downside risk.
+- Additional architectural work on epoch transitions and performance benchmarking is ongoing.
+- Extensive unit tests and practical block production verification are the remaining steps before full rollout of this optimization.
+
+### Libp2p/Nimbus Request Issue and Cooloff Period
+
+**libp2p Issue (Related to Nimbus Interop)**
+- **Context:** Matthew brought up a networking problem initially highlighted by Nazar and previously discussed with Cayman. The **issue centers on Lodestar's interaction with the libp2p networking stack—specifically with the Nimbus client**.
+- **Symptoms:** The error appears during "recrest" (request) methods and manifests **primarily in communication with Nimbus**, rather than with other Ethereum consensus clients.
+- **Nature of the Problem:** The behavior is "tricky" and affects timing-sensitive methods. The root cause remains unclear, and Cayman and Matthew have both been investigating. Matthew acknowledged it's showing up across different request pathways, suggesting it's a protocol/interop bug—not isolated to a single API or message type.
+- **Status:** The issue is under active investigation, with Cayman also providing metrics/monitoring improvements to help diagnose the problem. The team intends to add further metrics to better isolate and understand the problem from the main thread's perspective.
+
+**Cooloff Period PR**
+
+- **Progress:** Matthew is also working on updating a **pull request regarding the "cooloff period" logic**, incorporating a second (or third) round of review comments from Tian.
+- **Next Steps:** He plans to push these changes shortly, with the expectation there may be another round of comments. He is committed to closing out this review cycle promptly.
+
 ## Updates
 
 **Matthew**
@@ -72,6 +121,11 @@ Recording/Transcript: https://drive.google.com/drive/folders/1rmMOalE_iS73jB-_ro
 - Questioning fundamental assumptions about binding consistency across processes  
 - Helping debug native database pointer sharing problems
 - Bringing systems-level expertise to complex threading issues
+
+**NC**
+- Completed read-through of EPBS spec and corrected inconsistencies with PRs
+- **Attestation Deadline Timing Refactor**: Noted an outstanding issue previously opened regarding the migration from the use of "intervals per slot" to "milliseconds" for attestation deadline calculations and sync committees within Lodestar. This change is significant because both the EPBS specification and ongoing "shorter time slot" network research depend on precise time-based deadlines instead of slot-based intervals.
+- Now sees this as an optimal moment to implement the change in Lodestar, with work already in progress and anticipated to be completed within a few days (noting the change itself is relatively small in scope).
 
 ***
 

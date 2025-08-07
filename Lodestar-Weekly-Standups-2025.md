@@ -4,6 +4,139 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-26 (August 5, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8101
+
+Recording/Transcript: https://drive.google.com/drive/folders/1-FFQksnh7WJvRsk5Xntpqp0YZC05BTVo?usp=sharing
+
+## Planning/Discussions
+
+### Lodestar v1.33.0 
+
+- v1.33 has been in beta for 4–5 days with no observed instabilities or regressions, including after recent networking upgrades. 
+- The team is prompted to review and flag any final concerns before release.
+- Some minor gossipsub issues regarding tracking more peers than required. Documented here: https://github.com/ChainSafe/lodestar/issues/8115
+
+### Fusaka Development Priority and Timeline Assessment  
+
+- The team discussed the **urgency of Fusaka preparation**, with Phil emphasizing that **client releases are scheduled for approximately one month from the meeting date (early September 2025)**. 
+- The discussion centered around the critical need to ensure stability before Fusaka deployment, particularly as the Ethereum ecosystem moves toward **non-finality devnets**.
+
+### PeerDAS Implementation Challenges and Merge Strategy
+
+**Matthew** provided a comprehensive overview of the major **PeerDAS (Peer Data Availability Sampling) implementation issues** currently blocking progress:
+
+**Range Sync Instability Issues**
+- **Multiple batches requested from the same peer** in sync chain causing "more than two open requests at a time" errors
+- **Rate limiting error in snappy frame** that provides wait time instructions but is being ignored by Lodestar
+- Issues stem from **PeerDAS complexity** requiring repeated requests to the same peers for column data
+- Issues with setting the **agent version** with an unexpected end of input stemming likely from the libp2p upgrade: https://github.com/ChainSafe/lodestar/issues/7916
+- Column matching bug is when we're getting an empty request back because we're requesting the wrong columns from the peer. We may not be handling empty responses correctly.
+- Backfilling is a long ways out and will take some time.
+    - Other teams may not have backfill done in time either.
+- Tuyen will help with the peer limiting and ByRoot syncing issues
+
+**Rate limiting in PeerDAS**
+- Matt explains that Cayman is correct that the primary issue isn't traditional rate limiting (requests per unit time) but rather a concurrent request limit per peer:
+  - The Ethereum P2P specification now limits peers to maximum 2 concurrent requests for protocols like "blobs by range" to any single peer
+  - Lodestar wasn't implementing this spec requirement, while other clients had already adopted it
+  - When Lodestar exceeds this limit, it violates the protocol specification
+- The second type involves actual temporal rate limiting:
+  - Peers can respond with snappy frame messages telling requesters to wait a specific duration (e.g., "do not call me back for 4.3 seconds" or "2.1 seconds")
+  - Lodestar was ignoring these rate limiting signals from peers
+  - This creates a feedback loop where ignored rate limits lead to further restrictions
+- Root Cause: Pure DAS Implementation
+  - Both issues are exacerbated by the PeerDAS feature:
+  - PeerDAS requires requesting specific data columns from peers who custody them
+  - This leads to repeated targeting of the same peers because they have the required data
+  - The result is effectively "hammering" the same subset of peers with multiple requests
+  - As Nico notes, this creates a similar situation to when syncing nodes get "banned" by peers due to excessive requests
+- Matt characterizes the current state as "fragile" - working but unstable:
+  - These rate limiting violations cause peer disconnections
+  - The peer pool shrinks as peers disconnect due to protocol violations
+  - Remaining connected peers face increased load, creating a cascading effect
+  - While not exclusively a Fulu upgrade issue, it's significantly "exacerbated on Fulu" due to the data column sampling patterns
+
+**Database Storage Architecture Decision**
+- Following **Teku and Prysm implementations**, the team adopted a design where **blob storage uses concatenated bytes sliced up rather than individual objects**. 
+- This decision was made to **address database object growth issues** that other clients experienced, though it adds implementation complexity.
+- Tuyen requests data columns for a single route stored together to have it keyed by root and index.
+- Another idea was brought up to break the database schema in Lodestar v2 necause that's how we're storing blobs - as a concatenated set of blobs by root.
+
+**Critical Merge Conflict Resolution Strategy**
+**Nico** raised concerns about the **inability to work on PeerDAS issues** until Matthew's branch merges to unstable, as **targeting unstable creates millions of merge conflicts**. The team agreed on a **multi-phase merge strategy**:
+
+1. **Complete remaining block input refactor work this week**
+2. **Perform final merge from unstable to peerDAS branch** 
+3. **Merge peerDAS branch to unstable in one comprehensive operation**
+4. **Team members should prioritize working on unstable** for final 3 weeks before Fusaka
+
+**Cayman** emphasized this approach prevents repeating **workflow mistakes from the Dencun upgrade** that caused long-term technical debt.
+
+### Action Plan
+- We should deploy PeerDAS branch to feature groups if required, otherwise the nextfork group is automatically updating its build to see any regressions on Pectra. 
+
+## Updates
+
+**Matthew:**
+- **Range sync remains fragile** but functional - "all nodes are green again, but it's a fragile green"
+- Completed **recast PR preparation** for merging, including comprehensive unit tests and moved slicing functions  
+- **Block input pipeline completely rewritten** on the feature branch
+- Outstanding issues **not related to the data availability pipeline** include:
+  - Stream reset issues introduced by **libp2p 2.0**
+  - **Rate limiting on outgoing requests** (assigned to Tuyen for Tuesday work)
+
+**Nina:**
+- **Met with Nazar** to define maintenance scope and removal of deprecated components
+- **Successfully spun up Kurtosis enclave** and exposed beacon URL from the new environment
+- **Validated responsiveness** with health checks and genesis timing retrieval
+- **Next phase**: implement new Kurtosis runner class and integrate with simulation components
+- **Focus area**: multifork validation testing
+
+**Nico**
+- Confirms stability in local beta testing, provides input on branching/merge headaches.
+- Expresses concerns about the maintainability and readiness of large feature branches not yet thoroughly reviewed or aligned with unstable.
+- Advocates committing to merge deadlines and addressing diffs early, favoring mainline integration over continued parallel development.
+
+**Nazar:**
+- Focuses on ongoing work for networking upgrades and fixes, especially issues triggered by libp2p 2.0 and multi-select handling.
+- Supports review and maintenance of simulation/test frameworks in coordination with Nina.
+
+**Bing:**
+- Working on the main state transition function PR with a structured checklist approach
+  - https://github.com/ChainSafe/state-transition-z/pull/30
+- Currently progressing through the block processing components
+- Implemented intersect values functionality in the SSZ repo as a dependency for the state transition work
+- Created additional smaller PRs in the SSZ repo to support the main implementation
+- Reviewed Nico's PR on "get through bit indices" since it's required for parts of the state transition conflict resolution
+- Coordinating with Nico on related SSZ functionality needed for the state transition implementation
+
+**Tuyen:**
+- PR to enhance the attestation pool which includes the single attestation in block production: https://github.com/ChainSafe/lodestar/pull/8076
+
+**Katya:**
+- Completed FOCIL metrics work
+- Will take issue relating to PeerDAS logs and custody group count
+- Coordinating reviews with team members to ensure quality of the metrics implementations
+
+**Nazar:**
+- Working on fixing some CI issues
+- Removed simpleserialize.com package from the monorepo
+- Working on finding issues related to the streams
+- Relevant issues:
+  - https://github.com/ChainSafe/lodestar/issues/7916
+  - https://github.com/ChainSafe/lodestar/issues/8039
+  - https://github.com/ChainSafe/lodestar/issues/8006
+  - https://github.com/libp2p/js-libp2p/issues/3210
+
+**NC: (async)**
+- Zig stuff: Implemented getTrueBitIndexes(PR) and getSingleTrueBit (PR draft)
+Casually browsing state-transition-z
+- FOCIL: Jihoon is doing a writeup on implementation difficulties of combining ePBS and focil. Gave some input over there.
+- Timing refactor: Gave some general opinion in https://github.com/ethereum/consensus-specs/pull/4476 . Generally in favour of precise cutoff times (in milliseconds) then in basis points (percentage of slot duration). Happy to be convinced otherwise
+
+***
+
 # Lodestar Standup 2025-26 (July 29, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8081
 

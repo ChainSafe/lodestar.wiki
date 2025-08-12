@@ -7,7 +7,7 @@ https://drive.google.com/drive/folders/1EpLxzKetQuMr8klth1z5ZAoZmtnUacGu?usp=sha
 ### NAPI-Z Library Progress
 
 - Cayman reported significant progress on the **napi-z library**, which is being developed to provide Zig-based native bindings similar to their existing bun-ffi-z library. 
-  - Napi-rs vs C++ napi is that you build your 
+  - Napi-rs vs C++ napi is that you build your native binding when you do your npm install versus napi-rs which publishes a separate package with a pre-built binary for each target.
 - The key advancement involves implementing platform-specific binary publishing capabilities, mirroring the approach used by napi-rs where pre-built binaries are published for each target platform rather than compiling native bindings during npm install.
 - A pull request has been opened against the hashtree-z library for testing, though it currently fails on ARM64 Mac builds due to lack of access to that platform. 
 - The library maintains a principled foundation by mapping the C library with a more user-friendly Zig interface, including wrappers for function creation and type conversion between NAPI values and Zig types.

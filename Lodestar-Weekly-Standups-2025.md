@@ -121,6 +121,13 @@ Review of **missing networking spec test runners**:
 - **Custody group validation**: Volunteered to investigate custody group announcement issues through log analysis to determine current status and resolution needs
 - **Issue verification**: Will provide analysis of whether certain GitHub issues have already been resolved through recent changes
 
+**NC:**
+- **ACD call decided to use basis points** for slot timing: https://github.com/ChainSafe/lodestar/issues/8013
+- Just need to address some CI failures.
+- This will help unblock us in future Glamsterdam implementations
+- Rebasing of FOCIL will happen on top of ePBS, then will take a look at how to implement them together.
+- New ePBS branch planned since it has changed drastically and want to retain Gajinder's work for reference.
+
 ***
 
 # Lodestar Standup 2025-26 (August 5, 2025)

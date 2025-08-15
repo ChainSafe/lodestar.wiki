@@ -4,6 +4,125 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-27 (August 12, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8132
+
+Recording/Transcript: https://drive.google.com/drive/folders/1GqdfNmwvFtdtu6UHmccvoVPUsPe6KjhK?usp=sharing
+
+## Planning/Discussions
+
+**Fulu Milestone Achievement and Continuous Development**
+
+- Team successfully completed major milestone by getting **Fulu on unstable**
+- This achievement will unblock and facilitate continuous development moving forward
+- Philip emphasized the importance of this stability for enabling further protocol implementations
+
+**Current Top Priority Items Review**
+
+Philip outlined the immediate critical priorities requiring team focus:
+
+- **Block input refactor** - Currently in progress with active PR work ongoing
+- **Stop subscribing to all column subnets** - PR available and ready to merge to unblock Sunnyside Labs partnership work
+- **Comprehensive syncing review and improvements** - Collaborative effort across multiple team members to address current syncing state holistically
+
+### Data Column Storage Architecture Discussion
+
+Detailed technical discussion around **storing each data column sidecar separately**:
+
+- Tuyen initially considered taking on this work but identified it as non-urgent priority
+- Team consensus that syncing stabilization must take precedence before this refactoring work
+- Cayman emphasized this is lower priority focused on safety and correctness rather than immediate functionality
+- Important consideration: should complete before mainnet to avoid introducing data layout that would require breaking changes later
+- Nazar expressed interest in taking this on later for better understanding of data column implementation details
+
+### Network Connectivity and Peer Management Issues
+
+Comprehensive analysis of ongoing peer disconnection patterns:
+
+- **Agent reset and status message sequences** - Nazar identified distinct patterns between inbound vs outbound connections:
+  - Inbound connections typically show agent version issues  
+  - Outbound connections show different behavior patterns, possibly related to stored peer IPs or stream opening attempts
+- **Metadata and status message timing** - Discussion of typical sequence: identify, campaign, request, then status
+- Agent reset events happen separately from the typical ping/metadata/status batch, representing different operational patterns
+
+### Custody Group Count Validation Requirements
+
+Technical discussion on **disconnecting peers that do not announce custody group count**:
+
+- Matthew noted this issue may already be resolved but requires verification
+- Tuyen emphasized need for stricter validation now that network has matured beyond early testing phase
+- Current implementation defaults to minimum custody requirement when metadata deserialization fails
+- Team agreed need to be more stringent with validation requirements as network stabilizes
+- Cayman suggested integration with existing ENR filtering mechanisms for implementation
+
+### Data Availability Window and Backfill Management
+
+Discussion on **updating earliest available slot for backfill priorities:
+
+- Matthew distinguished between two different update needs:
+  - Updating current backfill position tracking
+  - Moving data availability window back end as it closes
+- Team consensus this is lower priority since requests outside data availability window won't be responded to anyway
+- Nico raised concern about block request usage spanning longer periods (5+ months)
+- Decision that having older available slot timestamps causes no harm, with spec naturally gating inappropriate requests
+
+### Network Protocol and Sidecar Validation Performance
+
+- **Data column sidecar validation timing improvements** - Resolved performance issues by switching from synchronous C-KZG to async implementation
+- **Sunnyside Labs collaboration** - Active external team engagement with focus on providing better error handling rather than design consultation
+
+### Spec Test Coverage Gaps
+
+Review of **missing networking spec test runners**:
+
+- Nazar volunteered to investigate current gaps in test coverage
+- Cayman noted recent updates may have already addressed portions of this work
+- Nico confirmed additions to PeerDAS branch for networking test runners
+- Discussion around whether networking tests truly require Fulu-specific handling
+
+## Updates
+
+**Tuyen:**
+
+- **Long range sync stability**: Extensively tested over 10 iterations, confirmed stable operation and recommended removing from active concern list
+- **Data column validation performance**: Successfully resolved timing issues by migrating from synchronous CKG to async implementation approach
+- **Priority focus areas**: Will continue prioritizing syncing stabilization before moving to data column sidecar storage architectural improvements
+- **Cache validation issue identification**: Discovered higher priority issue involving adding columns to cache before validation step, requiring investigation
+- **Timer implementation**: Identified need to switch to timer-based approach for certain operations, will investigate this issue
+
+**Matthew:**
+
+- **Block input refactor progress**: Confirmed that current cache validation issues will be comprehensively addressed as part of broader block input refactor work
+- **Custody group count validation**: Will review previous implementation details and ensure proper defaulting behavior for peers without proper metadata
+- **Backfill vs. data availability distinction**: Clarified technical differences between updating current backfill position versus managing data availability window boundaries
+- **Architecture review**: Providing guidance on distinguishing between different types of slot availability updates
+
+**Nazar:**
+
+- **Sunnyside Labs partnership**: Actively collaborating with external team on subnet subscription issues, focusing on improved error messaging rather than design input
+- **Peer disconnection pattern investigation**: Analyzing distinct patterns in agent reset versus status message sequences, particularly differences between inbound and outbound connection handling
+- **Spec test coverage**: Will take ownership of investigating missing networking spec test runners and addressing gaps
+- **IP storage and connection behavior**: Researching how stored peer IPs relate to connection patterns and disconnection events
+
+**Cayman:**
+
+- **ENR filtering enhancement**: Identified integration opportunities for stricter custody group validation within existing peer discovery filtering mechanisms
+- **Data availability prioritization**: Reinforced importance of completing data layout architectural changes before mainnet deployment to avoid breaking changes
+- **Network protocol alignment**: Confirmed recent sync testing demonstrates improved stability across the network
+
+**Nico:**
+
+- **Networking spec test updates**: Confirmed recent additions to pas branch specifically for networking test runner capabilities
+- **Block request validation scope**: Clarified that earliest available slot validation applies to both blocks and data columns, not exclusively blob/sidecar data
+- **Testing infrastructure**: Providing context on recent improvements to test coverage and validation frameworks
+
+**Katya:**
+
+- **Custody group validation**: Volunteered to investigate custody group announcement issues through log analysis to determine current status and resolution needs
+- **Issue verification**: Will provide analysis of whether certain GitHub issues have already been resolved through recent changes
+
+***
+
 # Lodestar Standup 2025-26 (August 5, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8101
 

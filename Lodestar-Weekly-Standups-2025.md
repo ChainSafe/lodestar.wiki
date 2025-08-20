@@ -82,7 +82,7 @@ Cayman outlined three modes in Lodestar’s sync pipeline:
 
 - Nazar plans to take on the task of creating a flowchart/wire diagram of how we flow through the syncing process to make sure we have something helpful for future maintainers.
 
-### Data Availability Window Handling
+### Data Availability Window Handling for Backfill
 
 **SSZ Optional Types Discussion**
 The team discussed handling data outside the data availability window, particularly around epoch boundaries:
@@ -92,8 +92,41 @@ The team discussed handling data outside the data availability window, particula
 - Nico suggested using SSZ optional types to handle null values for unavailable data
 - Matthew requested Nico's review of the implementation approach for proper null handling
 
-**Implementation Considerations**
-The conversation revealed the complexity of managing different availability windows for different data types, with the team needing to carefully handle cases where blocks exist but associated data columns may not be available due to the shorter data availability window.
+**Data Encoding Issues**
+- The team is grappling with how to represent state for epochs that may be missing data (e.g., blobs, columns) in a way compatible with SSZ types and the database:
+  - Vedant pointed out the need to encode *absence* properly—sometimes columns or blobs for a given epoch are “null” (not present or not applicable), while other times they’re present but “false” (known to be missing).
+  - **Challenge:** SSZ types and some database systems do not natively support `null` values for labels or data types.
+  - Vedant merged feedback and is exploring tweaks; unit tests cover this logic.
+
+**Boolean, Nullable, and Array State Approaches**
+
+- **Nico** questioned whether the pipeline should bother supporting backfill for pre-Deneb or transitional periods, suggesting focus on columns alone, since pre-Fudu production readiness isn’t expected.
+- The team debated nullable vs. boolean logic:
+  - **Matthew**: Wants to distinguish between true/false states and “lack of value” (`null`/undefined) for blob/column presence, especially for epochs outside the active availability window (e.g., 4,096 epochs for columns, ~18,000 for blocks). “Nullish” for columns indicates that they’re not relevant for the epoch, while true/false indicates actively tracked/synced status.
+  - Outside the data window, epochs may simply lack any entry, and null is valid—the system doesn’t need to create or backfill for them.
+  - **Nico**: Suggested using SSZ optional types to encode nullable values for this scenario and offered help.
+
+**Database & Custody Details**
+
+- For columns, the backfill state is stored as an array of indices (indicating which columns are present for the epoch) versus a boolean for blobs (all or nothing).
+- **Custody Change Handling:** Cayman asked whether this handles changing custody correctly; Matthew confirmed that columns as arrays allow parsing based on the current custody indices at each epoch, while blobs are binary (present or absent).
+
+### Lodestar Zig Updates
+
+**SSZ and API Coverage:** 
+- The immediate goal is to fill gaps in missing APIs within the Zig SSZ implementation, fix failing spec tests, and release an initial version this month. 
+- Cayman noted that pending PRs for these APIs are not currently blocking development, as developers can use local commits or path dependencies for testing before the final merge.
+
+**BLST-Zig Integration:** 
+- The team also needs to fix and merge the BLST-Z branch, particularly targeting Tuyen’s fixed state transition work. 
+- Once compiled and stable, a 0.1 release version will be published to support further development and integration.
+
+**State Transition Unit Tests:** 
+- Bing reported that the Zig unit tests for process block/state transition are mostly implemented—sanity checks have validated compilation and structural correctness. 
+- The focus now shifts to making the codebase reviewable; merged fixes across multiple branches have left the code fragmented, so refactoring and aggregation are needed before thorough team review.
+
+**Spec Test Compliance:** 
+- After merging and unit testing, the next milestone is to ensure the Zig implementation passes all relevant consensus spec tests.
 
 ## Updates
 
@@ -118,6 +151,21 @@ The conversation revealed the complexity of managing different availability wind
 **Nazar**
 - Available to assist with TypeScript type definitions and data column input types
 - Standing by to provide technical support for complex typing challenges in the refactoring effort
+- Request for review: [Optimize the leaf node creation](https://github.com/ChainSafe/ssz/pull/499) for persistent Merkle trees, improving performance during packing of values.
+  - Merging and releasing this PR will produce a new version of the persistent Merkle tree package that includes required dependency updates for Bun. This is necessary for Lodestar’s migration from Node.js constructs to Bun.
+
+**Vedant (EPF - Backfill)** 
+- **Vedant** described completing the backfill pipeline for Prysm, including [posting a diagram for review](https://excalidraw.com/#json=l3JXNuP1HrEu7XkOG96ZX,PToyNL-aPpq0Vrg4wUVUtg) and iterating on feedback regarding storing epoch backfill state in the codebase. 
+- The backfill pipeline logic tracks and stores historical data availability for blobs and columns, critical for reconstructing state when historical chain segments are missing or incomplete.
+- Vedant implemented unit tests for the backfill state logic and [contributed proposals for this feature in the EPF repository](https://github.com/eth-protocol-fellows/cohort-six/pull/305).
+
+**Nena (EPF - Kurtosis)**
+- Nena is working on switching the current simulation runner over to use Kurtosis, with a focus on integrating Kurtosis into the main simulation and test files.
+- The goal is to have assertions (for node state, merge states, etc.) use data from Kurtosis-based runs instead of the legacy runner, ensuring that inputs and verification logic remain consistent.
+- The transition involves reverse engineering how node pairing and helper functions work under Kurtosis, and methodically testing each change in a stepwise, incremental fashion.
+- Because the codebase’s simulation and testing setup is intricate, Nena is taking care to validate each step and solution as the migration progresses.
+- Nazar has prepared a dedicated implementation branch for this migration, and Nena will begin pushing code and opening PRs there for team review once ready.
+- This steady, validated migration is expected to eventually enable more robust and flexible simulation and test assertions powered by Kurtosis.
 
 ***
 

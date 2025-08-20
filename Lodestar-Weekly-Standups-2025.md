@@ -167,6 +167,13 @@ The team discussed handling data outside the data availability window, particula
 - Nazar has prepared a dedicated implementation branch for this migration, and Nena will begin pushing code and opening PRs there for team review once ready.
 - This steady, validated migration is expected to eventually enable more robust and flexible simulation and test assertions powered by Kurtosis.
 
+**Kai/Grapebaba (EPF - zig-libp2p)**
+- Kai opened three pull requests for review:
+  1. **Gossip Sub Message Cache Implementation:** This introduces a caching layer for gossip sub messages, likely aimed at optimizing message deduplication and reducing redundant network traffic.
+  2. **Net Address Migration:** Replaces standard net address fields with multi-address format, which is more flexible and compatible with modern libp2p networking stacks.
+  3. **Gossip Sub Message Generation for Buff Code:** Adds generation logic for gossip sub messages within the buffer/code context, possibly automating or improving message serialization/encoding for network transmission.
+- This week, Kai focused on **gossip peer stream management** and **peer membership**, which involves refining how peer connections and group memberships are tracked and managed at the P2P layer, improving overall network robustness and handling of peer lists for message propagation and sync integrity.
+
 ***
 
 # Lodestar Standup 2025-28 (August 12, 2025)

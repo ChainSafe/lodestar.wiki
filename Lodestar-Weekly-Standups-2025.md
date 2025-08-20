@@ -4,7 +4,124 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
-# Lodestar Standup 2025-27 (August 12, 2025)
+# Lodestar Standup 2025-29 (August 19, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8214
+
+Recording/Transcript: https://drive.google.com/drive/folders/1cs6WjvBi-N5pzF7kVocDM7OWiSMbyTxn?usp=sharing
+
+## Planning/Discussions
+
+### Block Input Refactoring Progress
+
+- Matthew provided a comprehensive update on the ongoing block input refactoring initiative, emphasizing the primary goal of merging the existing block input data types while maintaining current behavior. 
+- The refactoring has revealed several optimization opportunities that the team has consciously chosen to defer to maintain project scope:
+
+**Range Sync Improvements Identified**
+- Current implementation discards entire batches of data when any error occurs (including simple network terminations)
+  - For range sync, a single error (e.g., socket termination due to network instability) on any batch caused the whole batch to be discarded, and a full re-polling effort would ensue.
+- With updated tools, it’s possible to salvage the valid parts of batch downloads and merge them with subsequent sync attempts, reducing wasted work and network churn.
+- Despite the technical allure, this change is intentionally not part of the present refactor to prevent “feature creep”—the drive is to stabilize data types and maintain functional parity.
+
+**Unknown Block (byRoot) Sync Enhancements**  
+- Similar opportunities exist for improving the byRoot heads sync mechanism
+- Team decided to back out some exploratory work that was expanding beyond the intended scope
+- Matthew noted the importance of avoiding "pulling on threads" that lead to feature creep.
+- The minimum-diff approach is preferred — merge core changes, identify what breaks, and defer broader fixes.
+
+**Testing and Validation Strategy**
+- Only three files remain before build completeness
+- The primary focus for this week involves extensive unit testing and debugging to ensure no behavioral regressions are introduced. 
+- The team lacks comprehensive unit tests and integration tests for the current implementation, making this migration particularly challenging from a validation perspective.
+  - Immediate priority is deep unit testing and robust error-driven debugging to unearth regressions.
+  - The lack of historic unit/integration tests makes validation a top risk, especially as behavior changes may be subtle.
+- Tuyen noted missing end-to-end tests, particularly for post-Deneb features like unknown blocking with blobs. 
+  - Plans to develop new scenarios and improve end-to-end coverage to catch functional issues early
+
+**Next Steps and Timelines**
+- Cayman has worked in tandem with Matthew to rapidly address migration and testing blockers, contributing deep architectural feedback and hands-on validation.
+- The rest of the team (including Nazar and Nico) offered support in typing, data column refactoring, and reviewing as soon as the core work is build-ready.
+- Matthew clarified the refactor is isolated to a handful of files, making drastic rewrites unlikely, but significant architectural decisions around data structures and sync modes remain. 
+- Changing how columns are handled transforms the overall sync paradigm — a challenge Lighthouse is also grappling with. 
+- The refactor is scoped to take “a few weeks at most,” aiming for a pragmatic, minimum-viable sync for Fulu and further improvements incrementally, especially with tight timelines for the next release cycle. 
+- He expects a testable branch before Fulu mainnet, with integration and parallel branching for range and forward root sync.
+- Cayman agreed that a robust sync implementation is a short-term priority and not a great long-term solution. 
+- Revisiting sync now is crucial, even if it could have been part of earlier DA restructuring.
+- Nico asked if reviews could start; Matthew confirmed only three files remain. 
+  - Cayman indicated that while gossip handlers, process pipelines, and APIs are ready to review, core sync files (especially source sync) should be left for later. 
+  - Range sync components should be avoided during review until completion
+  - Event handling has been shifted from network- to chain-level boundaries for clarity, and is also ready for review. 
+  - Nazar offered to assist with TypeScript/data column types
+- Network events have been relocated from network boundary to chain events, reflecting their actual scope
+
+### Syncing Strategy
+https://github.com/ChainSafe/lodestar/issues/8225
+
+**Current Modes & Deficiencies**
+
+Cayman outlined three modes in Lodestar’s sync pipeline:
+- **Finalized Range Sync**: Works reliably; no major issues.
+- **Unfinalized Range Sync**: Shares logic with finalized but is fundamentally flawed for unfinalized states. 
+  - The problem is a *race condition*: after fetching a peer’s status (head/root/slot), the peer’s head can quickly advance before a range-request is issued, leading to inconsistent or mixed chain data, especially if grouping peers for parallel fetches. 
+  - This unpredictability makes the sync error-prone in dynamic head contexts, and this class of problems is detailed in Issue #8225.
+- **Unknown Block Sync**: Originally designed to “walk back” unknown blocks to attach to a known chain (using parent-by-parent traversal), but expanded over time to also handle blob and column fetching for missing data. 
+  - This coupling causes memory pressure (OOM risk) if syncing long unfinalized branches, as all data must be cached in memory before reaching a known checkpoint. 
+  - This makes the approach unscalable for large backward syncs or during periods of high chain “unfinality”.
+
+**Proposed Solution & Architectural Improvements**
+
+- **Decouple Data Download from Backward Sync**: Matthew and Cayman discussed a new strategy: Use only block headers—rather than full block data, blobs, columns, etc. — when traversing backwards to connect unknown blocks to the canonical chain. Once the header path is established (the “scaffold”), only then begin downloading bodies, blobs, and columns. This reduces memory pressure, as headers are lightweight and allow tracking “infinity” unfinalized depth without OOM risks.
+- **Forward Sync by Root**: Once the header chain is determined, forward sync leverages “by root” instead of “by slot” or “by range”, so all data is directly linked and integrity-checked via hashes. This minimizes ambiguity and peering complexity; you precisely ask for what you need from each peer, rather than hoping their view matches yours when running bulk range syncs.
+- **Unknown Block Sync Only Handles Headers**: By refocusing unknown block sync on just headers, it sidesteps the complexity of also tracking unavailable blobs/columns, and avoids complicated peer-balancing schemes required when data types have heterogeneous availability. Peer balancing complexities are relegated to forward (by-root) syncs, which are more deterministic.
+
+**Dynamic Scenarios & Future Opportunities**
+
+- **Healthy Network Behavior**: In normal operation, most missing data (blobs/columns) can be handled via single-slot or “micro” forward syncs once the relevant block header/root is seen, minimizing the need for complex backward traversal.
+- **Corner Cases**: If a block or slot is missed entirely, unknown block sync activates to walk back headers one-by-one, then triggers the normal forward (by-root) sync sequence.
+- **Integrity & Recursion Handling Simplified**: Decoupling headers and bodies allows synchronous verification by hash/root at each step, greatly reducing the risk of out-of-sync state and recursive download/processing complications.
+- **Documentation & Maintainability**: Matthew stressed that drawing clear flow diagrams will help internalize the sync process and prevent the “bolt-on blobs” anti-pattern seen in past ad-hoc expansions. This architectural clarity will also inform planned rewrites in Zig and porting elsewhere.
+
+- Nazar plans to take on the task of creating a flowchart/wire diagram of how we flow through the syncing process to make sure we have something helpful for future maintainers.
+
+### Data Availability Window Handling
+
+**SSZ Optional Types Discussion**
+The team discussed handling data outside the data availability window, particularly around epoch boundaries:
+
+- Data availability window: 4,096 epochs for data columns
+- Block availability: 8,192 blocks (approximately 18,000 epochs)
+- Nico suggested using SSZ optional types to handle null values for unavailable data
+- Matthew requested Nico's review of the implementation approach for proper null handling
+
+**Implementation Considerations**
+The conversation revealed the complexity of managing different availability windows for different data types, with the team needing to carefully handle cases where blocks exist but associated data columns may not be available due to the shorter data availability window.
+
+## Updates
+
+**Matthew**
+- Made significant progress on block input refactoring with most components near completion
+- Successfully moved network events to chain events boundary for better architectural alignment
+- Focused on maintaining behavioral consistency while consolidating data types
+- Collaborating closely with Cayman on debugging and implementation challenges
+- Targeting completion of buildable state within the next day or two
+
+**Cayman** 
+- Providing substantial support on the block input refactor through collaborative debugging
+- Identified critical race condition in unfalized range sync architecture
+- Helping with process pipeline and API component reviews
+- Contributing to architectural decisions around sync strategy improvements
+
+**Nico**
+- Available to provide guidance on SSZ optional types implementation
+- Offering technical review of data availability window handling approach
+- Ready to contribute insights on null value management for epoch boundary cases
+
+**Nazar**
+- Available to assist with TypeScript type definitions and data column input types
+- Standing by to provide technical support for complex typing challenges in the refactoring effort
+
+***
+
+# Lodestar Standup 2025-28 (August 12, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8132
 
 Recording/Transcript: https://drive.google.com/drive/folders/1GqdfNmwvFtdtu6UHmccvoVPUsPe6KjhK?usp=sharing
@@ -130,7 +247,7 @@ Review of **missing networking spec test runners**:
 
 ***
 
-# Lodestar Standup 2025-26 (August 5, 2025)
+# Lodestar Standup 2025-27 (August 5, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8101
 
 Recording/Transcript: https://drive.google.com/drive/folders/1-FFQksnh7WJvRsk5Xntpqp0YZC05BTVo?usp=sharing

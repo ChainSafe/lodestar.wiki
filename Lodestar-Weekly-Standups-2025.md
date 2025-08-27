@@ -4,6 +4,184 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-30 (August 26, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8236
+
+Recording/Transcript: https://drive.google.com/drive/folders/1Sim5_GD672keTOJy_ronO80Tugb_Wbhz?usp=sharing
+
+## Planning/Discussions
+
+### DevNet 3 Status and Performance Issues
+
+The team discussed the critical state of DevNet 3, which is experiencing network-wide instability. While appearing to be a general network issue, the team identified several client-specific problems that need addressing:
+
+**Performance Issues Identified:**
+- https://github.com/ChainSafe/lodestar/issues/8269
+  - Block processing is taking nearly 4 seconds on Fusaka DevNet 3 for supernodes, which is severely impacting performance
+- https://github.com/ChainSafe/lodestar/issues/8260
+  - Data column sidecar verification is taking excessive time, as identified by Sunnyside Labs. 
+  - Metric added here to track errors: https://github.com/ChainSafe/lodestar/pull/8259
+- https://github.com/ChainSafe/lodestar/issues/8271
+  - The `getBlocksV2` endpoint is introducing significant garbage collection overhead that may be causing additional performance issues
+- https://github.com/ChainSafe/lodestar/issues/8270
+  - Network processor inefficiencies are contributing to slower response times
+  - Higher wait time of jobs, especially with beacon_attestation, indicating poor network performance: 
+
+**Sync-Related Problems:**
+- https://github.com/ChainSafe/lodestar/issues/8263
+  - Intermittent sync failures where nodes start syncing then stop unexpectedly
+- https://github.com/ChainSafe/lodestar/issues/8239  
+  - Unknown block queue fills up and kicks out blocks when new ones arrive, causing sync bugs
+- https://github.com/ChainSafe/lodestar/issues/8278
+  - Column mismatch errors causing the client to repeatedly request data from the same peers providing bad data
+- Issues exist in both range sync and block-by-root/blobs-by-root implementations
+
+**Network Timeline Constraints:**
+- DevNet 5 is scheduled for September 3rd and will likely still use the unstable branch unless otherwise specified
+- Optimistic timeline shows DevNet 5 completion by September 10th, Holesky and Sepolia releases for September 15th, and Holesky fork on September 22nd
+- Team expressed concerns about this aggressive timeline given current stability issues
+- The team acknowledged that Teku is the only client currently maintaining stable sync on the network, indicating other implementations need significant work.
+- Though timelines are tight, Lodestar functions on a stable Fusaka devnet with potential loss of validator effectiveness. 
+
+### Sync Architecture Refactoring Discussion
+
+The team engaged in extensive discussion about the approach to fixing the fundamental sync issues:
+https://github.com/ChainSafe/lodestar/issues/8225
+
+**Philosophy on Implementation:**
+- Cayman emphasized avoiding rushed implementations that create technical debt, advocating for "doing it right" rather than fast
+- The team agreed not to commit to specific timelines for mainnet readiness, instead focusing on proper architecture
+- Decision to approach sync problems from first principles: understanding what sync means, what data needs tracking, and what algorithms are most appropriate
+
+**Collaboration Strategy:**  
+- Matthew reached out to the Teku team to understand their successful sync implementation
+- Plan to have conversations with Teku developers to learn about their algorithms and approach
+- Goal is not to copy their code verbatim but understand their problem-solving methodology
+
+**Development Approach:**
+- Extensive refactoring of sync code is ongoing, with Matthew working on unit testing and getting CI to pass
+- The refactored code is building and has been deployed to a feature branch for initial testing
+- Testing on DevNet 3 will be limited due to network instability, so additional Kurtosis testing may be necessary
+
+### Performance Optimization Research  
+
+Tuyen identified several potential optimization areas for the block processing bottleneck:
+
+**Memory Allocation Issues:**
+- Hypothesis that inefficient Unit8Array allocation is contributing to the 4-second block processing time
+- Proposed solution: allocate large buffers upfront and deserialize into sub-fields rather than multiple small allocations
+- Discussion about memory management across worker boundaries, particularly for KZG library calls
+- Plan to implement array buffer reuse strategies for processing multiple slots
+
+**Threading Concerns:**
+- Clarification that `getBlocksV2` runs on the main thread, making it a potential bottleneck
+- Discussion about the cost implications of garbage collection pressure on the main thread
+- Investigation into whether cell processing can be optimized to use shared memory buffers
+
+### Timeline and Fork Discussion
+
+The team reviewed the aggressive Fusaka timeline and expressed reservations:
+
+**September Timeline Concerns:**
+- DevNet 4 launching September 3rd using current unstable branch
+- DevNet 5 completion targeted for September 10th  
+- Holesky fork scheduled for September 22nd (less than a month away)
+- Team consensus that timeline may be too optimistic given current stability issues
+
+**Readiness Assessment:**
+- Cayman noted that while sync issues are concerning, mainnet performance might be acceptable since it won't include the stress testing scenarios that break DevNets
+- Matthew agreed that mainnet deployment might work despite DevNet issues, as Teku demonstrates client capability
+- Team acknowledged they might not be the only client struggling with DevNet conditions
+
+### Lodestar-Bun Architecture
+- Cayman opened new lodestar-bun repository as proof of concept for centralized Bun wrapper approach
+- Architectural shift from individual Zig library wrappers to consolidated Bun wrapper library
+- Rationale: separating Zig module concerns from Bun-specific binding concerns improves code quality
+- Allows Zig modules to focus on best practices without Bun-specific constraints
+- Currently exposing hashtree and persistent Merkle tree with testing framework
+- Planning to add more SSZ types and experiment with access patterns and interfaces
+- Considering Lodestar-specific optimizations like pre-allocated memory buffers for gossip data
+- Team discussed configurability vs. Lodestar-specific optimizations, decided to experiment with approach
+
+### Peer Count Increase Testing
+- Tested increased peer count limits starting from Lighthouse's approach
+- Results show minimal performance regression even at 300 peers  
+- Bandwidth impact measured at only 3 MB/s increase (from 16 to 19 MB/s)
+- Findings align with Lighthouse's reported results
+- Recommendation to proceed with peer count increase for Holesky deployment
+- May simplify peer selection logic as additional benefit
+
+### End-to-End Test Improvements  
+- Tuyen implemented end-to-end tests supporting current fork (Fulu) and next fork (Electra) transitions
+- Found significant debugging value in fork transition testing
+- Discovered network finalization issues related to missing data column setup
+- Recommends migrating sim tests to start from current fork rather than Phase 0 for efficiency
+- Emphasizes importance of maintaining updated test infrastructure before each fork deployment
+- Plans to make fork transition testing mandatory for future development cycles
+
+## Updates
+
+**Tuyen**
+- Identified performance bottlenecks with block processing taking nearly 4 seconds
+- Discovered issues with `getBlocksV2` causing excessive GC pressure
+- Found network processor inefficiencies affecting overall performance
+- Plans to investigate memory allocation optimization strategies tomorrow
+- Identified attestation wait times of 1.5 seconds as problematic
+- Limited time available for Zig work due to performance issue investigations
+- Coordinating with Bing on branch management strategy
+
+**Matthew**
+- Made significant progress on sync architecture refactoring
+- Currently working on unit testing for the new sync implementation
+- Deployed refactored code to feature branch, reports it's building successfully  
+- Focused on getting check types working and CI passing for existing unit tests
+- Reached out to Teku team for collaboration on sync strategies
+- Working on final files needed for complete type checking
+
+**Cayman**
+- Deployed the new sync code to a feature group for testing
+- Emphasized importance of proper architectural approach over rushed fixes
+- Advocating for first-principles thinking about sync implementation
+- Supports reaching out to other teams for collaborative problem-solving
+
+**Nina (EPF - Kurtosis)**
+- Continued work on migration from Kurtosis endpoints to current Lodestar endpoints
+- Processing service discovery and API construction adaptations
+- Estimates approximately two more weeks to complete the migration work
+
+**Rahul  (EPF - Era Files)**
+- Completed the era file reading PR and awaiting review
+- Working on the era file writing implementation  
+- Added tests using era files from Nimbus mainnet for validation
+- Considering whether to include writing functionality in the same PR or separate it
+
+**Kai (EPF - zig-libp2p)**
+- Opened PR for QUIC transport certificate signature verification and remote peer ID extraction
+- Encountered issues with TLS certificate access during handshake callbacks
+- Implemented workaround using thread-local variables instead of C++ libp2p patches
+- Working on multi-threading tests to ensure stability
+- Opened draft PR for gossip sub stream management and peer membership  
+- Created PR for disc v5 library replacing SECP256K1 algorithm to match other clients
+- Fixed minor bugs in the disc v5 repository
+
+**Nazar**
+- Resolved discussion about peer response handling when data column sidecars are unavailable
+- Decision made to skip missing data rather than respond with resource unavailable
+- Experimenting with running Lodestar on Bun in clean virtual machine without NodeJS
+- Discovering new edge cases and errors specific to Bun runtime environment
+- Resolved CPU features package compatibility issues
+- Currently addressing data store layer issues that rely on Node-specific APIs
+- Working toward cross-runtime compatibility solutions
+
+**Bing**
+- Continuing API updates and first-principles review of TypeScript port to Zig
+- Collaborating with Cayman on architectural decisions for proper Zig module design
+- Working on opaque type implementations as discussed in architectural reviews
+- Coordinating with Tuyen on unified branch strategy for easier collaboration and review
+- Planning mega review approach once branch consolidation is complete
+
+***
+
 # Lodestar Standup 2025-29 (August 19, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8214
 

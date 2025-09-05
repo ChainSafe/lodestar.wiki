@@ -1,3 +1,147 @@
+# Lodestar Zig Roadmap Discussions #3  (Setepmber 4, 2025)
+Recording/Transcript: https://drive.google.com/drive/folders/1tvfb4o3VDl0zwH1cPEXhBd2yaGDnqx_U?usp=drive_link
+
+The third Lodestar Zig roadmap discussion on September 4, 2025, focused on architectural and coding standards decisions for the ongoing transition from JavaScript/TypeScript to Zig implementation of the Ethereum consensus client. The discussion centered on adopting Tiger Style programming principles, managing technical debt, and establishing development workflows for core libraries.
+
+## Topics
+
+### Tiger Style Programming Philosophy
+
+The team extensively discussed adopting **Tiger Style**, [a programming philosophy inspired by TigerBeetle](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md) that emphasizes three core principles:
+
+- **Safety**: Writing code that works in all situations with predictable control flow and bounded system resources
+- **Performance**: Using resources efficiently through early design considerations and data-oriented approaches  
+- **Developer Experience**: Creating maintainable, readable code through clear naming, logical organization, and consistent practices
+
+Key Tiger Style principles discussed include:
+
+- **Simple and explicit control flow** to avoid complexity and unpredictable execution
+- **Fixed limits on all operations** including loops, queues, and data structures to prevent infinite loops and resource exhaustion
+- **Extensive use of assertions** for pre-conditions, post-conditions, and invariants
+- **Static memory allocation** to avoid unpredictable runtime behavior
+- **Zero technical debt policy** to maintain long-term productivity
+
+### Data-Oriented Programming Approach
+
+Bing introduced concepts from **data-oriented programming (DOP)**, which focuses on data transformations rather than object-oriented design. The discussion highlighted:
+
+- **Data plane vs. control plane separation**: Lower-level performance-oriented operations on data with higher-level control logic feeding data to operators
+- **Elimination of object-oriented patterns**: Moving away from getter/setter methods and encapsulation toward explicit data transformation functions
+- **Performance benefits**: Better CPU cache utilization and clearer understanding of actual problem domains through data-focused design
+
+Cayman noted that [data-oriented design programming](https://www.youtube.com/watch?v=IroPQ150F6c) provided "the first glimpse of something that could take me to the next level" as a programmer, indicating its potential for advancing the team's technical capabilities. 
+
+## Current Implementation Status
+
+### State Transition Implementation
+Bing reported that the **state transition Z** implementation is nearly complete:
+- Code compiles successfully with unit tests for individual process block components
+- Ready for review and integration into Tuyen's branch within 3-4 days to one week
+- Focus on merging working code rather than perfect code to unblock parallel development
+
+### Specification Test Framework
+NC is implementing the **spec test framework**, starting with operations spec tests as the smallest unit rather than full state transition tests. The approach leverages existing code patterns from the SSC Z repository for directory traversal, file parsing, and snappy-encoded SSZ payload handling.
+
+### Tree View Library Status  
+Tuyen Nguyen identified **tree view** (Merkle tree implementation) as requiring additional testing and bug fixes before production use. Cayman emphasized the need for correctness in error cases to support advanced features like saving Merkle node pools to disk for faster startup.
+
+### BLST-Z Library Integration Strategy
+
+The team discussed the **BLST-Z library** integration approach[4]:
+
+#### Current State
+- BLST-Z exists as a Zig wrapper for the supranational/blst library
+- Bing had previously opened a PR to add bindings directly to BLST-Z
+- Missing comprehensive BLS spec test coverage
+
+#### Proposed Architecture
+Cayman advocated for centralizing all bindings in the **Lodestar bun** repository rather than embedding them in individual libraries:
+- Keep BLST-Z as a pure Zig library without binding-specific code
+- Build bindings layer separately in the Lodestar bun repository
+- Focus on an "Ethereum BLST-Z library" rather than supporting all BLS variants (e.g., min_sig may not be necessary)
+
+Bing committed to reviewing and advancing the BLST-Z library after completing the state transition work.
+
+### Binding Layer Performance and Architecture
+
+#### Performance Benchmarking Methodology
+The team discussed their approach to benchmarking binding layer performance:
+
+- **Microbenchmarks**: Comparing individual operations between JavaScript and Zig implementations via bun bindings
+- **Real-world testing**: Using ChainSafe benchmark library to measure actual performance differences
+- **Avoiding synthetic data**: Only using real data from sources, never simulating representative data
+
+Current methodology involves:
+1. Building Zig dynamic library
+2. JavaScript code consuming and re-exporting functions
+3. Benchmark library measuring both new bun-based and existing JavaScript implementations
+4. Comparing operations like hash tree root calculation and SSZ deserialization
+
+### Bun Binding Integration Progress
+Cayman reported working on **treebacked state bindings** to expose getters for beacon state data through the binding layer. This represents a natural boundary where the JavaScript application can access Zig-managed state data without excessive cross-boundary calls.
+
+The team identified that the binding layer architecture will evolve once the state transition function is complete, allowing for more comprehensive integration testing.
+
+## Development Workflow and Quality Standards
+
+#### Code Review and Documentation Strategy
+The team agreed on several process improvements:
+
+- **Break large PRs into smaller components** to avoid year-long integration branches
+- **Create design document** outlining coding standards and architectural patterns
+- **Establish contribution guidelines** that incorporate Tiger Style principles
+- **Increase code review coverage** to develop shared values and culture
+
+Phil suggested persisting these guidelines in the Lodestar monorepo as part of contribution documentation.
+
+### Parallel Development Strategy
+To avoid blocking dependencies, the team outlined parallel work streams:
+- Bing: Complete state transition Z implementation and BLSTZ review  
+- Navie: Develop spec test framework for operations
+- Tuyen: Enhance tree view library testing and reliability
+- Cayman: Continue bun binding development for treebacked state
+
+### Documentation and Knowledge Sharing
+Phil committed to maintaining detailed notes from roadmap discussions, building on previous meeting documentation available in the GitHub wiki.
+
+## Technical Debt and Quality Philosophy
+
+### Zero Technical Debt Approach
+The team embraced Tiger Style's **zero technical debt policy**:
+
+- **"Do it right the first time"**: Take time for proper design and implementation rather than rushing features
+- **Proactive problem-solving**: Anticipate issues and fix them before escalation
+- **Build momentum**: Deliver solid, reliable code that builds confidence and enables faster future development
+
+Cayman emphasized that current Lodestar challenges with the block input refactor and sync strategy stem from either initial design issues or accumulated technical debt from "bolting things on" over time.
+
+### Code Quality Standards
+The discussion established expectations for high code quality:
+
+- **Move slowly initially, then quickly**: Invest in proper setup and design to enable rapid future development
+- **Code should stand on its own**: Zig libraries should be excellent independent of their integration context
+- **Extensive testing**: Prioritize correctness through comprehensive unit and integration testing
+- **Pride in craftsmanship**: Write code that developers can be proud of as high-quality software
+
+## Next Steps and Timeline
+
+### Immediate Priorities (1-2 weeks)
+1. **State transition Z completion**: Bing to finalize implementation for review and merge
+2. **Spec test development**: Navie to get first operational tests working  
+3. **Tree view testing**: Tuyen to add comprehensive test coverage
+4. **Design document creation**: Team to collaborate on coding standards documentation
+
+### Medium-term Goals (2-4 weeks)  
+1. **BLSTZ advancement**: Bing to review and enhance BLS library implementation
+2. **Binding integration**: Cayman to expand treebacked state accessibility
+3. **Workflow establishment**: Implement agreed-upon code review and documentation practices
+4. **Performance benchmarking**: Expand measurement of binding layer overhead
+
+### Meeting Cadence
+The team scheduled the next roadmap discussion for **September 18, 2025**, maintaining bi-weekly intervals to track progress and address emerging architectural decisions.
+
+***
+
 # Lodestar Zig Roadmap Discussions #2  (July 31, 2025)
 Recording/Transcript:
 https://drive.google.com/drive/folders/1EpLxzKetQuMr8klth1z5ZAoZmtnUacGu?usp=sharing

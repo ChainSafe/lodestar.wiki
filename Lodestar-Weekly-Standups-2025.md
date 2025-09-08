@@ -4,6 +4,185 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-31 (September 2, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8236
+
+Recording/Transcript: https://drive.google.com/drive/folders/1IM4R4UhmaiMMlGfW2NxsLf8eUmTrXoPL?usp=sharing
+
+## Planning/Discussions
+
+### DevNet 3 and 5 Status Updates
+
+The team discussed the current state of Fusaka DevNet 3 and upcoming timeline for DevNet 5. DevNet 5 is scheduled for early next week, though dates remain fluid. The team has been working on fixing issues in the Fusaka DevNet 3 branch after several squash merges created confusion about what changes were missing or present.
+
+**DevNet 3 Improvements:**
+- A significant bug fix was implemented related to request tracking and stream handling
+- Tuyen identified an issue where the `finally` block in request handling code wasn't being reached when server responses had errors
+- This caused problems with the self-rate limiter tracking, leading to requests being considered stuck for over 30 seconds
+- The fix involved adding timeout logic to treat requests as complete after 30 seconds if they haven't been properly closed at the application level
+- This was a workaround for improper request tracking at the application level, where libp2p handles stream closing but the application layer wasn't tracking it correctly
+
+**Performance Metrics:**
+- Lodestar performed notably well on DevNet 3 over the weekend, syncing fine while other clients experienced issues - however the root cause of why Lodestar remained in sync while others didn't has not concluded
+- Team deployed unstable branch to DevNet 3 and confirmed it's syncing and running properly
+- Metrics analysis is ongoing to provide Barnabas with detailed information about what changes contributed to improved performance
+
+**Fusaka Timeline Discussions**
+- Team expressed cautious optimism about Fusaka timeline following recent improvements
+- Matthew noted higher confidence in current implementation but expects timeline delays based on past devnet experiences
+- Early December mainnet target discussed as potential realistic timeline rather than November 5th
+- Team acknowledged that aggressive timelines often shift based on devnet performance across all clients
+
+### Block Input Refactoring Progress
+
+Cayman provided updates on the major block input refactoring effort that's been a significant focus for the team:
+
+**Current Status:**
+- The refactoring is now capable of syncing mainnet, Holesky, and DevNet 3 successfully
+- Most unit testing is complete and the code is building properly
+- The team is close to being ready to merge the refactoring into the unstable branch
+- There are still some outstanding items like proper peer downscoring that need to be ported over from the current implementation
+
+**Technical Scope:**
+- This represents a major architectural change to how block inputs are handled
+- Matthew has been working on ensuring feature parity by comparing diffs between major files and identifying what functionality might have been left behind
+- The refactoring aims to improve conceptual clarity and make the codebase easier to work with
+
+### getBlobs v1 Specification Compliance
+
+The team identified an important specification compliance issue with their current `getBlobsV1` implementation:
+
+**Current vs. Spec Behavior:**
+- Current implementation: Wait some amount of time after receiving a block, then trigger `getBlobsV1` only if not all blobs have been received
+- Specification requirement: Immediately trigger `getBlobsV1` upon receiving a block (since blob sidecars don't contain commitments that are in blocks)
+
+**Implementation Plan:**
+- Katya will work on correcting this behavior since she's already working on `getBlobsV2` metrics
+- The change should be relatively small (approximately 5 lines of code) involving moving the call from the unknown block handler to the gossip handler
+- This change will provide valuable metrics about how `getBlobsV2` might perform on mainnet
+- The corrected implementation should also handle IWANT publishing for blobs received via `getBlobsV1` and regossip them appropriately
+
+**Data Collection Value:**
+- This change is considered worthwhile despite the small time window before fork because it will provide real-world data about blob availability patterns
+- The metrics will help inform decisions about `getBlobsV2` implementation effectiveness
+
+### Syncing Strategy Discussion
+
+The team briefly touched on syncing strategy improvements, though detailed work is being postponed:
+
+**Current Approach:**
+- Cayman emphasized focusing on completing the block input refactoring before tackling syncing improvements
+- The block input refactoring represents a substantial diff that needs to be stabilized
+- As Tuyen fixes issues, they're being merged back into the branch, requiring constant integration work
+- The team needs to get this major refactoring merged before taking on additional large architectural changes
+
+**Future Planning:**
+- Once the block input refactoring is complete and merged, the team can focus on syncing strategy improvements
+- The current approach prioritizes completing one major refactoring before starting another to avoid compounding complexity
+
+### Data Column Sidecar Implementation
+
+- Tuyen mentioned that the team currently doesn't serve data column sidecar requests by range, which Nazar is investigating. 
+- This represents additional work needed for full Fusaka compliance.
+
+## Updates
+
+**Matt**
+- Worked on fixing the Fusaka DevNet 3 branch after squash merge issues created confusion
+- Deployed unstable branch to DevNet 3 which is now syncing and running properly  
+- Continuing work on block input refactoring, focusing on ensuring feature parity
+- Going through diffs in major files to identify any functionality that wasn't ported over
+- Most unit testing is complete and the code is building successfully
+- Working on final items needed to make the refactoring ready for merge
+
+**Tuyen**
+- Identified and fixed critical bug in request tracking where `finally` blocks weren't being reached on server response errors
+- Implemented timeout-based workaround for self-rate limiter tracking issues
+- Added logic to consider requests completed after 30 seconds if not properly closed
+- Working on BLST-Z branch which is ready for review and potential release
+- Fixed buffer-from-hex performance issues that were causing `getBlobsV2` performance problems
+- Identified that browser implementation of buffer-from-hex is significantly faster than the table implementation
+
+**Cayman**
+- Made significant progress on block input refactoring, achieving successful sync on mainnet, Holesky, and DevNet 3
+- Working on SSZ library integration with Bun, developing benchmarks to compare JavaScript vs. Zig implementation performance
+- Experimenting with boundaries between Zig and JavaScript to optimize performance
+- Initial experiments suggest using Zig for beacon state while keeping other objects (attestations, beacon blocks) in JavaScript
+- Plans to push benchmarking results to the lodestar-bun repository for team review
+- Emphasized need to complete current refactoring before starting syncing improvements
+
+**Nazar**
+- Working on Bun runtime compatibility issues, focusing on deep dependency conflicts
+- Resolved Bun types package conflicts that were causing global type modifications incompatible with NodeJS
+- Implementing import aliases feature to handle runtime-specific dependencies 
+- Working on GC profiler compatibility issues between Bun and NodeJS runtimes
+- Developing polyfill patterns for dependencies not compatible with Bun runtime
+- Fighting with TypeScript compatibility issues when using import aliases with different runtimes
+
+**Nico**
+- Fixed critical issue with block production where blocks with zero blobs couldn't be produced
+- Conducted KZG verification performance benchmarking to investigate performance issues
+- Noted that current data column gossip metrics may be skewed because the implementation waits for all data columns
+- Investigated event loop blocking issues in block production that caused HTTP requests to builders to appear sent but not actually be transmitted
+- Found edge case affecting 0.01% of blocks from Lido nodes where event loop blocking prevented proper builder communication
+- Working on sync committee aggregate handling bugs that affect small devnets where validators can appear multiple times in sync committees
+- Planning to bring sync from unfinalized branch to unstable to help with devnet testing
+
+**Katya**
+- Completed FOCIL metrics refactoring, moving fork choice metrics into the fork choice package
+- Working on slashing implementation and state logic improvements
+- Interested in helping with end-to-end test refactoring that Tuyen has initiated
+- Will take on the `getBlobsV1` specification compliance fix as part of her metrics work
+
+**Nina (EPF)**
+- Continued work on migration from Kurtosis endpoints to current Lodestar endpoints
+- Processing service discovery and API construction adaptations based on feedback from Nazar
+- Estimates approximately two more weeks to complete the migration work
+
+**Rahul (EPF)**
+- Completed era file reading implementation with round-trip testing (read era file, write to new era file, verify reading works)
+- Following EthereumJS implementation since the ultralight portal client implementation hasn't been ported yet
+- Used Nimbus code as reference since EthereumJS doesn't have writing implemented
+- Planning to push the completed PR for review soon
+
+**Vedant (EPF)**
+- Had personal commitments that limited development time this week
+- Made fixes based on Nico's suggestions and wrote test cases that are passing
+- Awaiting review from Matthew on current PR
+- Seeking guidance on how to proceed with next steps in backfill implementation
+
+### Bun Updates
+
+**Cayman - SSZ Library Integration**
+- Experimenting with exposing SSZ library to Bun and benchmarking performance
+- Comparing JavaScript deserialization and hashing versus Zig implementation with hash tree root
+- Initial findings suggest using Zig for beacon state while keeping other objects in JavaScript
+- Working on understanding optimal boundaries between Zig and JavaScript for performance
+- Planning to push experimental results to lodestar-bun repository for team evaluation
+
+**Nazar - Runtime Compatibility**
+- Successfully resolved Bun types package conflicts with NodeJS global types
+- Implementing import aliases pattern to handle runtime-specific dependencies
+- Working on GC profiler polyfill since Bun doesn't support the same GC information as NodeJS
+- Developing patterns for handling deep dependencies that conflict between runtimes
+- Fighting TypeScript compatibility issues with import aliases feature
+
+### Lodestar-Zig Updates
+
+**Bing**
+- Continuing work on state transition implementation and architectural improvements
+- Collaborating with Cayman on code style and architecture decisions
+- Planning to present observations and recommendations at Thursday's Zig roadmapping session
+- Working on balance between maintaining familiarity with current TypeScript implementation and optimizing for Zig best practices
+- Preparing discussion points about type imports and overall code organization
+
+**Tuyen**
+- BLST-Z branch is ready for review and release
+- Waiting for Cayman's review before finalizing release
+- Limited time available for Zig work due to performance issue investigations
+
+***
+
 # Lodestar Standup 2025-30 (August 26, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8236
 

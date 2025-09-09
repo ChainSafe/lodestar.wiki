@@ -9,8 +9,6 @@ Agenda: https://github.com/ChainSafe/lodestar/discussions/8349
 
 Recording/Transcript: https://drive.google.com/drive/folders/1FD4bRicpoquCp28-HqcecWus5VLIDbgh?usp=sharing
 
-# Lodestar Standup 2025-36 (September 9, 2025)
-
 ## Planning/Discussions
 
 ### Version 1.34 Release Status

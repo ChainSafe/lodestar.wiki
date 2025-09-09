@@ -4,6 +4,218 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-32 (September 9, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8349
+
+Recording/Transcript: https://drive.google.com/drive/folders/1FD4bRicpoquCp28-HqcecWus5VLIDbgh?usp=sharing
+
+# Lodestar Standup 2025-36 (September 9, 2025)
+
+## Planning/Discussions
+
+### Version 1.34 Release Status
+
+The team discussed the current status of version v1.34, which is deployed on the beta group for testing. This release introduces expanded network coverage beyond the previous beta-only deployments:
+
+**New Infrastructure Coverage:**
+- Test deployments now includes Gnosis network with two servers: one with subscribe-all-subnets enabled and one without
+- Addition of Chiado testnet deployment, though metrics comparability is limited (similar to Sepolia's utility)
+- 500 Gnosis validators coming online within the next day to provide stable comparative metrics
+- This expanded coverage aims to ensure no regressions on the Gnosis network
+
+**Key Features in 1.34:**
+- Peer count increase from 100 to 200 nodes
+- Multiple prominent bug fixes affecting pre-Fulu functionality including:
+  - Syncing issue resolutions
+  - Get header timeout fixes  
+  - Dual stack IPv6 support on the same port
+  - Network identity persistence improvements
+
+**Release Strategy:**
+- The goal is to release 1.34 to enable merging of large refactor work that has been in development
+- Team needs additional time to review metrics and diffs before final approval
+- Discussion was tabled to reconvene asynchronously for detailed review
+- Release likely on Wednesday if no issues are seen
+
+### Block Input Refactoring - Final Push
+
+The team provided updates on the critical block input refactoring that is approaching completion:
+
+**Current Status:**
+- Matthew is working on the final PR involving column matrix reconstruction (approximately 80% complete)
+- All PRs merged to unstable and peerDAS branches since June/July have been documented and integrated
+- All PR comments from the refactoring have been addressed
+- Metrics are showing relatively good performance
+
+**Technical Challenges:**
+- Small issues continue to be discovered, such as merge conflicts causing duplicate cache imports
+- One cache being used by Gossip handler while ReqResp used a different instance of the same cache
+- These represent the type of detailed review needed before final merge
+
+**Merge Strategy:**
+- Team consensus to merge once column reconstruction is complete and basic DevNet testing passes
+- Plan to address remaining minor issues in individual PRs post-merge to stop "brain damage" from long-running branch
+- Critical that the branch runs properly on DevNets as baseline requirement
+
+### Database Refactoring Integration
+
+A significant database issue has been identified as a blocker for proper performance testing of the block input refactoring:
+
+**Database Issues:**
+- Nazar's database refactor PR is ready for review but needs testing
+- Current database implementation has performance problems preventing proper branch evaluation
+- Testing on DevNet has been challenging due to network conditions (currently undergoing intentional non-finality) causing node crashes and invalid block errors
+
+**Testing Strategy:**
+- Plan to test database refactor in Kurtosis environment for more controlled conditions
+- ~~Need infrastructure setup connecting to metrics server for team-wide analysis access~~  This has since been determined to not be worth the work. No longer required.
+- Database refactor must be merged and integrated before final block input refactor evaluation
+
+**DevNet 5 Requirements:**
+- Database cleanup functionality is critical for DevNet 5 deployment
+- DevNet 5 will use 1500 nodes and serve as baseline for BPO parameter setting
+- Using unstable branch without watchtower, requiring manual redeployment if needed
+- Genesis planned for Tuesday with Fulu activation the following day
+
+### DevNet 3 Current Status
+
+Several technical issues are affecting DevNet 3 stability:
+
+**Network Conditions:**
+- Ongoing purposeful non-finality triggered for a couple more days for optimistic recovery testing
+- Multiple nodes are experiencing crashes and shutdowns when encountering invalid block errors
+- Network conditions are poor enough that syncing from scratch is problematic
+- Issues are affecting ability to properly test database and other improvements
+
+**Deployment Details:**
+- Current deployment uses wrong Geth configuration, being corrected
+- Some nodes require database cleanup due to deployment issues
+- Mix of nodes with original databases and clean databases for testing
+- Database pruning may not work correctly due to key encoding changes in the refactor
+
+## Updates
+
+**Matthew**
+- Working on final 20% of column matrix reconstruction for block input refactoring
+- Completed comprehensive audit of all PRs merged since June/July to ensure feature parity
+- Documented all changes in tracking issue for transparency
+- Deployed DevNet nodes but encountering deployment issues requiring database cleanup
+- Found and fixing small merge conflicts and cache duplication issues
+- Ready to merge refactor once final PR is complete and basic DevNet validation passes
+
+**Cayman**
+- Emphasized need to complete database refactor integration before final block input testing
+- Stressed importance of merging unstable changes into block input branch one final time
+- Planning deep review of refactored code to ensure no features were accidentally removed
+- Working on ensuring all database PRs are merged and branch is updated before performance evaluation
+- Advocating for rapid merge once basic functionality is confirmed to stop long-branch complexity
+
+**Nazar**
+- Database refactor PR is complete and ready for review (branch ready for review)
+- Attempted testing on DevNet but network conditions prevented proper validation
+- Willing to test on Kurtosis environment with team infrastructure access
+- Working on resolving database key encoding changes that affect pruning functionality
+
+**Nico**
+- Provided testing requirements list for new database layout functionality
+- Emphasized need for database cleanup to be ready for DevNet 5's 1500-node deployment
+- Noted current implementation can't be "more broken than it is now"
+- Posted comprehensive list of basic functionality tests needed for database validation
+
+**Tuyen**
+- Stressed need to test syncing from genesis for block input refactor to ensure no regressions
+- Limited updates this week focusing on review processes and testing requirements
+
+**Nena (EPF)**
+- Processed feedback from Nazar and implemented suggested changes to code
+- Focused on network configuration validation before Kurtosis deployment
+- Found built-in validation hooks including sanity check functions and input parser validation
+- Testing dry run option in Starlark file creation that allows instruction execution without service deployment
+- Continuing work on pre-deployment validation of network configurations
+
+**Rahul (EPF)**
+- Completed era file writing implementation and pushed remaining code to PR
+- Awaiting review from Cayman on the era file work
+- Interested in contributing to Zig ecosystem, specifically BLST-Z library
+- Questioned rationale for BLST-Z development given existing BLST-TS performance
+- Received explanation about Zig consumer use cases and Bun FFI performance advantages
+- Assigned to work on progressive list PR in SSZ-Zig library
+- Will coordinate with Eton (EIP author) and download latest spec tests for implementation
+
+**Kai (EPF)**
+- Implemented subscription RPC message handling for gossip sub and opened PR
+- Fixed complex memory issue bug related to simultaneous closing of outgoing and incoming streams
+- Spent several days debugging resource release order conflicts between libxv and libquick libraries
+- Added additional tests to verify the fix
+- Planning to implement publish RPC message handling this week
+
+## Bun Updates
+
+### Cayman - Database and Core Library Work
+- Added byte-to-int and int-to-bytes conversion functions to lodestar-bun repository
+- Opened PR for LMDB database bindings to explore alternative database options
+- Approximately 80% complete with LevelDB Zig library since LevelDB NAPI library doesn't work with Bun
+- Goal is to enable database migration and benchmarking different database options
+- Researching LevelDB, LMDB, RocksDB, and SQLite for performance comparisons
+- Noted LevelDB maintenance concerns as it's no longer actively maintained
+- Referenced Nimbus's successful use of SQLite as precedent for database choice
+
+### Nazar - Runtime Compatibility Patterns  
+- Opened PR #8320 introducing module injection pattern for different runtimes
+- Pattern enables switching between npm packages that aren't compatible across runtimes
+- Allows writing shims or wrappers for runtime-specific dependencies
+- Not urgent but provides foundation for handling runtime compatibility issues
+- Enables seamless package switching between Node.js and Bun environments
+
+## Lodestar-Zig Updates
+
+### Bing - State Transition and BLST-Z Refactoring
+- Merged state transition work into Tuyen's branch (100+ files changed, requiring mega review)
+- Working on cleaning up rough edges while preparing for comprehensive review process
+- Leading BLST-Z refactoring effort, building on Cayman's initial work
+- Simplified approach by removing PSD signing variant support, focusing only on minPK
+- Native Zig implementation nearly complete, moving to Bun bindings development
+- Planning to add spec tests that weren't previously included in BLST-Z
+- Will share PR link for team review and collaboration
+
+### Tuyen
+- Started working on additional test coverage and implementation improvements
+- Opened PR regarding memory ownership in tree view implementation
+- Received feedback from Cayman and continuing refinements
+- Catching up with different SSZ-Z implementations and approaches
+
+### NC - Spec Test Framework
+- Opened draft PR for Zig state transition with minimal spec test framework
+- Framework should be sufficient for running required state transition spec tests
+- Encountered illegal instruction error when using Snappy for spec file decompression
+- Still investigating decompression issues to complete test framework
+
+## Other Updates
+
+### Nico - Blob Implementation Analysis
+- Shared comprehensive metrics analysis on GitHub and Discord regarding getBlobsV1 implementation
+- Confirmed current implementation correctness with minor improvement: publishing blobs fetched from execution layer
+- Impact is minimal since most blobs arrive via gossip before execution API (300ms delay allows gossip delivery)
+- Analysis suggests getBlobsV2 may have limited impact due to timing and network conditions
+- Gas limit increases will make blocks larger, further reducing getBlobsV2 effectiveness
+- Data columns may perform better since they include commitments in headers
+- Continuing bug fixes and investigations for Fusaka DevNet issues
+
+### NC - FOCIL and EPBS Work
+- No significant updates from recent Fossil call as teams focus on Fusaka
+- EPBS work continuing with spec test updates
+- No major client updates reported during Fossil coordination calls
+
+### Zig Version Migration Discussion
+- Team discussed impact of upcoming Zig 0.15 release on current development work
+- Confirmed all current work is on Zig 0.14, which is good for consistency
+- Migration to 0.15 will require medium to large refactoring effort due to pre-1.0 breaking changes
+- Decision to complete current milestones and release Zig libraries before migrating to 0.15
+- Kai expressed eagerness for async/await improvements in future versions to eliminate callback functions
+- Team will coordinate migration timing to move all projects together rather than piecemeal updates
+
+***
+
 # Lodestar Standup 2025-31 (September 2, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8236
 

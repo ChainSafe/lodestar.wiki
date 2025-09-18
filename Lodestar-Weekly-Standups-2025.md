@@ -4,6 +4,93 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-33 (September 16, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8349
+
+Recording/Transcript: https://drive.google.com/drive/folders/1Qtd4RJXfZC5OXia85M1cDUIYIvQlmpOy?usp=sharing
+
+## Planning/Discussions
+
+### Fusaka DevNet-5 status
+- DevNet 5 is running BPO4 at 48 max blobs, with many EL nodes down on the network, notably several Besu full nodes and a few Nethermind, Erigon, and Reth, which the team is actively investigating to determine causes and impact on CL behavior and req/resp timing under load.  
+- The network is expected to increase to 72 blobs within ~18–24 hours, making it a timely target to validate performance and stability of the refactored block input path under higher data pressure.
+- *Post-Meeting Note:* Blob sizes have not been pushed to spam near max limits due to decreased performance. Goal of the devnet is to find a number that makes sense for realistic BPO scheduling and test limitations.
+
+### Block input refactor readiness
+- The branch has had broad review, is feature-complete, and shows metrics “looking pretty good” on DevNet 5 when compared apples-to-apples against unstable, with unstable deployed on one node and the refactor on three nodes for direct comparison.  
+- CI remains the final gating item, with one flaky e2e timeout test being addressed; merge policy is to squash-merge the large PR to stop long-branch divergence, then handle post-merge polish and metric reintroductions as follow-ups ahead of the next Holesky release window.  
+
+### Block Input Refactor Checks and Scope
+- Team will sync from a pre-Fulu point rather than only a Fulu genesis path to ensure no regressions on historical path transitions and to validate byRoot data paths across forks, with a short redeploy to feature groups for a side-by-side with unstable to catch any latent issues.
+- *Post-meeting note:* [We were able to sync devnet-5 in 5 hours](https://discord.com/channels/593655374469660673/1229813597501395028/1417778778868023306)
+- A recent change to getBlobsV1 timing and audit version hashes is merged, while “allow block import after columns/2” remains out of scope for now since it changes behavior and is not on unstable yet.
+
+### Req/resp and byRoot latency observations
+- Request/response byRoot for blocks and data column sidecars can take up to 10 seconds in some cases, possibly due to peers delaying responses until block import is complete, implying overreliance on gossip for timeliness and a need for targeted metrics to localize bottlenecks.  
+- Additional metrics on byRoot timing and source attribution are planned but not considered a merger blocker, since both unstable and refactor lack visibility there and the improvement can be delivered post-merge.  
+
+### Metrics and dashboards
+- Some dashboards reference metrics that were renamed or removed in the refactor, and the plan is to restore or adapt the missing ones after merge to avoid delaying integration and to keep DevNet validation on schedule
+- The team will refresh dashboards once the refactor lands to recover full visibility into DA and req/resp paths ahead of DevNet 5’s 72-blob step-up
+
+### Release timing and follow-up
+- A Holesky release may land as early as next Monday, so the goal is to merge the refactor this week pending CI green and last sanity checks, then shift into a soft code freeze until stability on DevNet is confirmed at the higher blob target.
+- *Post-meeting Note:* Confirmed that we would like to code freeze on Monday for Holesky preparation release during the week. 
+- The EF’s Fusaka bug bounty is underway, so merging puts the refactor under additional scrutiny, which the team welcomes to accelerate hardening before mainnet timelines.  
+
+### Glamsterdam (EPBS/FOCIL) merge strategy
+- The team will pursue an “early merge behind flags” strategy for Glamsterdam to avoid the long-lived-branch pitfalls seen in Fusaka, keeping fork epochs at “infinity” until activated by config to protect users from accidental activation while enabling continuous integration on unstable.  
+- There is uncertainty about Fossil’s inclusion in Glamsterdam, but sentiment suggests pushing both EPBS and Fossil together when feasible, with the understanding that EPBS is the clearer headliner while Fossil’s SFI/DFI status remains debated in the community.
+- More to follow after conversations with Teku's codebase management strategies.
+
+### Bun and storage experiments
+- Cayman added benchmarks comparing LevelDB and LMDB with lodestar-bun, finding LMDB much faster on gets but slower on sets, with plans to wire lodestar DB consumption for A/B testing across LevelDB, LMDB, RocksDB, and SQLite within Bun runtime boundaries.  
+- Nazar built a LevelDB FFI wrapper working in Bun and discussed adapter strategy, aligning on prioritizing Bun-native pathways and possibly using LevelDB for zero-migration paths while acknowledging the need for transactional semantics in Lodestar’s DB interface longer-term.  
+
+### Zig Roadmap and tests
+- NC delivered a minimal spec-test framework for Zig state transition with ops tests enabled for phase0 and Altair, currently passing about two-thirds due to signature verification and minor bugs, and is seeking early feedback before enabling more suites and hard forks.  
+- Bing is progressing BLST-Z refactor and Bun bindings with test stabilization and spec-test integration in flight, and will return to the large state transition PR after landing bindings and opening a PR to lodestar-bun.  
+
+### Next steps and retrospectives
+- Plan a Fusaka retrospective next week and a pivot to Glamsterdam planning, with focus on merging early behind flags to avoid multi-month refactors living out of tree, taking cues from teams that merged early and conditioned activation by fork-epoch configs.  
+- Given uncertainty on FOCIL's inclusion, the team will advocate for combined EPBS+FOCIL testing where feasible while the research community converges on a stable integrated design and test plan.
+
+## Updates
+
+**Matthew**
+- Completed a comprehensive pass to ensure feature parity by bringing over all changes since June/July, addressed lingering comments, and finished approximately 80% of the column matrix reconstruction, with CI flakiness being the last blocking item before merge.  
+- Deployed refactor and unstable across feature groups and DevNet nodes for apples-to-apples comparison, finding and fixing small merge edge cases like duplicate cache imports used by different paths (gossip vs req/resp).  
+
+**Cayman**
+- Aligned the merge plan to squash-merge the refactor once CI is green, re-merge latest unstable into the branch to prevent conflicts, and avoid blocking on dashboard metric parity to keep to the Holesky timeline pressure.  
+- Reinforced the post-merge focus on targeted metrics, performance investigation for byRoot delays, and a short soft-freeze to stabilize at BPO4 (48/72 blobs target/max) in DevNet 5, then pivot to Glamsterdam with early-merge discipline.  
+
+**Tuyen**
+- Flagged long byRoot req/resp latencies up to 10 seconds for both blocks and data column sidecars, hypothesizing peers delay responses until import, and proposed additional metrics to validate where delays arise, but confirmed no blockers for refactor merge from a sync standpoint.  
+- Plans to re-run a genesis pre-Fulu sync with the latest fixes to double-check regressions, anticipating further improvements with upcoming “reserve after 64 columns” behavior once agreed and merged.  
+
+**Nico**
+- Investigated IPv6 enablement and found discovery/ENR advertisement gaps that need addressing to make IPv6 useful in practice, and began reviewing EPBS API changes for new committees and proposal pipeline impacts.  
+- Recommended merging the refactor without additional internal squashing complexity and reaffirmed the value of getting DB cleanup and refactor in before the network scales further.  
+
+**Nazar**
+- Requested approval for a TypeScript version bump PR required to leverage newer module patterns in Bun work, aligning runtime tooling upgrades with upcoming adapters and database runtime decisions.  
+- Highlighted that LevelDB’s existing N-API dependency chain blocks Bun, prompting continued work on Bun-native adapters and wrappers for DB engines while ensuring the Lodestar DB interface can evolve to support transactions and atomic batches in the future.  
+
+**Kai (EPF)**
+- Completed verification logic for receive/publish message handling in gossip-sub and is working on forwarding into mesh, with progress partially paused by urgent PQ-DevNet Zero deliverables around genesis file handling and node bring-up.  
+- Plans to finish publish RPC handling this week after PQNet deadlines, then resume P2P focus for Lodestar.  
+
+**Rahul (EPF)**
+- Opened a draft PR for SSZ-Z progressive list with test vectors from Remark, adding more tests and seeking guidance on requisite spec tests, which likely require updating to the latest spec suite and including multiple progressive list variants.  
+- Will expand test coverage and coordinate on spec test branches to ensure parity with consensus-spec’s latest alpha versions.  
+
+**Nena (EPF)**
+- Continued refactor to remove docker-based types in favor of Kurtosis types by unifying previously split simulation/interfaces, which required signature updates across the surface and stabilization of the integration.  
+- Exploring mapping of new Kurtosis “node service/node role” types onto existing beacon/execution/validator types to avoid redundant abstractions, waiting on feedback for the latest iteration.  
+
+***
+
 # Lodestar Standup 2025-32 (September 9, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8349
 

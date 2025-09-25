@@ -4,6 +4,80 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-34 (September 23, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8421
+
+Recording/Transcript: https://drive.google.com/drive/folders/1_S53xTasuzqT9WQnUnC1tLEP_TOj4KXj?usp=drive_link
+
+## Planning/Discussions
+
+### EPF Updates
+- Nena is stabilizing the Kurtosis migration (pre-deployment validation, multifork config) after breaking changes, coordinating on Kurtosis Discord, and will present EPF work at Devconnect EPF Day.  
+- GossipSub (Zig): Kai opened a draft PR covering control and publish message processing, with RPC-send paths still to implement; due to upstreams moving to libp2p 1.2, he is temporarily pinning to older versions (e.g., js-libp2p-gossipsub 0.5) to reduce scope and complete message processing reliably.
+- SSZ and Era files: Rahul upgraded SSZ spec tests and is resolving numerous failures; while waiting for review on era file work, he studied Lodestar’s DB layering to prepare for the era integration follow-up.  
+
+### Fusaka retrospective → Glamsterdam approach
+- Earlier, broader involvement: The team agreed to bring more engineers in earlier (reviews, rubber-ducking, spec interpretation) to avoid late-stage compression of context as happened during Fusaka, where one or two engineers carried most spec/process nuance for too long.
+  - For Glamsterdam, the team plans to involve more engineers earlier in the process for reviews, rubber ducking, and spec interpretation to avoid late-stage context compression.  
+- Merge-early discipline: Consensus emerged to adopt a "merge early behind flags" approach for Glamsterdam to avoid the long-lived branch challenges experienced with Fusaka. This involves merging functional code into unstable behind fork epoch flags set to infinity until activation, protecting users from accidental activation while enabling continuous integration. 
+- Process hygiene: Pair reviews and having a second engineer “own” spec-reading with the implementer should be part of the plan to improve correctness and keep context distributed for ePBS and any intertwined features.  
+- Scope and timelines: Expect spec churn and DevNet-driven scope shifts for EPBS; NC estimates DevNet-0 earliest in November with Prism-first interop likely late October, emphasizing the need to push functional slices early and iterate in public DevNets [1].  
+- Matthew emphasized the critical importance of having someone to discuss complex technical decisions with, noting this was one of the most helpful aspects during Fusaka development. The team plans to formalize this as part of their process for EPBS work.
+- Interaction with Zig milestones: No major JS refactor is anticipated for Glamsterdam, but exposure decisions for Zig modules and state critical paths should be tracked so Zig integration timelines do not collide with EPBS deliverables. 
+- NC estimates DevNet-0 for ePBS earliest in November, with Prysm-first interop likely late October.
+- The team acknowledged expecting spec churn and DevNet-driven scope shifts for ePBS
+
+### Fusaka release and infra readiness
+- 1.35 RC0 target: Cut RC0 on Thursday with all testnet configs included and confirmed, and sweep remaining Fulu-labeled issues to ensure only critical deltas block the RC.  
+- Final blockers shortlist: Matt triaged issues down to peer update, enabling downscoring in block-input (uncomment line), and minor metrics cleanup as the only must-haves for the testnet release, with the rest tagged for light refactors or follow-ups post-RC.  
+- Super-nodes and disk capacity: Infra will upgrade storage on super-node hosts given blob storage pressure (Sepolia shows saturation; Holesky comparatively light), and will coordinate whether super-node flags must be forced for low-validator testnets to ensure coverage of custody groups and DA responsibilities on Sepolia.  
+
+### Bun Bindings Strategy (product-first)
+- Product over reusable FFI: The team aligned on not over-engineering Bun FFI libraries for ecosystem reusability, using them as thin, Lodestar-focused shims to accelerate the path to a performant client, while concentrating reusability efforts at the Zig library layer where cross-compilation and broader adoption are realistic.  
+- Rationale: Bun FFI is niche with limited users, and effort should focus on advancing a performant client rather than speculative ecosystem contributions
+- Resource focus: Given limited resources and the need to raise market share, work should be judged on whether it advances a fast, stable Lodestar client and contributes to user growth; avoid speculative quests without clear user pull or measurable impact.  
+- Adoption levers: Beyond raw performance, developer experience and codebase modifiability should be highlighted (e.g., implementing block-level access lists required far fewer changes in Lodestar than in some implementations), as these can help attract power users and integrators.  
+- Focus on building something that matters and is useful to Ethereum rather than ecosystem generalization
+
+## Updates
+
+**Matthew:**
+- Triaged Fulu issues down to a single page and identified only a few “musts” for 1.35 RC0: peer update, enabling downscoring in block input, and small metric fixes; remaining items were retagged for sync work or closed.  
+
+**Nico:**
+- Bug bounty review surfaced a rate-limiter bug under-counting tokens (undercharging peers) as the best finding so far; also worked on block-level access lists and on bringing sync-from-unfinalized changes (Holesky rescue) into unstable.  
+
+**Cayman**
+- Bun: Active progress on running Lodestar under Bun; peers and block download are working, with a LevelDB binding bug under investigation; Bun’s ability to run TypeScript directly is speeding iteration, and the goal is to get a deployment collecting metrics soon.  
+- Strategy: Reaffirmed the “thin Bun FFI, heavy Zig library” approach, focusing limited resources on the client and Zig modules rather than generalized JS ecosystem packages.  
+
+**Bing:**
+- BLST rewrites: Resolved test segfault root cause and is finalizing unit tests (aggregation test remaining) before opening for review; will return to state-transition PR after BLST completes.  
+
+**NC:**
+- SSZ/Zig tests: Expanded operation spec-test support through Electra, ~1,700 tests runnable to provide ample feedback to the state-transition implementation and operations wiring.  
+
+**Tuyen:**
+- Persistent local tree (Zig): Implemented and tested the set API with JS-parity tests; identified node-leak edge cases during set that require cleanup and pool-return to keep memory bounded during state transition.  
+
+**Nena (EPF):**
+  - Kurtosis migration: Continues to unify Kurtosis types and restore pre-deploy validation in the face of breaking changes, coordinating with maintainers for client option parity and multifork simulations; will present EPF work at Devconnect.  
+
+- **Kai (EPF):**
+  - GossipSub (Zig): Draft PR adds control/publish message processing; RPC send paths and a clean mapping from older gossipsub versions will follow to complete message handling reliably.  
+
+- Rahul (EPF):** 
+  - SSZ: Upgraded to the latest SSZ spec tests and is resolving failures; parallelized learning of Lodestar DB architecture to be ready to resume the era-files integration once the current PR lands.  
+
+### Action items
+
+- Cut v1.35.0-rc.0 on Thursday with confirmed testnet configs; ensure peer update + block-input downscoring line + minimal metric fixes are in before tagging.  
+- Infra: Increase disk for super-node hosts (starting with Sepolia) and decide on forcing super-node flags for low-validator nets so custody/sampling is meaningfully exercised. Specific decisions here will be made upon further analysis of testnet network metrics and server infrastructure.
+- ePBS (Glamsterdam): Start merging early, behind flags, and set up reviewer pairs per feature slice to distribute spec context and accelerate validation; line up a November target for DevNet-0 participation as code becomes functional [1].  
+- Bun path: Fix LevelDB binding bug, stand up a small Bun-based deployment, and begin collecting comparative metrics to guide DB adapter choices and runtime integration risks.
+
+***
+
 # Lodestar Standup 2025-33 (September 16, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8349
 

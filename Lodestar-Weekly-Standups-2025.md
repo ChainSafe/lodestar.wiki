@@ -39,6 +39,19 @@ Recording/Transcript: https://drive.google.com/drive/folders/1_S53xTasuzqT9WQnUn
 - Adoption levers: Beyond raw performance, developer experience and codebase modifiability should be highlighted (e.g., implementing block-level access lists required far fewer changes in Lodestar than in some implementations), as these can help attract power users and integrators.  
 - Focus on building something that matters and is useful to Ethereum rather than ecosystem generalization
 
+### Zig Updates
+
+**State Transition Progress:**
+- Cayman provided top-level organization review and plans deeper review of actual operations
+- NC expanded spec test coverage to support all forks through Electra with 1,700 tests available
+- Team closed SSZ single tree bits issue as all outstanding APIs appear to be implemented
+
+### Fusaka Bug Bounty Updates
+
+**Bug Bounty Results:**
+- Ongoing review of Fusaka bug bounty submissions with no critical issues identified yet
+- Best finding so far involves rate limiting incorrectly counting tokens, causing peers to be undercharged
+
 ## Updates
 
 **Matthew:**

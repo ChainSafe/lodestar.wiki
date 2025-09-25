@@ -21,7 +21,7 @@ Recording/Transcript: https://drive.google.com/drive/folders/1_S53xTasuzqT9WQnUn
   - For Glamsterdam, the team plans to involve more engineers earlier in the process for reviews, rubber ducking, and spec interpretation to avoid late-stage context compression.  
 - Merge-early discipline: Consensus emerged to adopt a "merge early behind flags" approach for Glamsterdam to avoid the long-lived branch challenges experienced with Fusaka. This involves merging functional code into unstable behind fork epoch flags set to infinity until activation, protecting users from accidental activation while enabling continuous integration. 
 - Process hygiene: Pair reviews and having a second engineer “own” spec-reading with the implementer should be part of the plan to improve correctness and keep context distributed for ePBS and any intertwined features.  
-- Scope and timelines: Expect spec churn and DevNet-driven scope shifts for EPBS; NC estimates DevNet-0 earliest in November with Prism-first interop likely late October, emphasizing the need to push functional slices early and iterate in public DevNets [1].  
+- Scope and timelines: Expect spec churn and DevNet-driven scope shifts for EPBS; NC estimates DevNet-0 earliest in November with Prism-first interop likely late October, emphasizing the need to push functional slices early and iterate in public DevNets.  
 - Matthew emphasized the critical importance of having someone to discuss complex technical decisions with, noting this was one of the most helpful aspects during Fusaka development. The team plans to formalize this as part of their process for EPBS work.
 - Interaction with Zig milestones: No major JS refactor is anticipated for Glamsterdam, but exposure decisions for Zig modules and state critical paths should be tracked so Zig integration timelines do not collide with EPBS deliverables. 
 - NC estimates DevNet-0 for ePBS earliest in November, with Prysm-first interop likely late October.
@@ -73,7 +73,7 @@ Recording/Transcript: https://drive.google.com/drive/folders/1_S53xTasuzqT9WQnUn
 
 - Cut v1.35.0-rc.0 on Thursday with confirmed testnet configs; ensure peer update + block-input downscoring line + minimal metric fixes are in before tagging.  
 - Infra: Increase disk for super-node hosts (starting with Sepolia) and decide on forcing super-node flags for low-validator nets so custody/sampling is meaningfully exercised. Specific decisions here will be made upon further analysis of testnet network metrics and server infrastructure.
-- ePBS (Glamsterdam): Start merging early, behind flags, and set up reviewer pairs per feature slice to distribute spec context and accelerate validation; line up a November target for DevNet-0 participation as code becomes functional [1].  
+- ePBS (Glamsterdam): Start merging early, behind flags, and set up reviewer pairs per feature slice to distribute spec context and accelerate validation; line up a November target for DevNet-0 participation as code becomes functional.  
 - Bun path: Fix LevelDB binding bug, stand up a small Bun-based deployment, and begin collecting comparative metrics to guide DB adapter choices and runtime integration risks.
 
 ***

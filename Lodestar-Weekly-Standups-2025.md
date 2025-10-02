@@ -4,10 +4,150 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-35 (September 30, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8467
+
+Recording/Transcript: https://drive.google.com/drive/folders/1BTalcLT5JfiTvXrmblx5ibfdgytnFOiC
+
+## Planning/Discussions
+
+### Fusaka Release Status and Planning
+
+**Release Candidate Progress:**
+- RC1 has been pushed out successfully with most critical features included from RC0
+- Matthew is working on two remaining non-urgent issues: proper unit testing for error handling and implementing validation checks for earliest available slot requests to prevent bad requests from other clients
+- The team is working on infrastructure improvements to pass peer ID information into request handlers for better logging and debugging of problematic client interactions
+
+**Release Timeline:**
+- Final RC planned for Friday with data collection over the weekend
+- Full 1.35 release targeting Tuesday of next week pending Holesky fork results
+- All development and production nodes have been updated with the latest builds
+- Commit boost has been implemented across all production nodes for the transition
+
+**DevNet Status:**
+- DevNet 3 experiencing instability with only 50% participation across all clients (both EL and CL)
+- Lodestar nodes generally performing well except for two nodes with disk space issues
+- Database sizes are normal (~400GB for expected blob count), but Docker daemon may be accumulating extra logs
+- Holesky Shadow fork completed successfully, indicating good alignment of configs for the upcoming Holesky transition
+
+### Glamsterdam (EPBS) Development Updates
+
+**Implementation Progress:**
+- Core preparation work completed for blob scheduling and EPBS timing handling
+- Legacy code cleanup including deprecated spec elements like seconds-per-slot configurations
+- Timeline assessment shows Lodestar is on par with other clients (Prysm and Teku are similarly positioned)
+- Estimated one month until testnet readiness based on current progress
+
+**Technical Challenges Identified:**
+- Light client header modifications required due to execution payload header changes in beacon block body
+- KZG commitment handling needs updates - current spec only includes commitment root without blob count information
+- NC raised concerns about determining expected blob count without explicit count field in beacon block body
+- Block input infrastructure modifications needed to work with EPBS architecture
+
+### Bun Integration Status and Challenges
+
+**Performance Improvements and Issues:**
+- Updated to latest upstream dependencies with cleaner repository structure
+- Integrated upstream hashtree (bun-native) showing faster state transitions for both block and epoch processing
+- Critical performance regression identified: register validator calls taking progressively longer over time, interfering with validator duties
+- Socket management issues discovered - sockets not closing properly in Bun runtime, requiring manual cleanup of event listeners
+
+**Database Integration Challenges:**
+- Level DB integration showing corruption issues when reading databases written by existing Lodestar
+- Testing LMDB as alternative with faster reads but slower writes
+- Need for comprehensive database timing metrics to isolate performance bottlenecks
+- Missing garbage collection observability compared to Node.js runtime
+
+**Development Infrastructure:**
+- Infrastructure team working on Ansible playbooks for Zig and Bun deployment automation
+- Feat-2 server collecting Bun metrics for performance comparison
+- Unit testing approach needed to isolate and validate individual component behavior before full integration
+
+### Observability and Debugging Limitations
+
+**Bun Debugging Constraints:**
+- WebKit inspector protocol available but significantly less rich than Chrome DevTools
+- UI extremely buggy in Firefox on Linux, requires Safari for stable debugging experience
+- Timeline-based profiling only - cannot separate heap snapshots from CPU profiles
+- No equivalent to Node.js fine-grained debugging capabilities
+
+**Proposed Solutions:**
+- Inspector protocol TypeScript API available for custom debugging UI development
+- Focus on unit testing smaller code pieces to identify behavioral differences
+- Waiting for public Vitest release with built-in Bun runtime support for better testing infrastructure
+
+## Updates
+
+### Matthew
+- Triaged remaining Fusaka issues to two non-critical items: proper unit testing for error handlers and request validation improvements
+- Most critical functionality successfully included in RC0, remaining work focused on logging and minor metrics updates
+- Identified socket-related issues from problematic EL client interactions, generated tracking issues for resolution
+
+### Nico
+- Implemented EPBS preparation work including blob scheduling and timing infrastructure
+- Cleaned up deprecated spec elements and legacy boilerplate code
+- Fixed FOCIL implementation to use EPBS and resolved bugs from engine API spec refactoring
+- Updated metrics infrastructure to align with latest specification requirements
+
+### Cayman
+- **Bun Integration**: Updated Lodestar-bun to latest upstream dependencies with cleaner repository architecture
+- **Performance Analysis**: Identified critical register validator performance regression and socket cleanup issues
+- **Database Work**: Investigating Level DB corruption issues and testing LMDB as alternative database backend
+- **Metrics Collection**: Running performance comparison on feature 2 server, requesting team assistance with metrics analysis
+- **Integration Progress**: Working on hashtree, LMDB, and byte-to-int helper integrations into main Lodestar codebase
+
+### Nazar
+- **Socket Investigation**: Identified Bun-specific behavior where message ports and sockets require manual event listener cleanup
+- **CI/CD Improvements**: Added cross-platform CI pipeline for Level DB Zig bindings (Windows, Mac, Linux)
+- **Database Bindings**: Opened PR for native "get many" implementation in Lodestar-bun Level DB interface
+- **Testing Strategy**: Advocating for focused unit testing approach to identify Bun runtime behavioral differences
+- **Tooling Updates**: Waiting for public Vitest release with native Bun runtime support
+
+### Bing
+- Completed BLST PR and moving bindings to Lodestar-bun repository
+- Transferring FFI.zig file, TypeScript bindings, and tests to Lodestar-bun
+- Ready for integration review in upcoming Lodestar PR, recommending ignoring TypeScript components in current PR
+
+### Tuyen  
+- Persistent tree PR ready for Cayman's review
+- Investigated batch processing for persistent Merkle tree but results below expectations
+- Hash tree performance analysis: 80% faster on Linux servers, minimal improvement on Mac Silicon
+- Planning to continue with persistent Merkle tree work and return to state transition PR to address CI issues
+
+### NC
+- Raised technical concerns about light client header modifications required for EPBS
+- Identified KZG commitment handling issues where spec lacks blob count information
+- Reviewing block input infrastructure modifications needed for EPBS integration
+- Awaiting responses from EPBS specification channel on raised concerns
+
+### Kai (EPF)
+- Implemented gossip-sub topic membership and control message piggyback functionality
+- Working on message publish implementation
+- Identified memory management challenges with slices referenced by multiple objects including map caches
+- Planning to complete publish and subscribe features before moving to heartbeat implementation
+- Posted current PR progress for review
+
+**Zig Roadmapping:**
+- Zig roadmapping session scheduled for Thursday
+- Continued progress on state transition and persistent tree implementations
+- Cross-platform CI improvements for better development workflow
+
+### Action Items
+
+- Complete final RC for 1.35 on Friday with weekend data collection
+- Infrastructure team to implement Zig/Bun deployment automation in Ansible playbooks
+- Continue Bun performance investigation focusing on register validator regression and socket cleanup
+- Address EPBS specification concerns regarding light client headers and KZG commitment counts
+- Complete BLST bindings migration to Lodestar-bun repository
+- Schedule and conduct Zig roadmapping session
+- Finalize Argentina off-site logistics and activity bookings
+
+***
+
 # Lodestar Standup 2025-34 (September 23, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8421
 
-Recording/Transcript: https://drive.google.com/drive/folders/1_S53xTasuzqT9WQnUnC1tLEP_TOj4KXj?usp=drive_link
+Recording/Transcript: https://drive.google.com/drive/folders/1_S53xTasuzqT9WQnUnC1tLEP_TOj4KXj
 
 ## Planning/Discussions
 

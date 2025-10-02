@@ -1,3 +1,126 @@
+# Lodestar Zig Roadmap Discussions #5  (October 2, 2025)
+
+## Blast Z Integration
+
+The Blast Z refactor has been merged to support only the Min PK variant for Ethereum use cases, establishing it as a standalone Zig binding (04:48).
+
+- This refactor streamlines the Blast Z repo to focus exclusively on Ethereum, dropping support for other bus binding variants.
+- Cayman Nava and Bing Hwang Tan coordinated to separate BUN bindings from the Blast Z PR, cleaning the repo and enabling clearer integration paths.
+- Minor API changes require replacing some direct Blast calls in State Transition Z, mostly involving simple function name adjustments with similar signatures.
+- The Blast Z binding is now used in Lodestar’s BUN package and will also be consumed in State Transition Z, paving the way for unified usage across components.
+
+Passing BLS spec tests at the Blast C layer is recognized as an important trust milestone (14:45).
+
+- Bing Hwang Tan committed to reviewing and potentially enhancing Blast to ensure it passes these tests, although this is a lower priority since spec tests are already passing at higher layers.
+- This testing will provide formal validation of the Blast C code quality and reliability, crucial for broader adoption.
+
+## State Transition Z Progress
+
+State Transition Z PR is ready for another full review after extensive refactoring and addressing previous comments (08:44).
+
+- Tuyen Nguyen refactored parameters to presets, introduced constant modules, and improved domain type handling to prepare for spec tests.
+- Some domain-specific commands now populate values early to align with the expected state shapes.
+- Remaining tasks include adding unit tests for certain utilities before spec tests can fully run, ensuring robustness.
+
+The testing framework for spec tests supports all currently supported hard forks but is paused pending finalization of Tuyen’s PR (11:34).
+
+- Navie Chan established the framework and recommends an initial review now to confirm the structure before expanding test coverage.
+- The spec test runner deliberately avoids OOP to reduce redundancy, reflecting Zig’s different testing execution model compared to JavaScript.
+- Once merged, spec tests will expand to cover epoch transitions and other critical areas to ensure full coverage.
+
+State Transition Z aims to deliver parity with the current Lodestar implementation by integrating multiple components including Blast, persistent Merkle trees, and future SSZ tree-backed views (20:27).
+
+- This integration will enable an equivalent but more efficient and reliable state transition process within Lodestar.
+- Cayman Nava emphasized the importance of completing this before shifting attention to other components like LibP2P.
+- Coordination between performance profiling and debugging on BUN and Zig sides is crucial to ensure smooth deployment.
+
+## SSZ and Persistent Merkle Tree Development
+
+Persistent Merkle tree bindings exist in the Lodestar BUN repo with ongoing integration efforts (33:30).
+
+- The current bindings are synchronous, but asynchronous execution with background threads and promise-based JavaScript interfaces was demonstrated to unblock more complex workflows.
+- This asynchronous model will enable non-blocking operations and improve overall performance in Lodestar.
+
+SSZ updates focus on implementing persistent Merkle trees with efficient APIs and unit test coverage (18:51).
+
+- Tuyen Nguyen completed trivial API implementations for persistent Merkle trees and is benchmarking performance-critical functions like validators traversal to decide if container structures are needed.
+- These benchmarks will guide optimization strategies to balance complexity and speed.
+- Removing unnecessary APIs and code cleanup continues to ensure a lean implementation aligned with Zig’s idioms.
+
+Integration of SSZ tree-backed views into State Transition Z is planned as the next major step after current PR merges and spec test completions (18:00).
+
+- This will replace current struct-based state representations with tree-backed structures, improving scalability and performance.
+- Coordination with Blast and Merkle tree components is key to achieving a fully native Zig state transition pipeline.
+
+## Lodestar BUN Bindings and Deployment Strategy
+
+The Lodestar BUN repo now contains bindings for hash tree hashing, LevelDB, LMDB, and persistent Merkle tree, with ongoing work to integrate these into Lodestar (33:30).
+
+- Cayman Nava demonstrated asynchronous binding usage with background threads returning promises, a crucial step to handle non-blocking operations in JavaScript.
+- Next integration steps include adding Blast support and implementing a PUB key cache mapping for native objects to accelerate lookups.
+
+A multi-pronged deployment approach is underway to run Lodestar with BUN in both local and cloud environments (40:44).
+
+- Infrastructure teams are working on DevOps automation to deploy Lodestar with a BUN flag across server fleets, enabling production-level testing and monitoring.
+- Developers are encouraged to build BUN bindings locally and run nodes with BUN to collect logs and metrics for diagnosing issues early.
+- Top-down troubleshooting involves running nodes to identify runtime and metric gaps; bottom-up efforts focus on passing tests under BUN to ensure correctness.
+
+Profiling is a high priority to identify performance bottlenecks in the BUN runtime (37:19).
+
+- Tuyen Nguyen highlighted the need for profiling tools comparable to those in Node.js to quickly spot issues.
+- Discussions included building a debug-symbol-enabled version of BUN (BUN Profile) for deeper profiling and investigation.
+- Continuous upgrades to BUN versions are recommended due to rapid fixes and improvements, especially around performance and stability.
+
+## LibP2P Gossip Sub Implementation Challenges
+
+Development of the LibP2P gossip submodule is ongoing but facing memory management challenges related to multiple message caches and peer relations (23:46).
+
+- Kai Chen is prioritizing getting the publish-subscribe system working first before addressing memory release issues.
+- The current codebase reflects complex layered concepts including pub-sub topics, peer tracking, gossip layers, scoring, and partial messages, complicating clean implementation.
+- Cayman Nava advised implementing a naive working version first to better understand the system before optimizing.
+- Integration of Zig-based LibP2P into Lodestar remains a longer-term goal after stabilizing core state transition workloads.
+
+## Zig Versioning and Tooling Stability
+
+Team consensus is to standardize all libraries on Zig version 0.14.1 and postpone upgrading to 0.15 or beyond until after 0.16 release (31:00).
+
+- This decision avoids unnecessary disruptions during critical development phases focused on building core logic.
+- Navie Chan and Tuyen Nguyen emphasized the need to keep all components aligned on the same Zig version to prevent compatibility issues.
+- The main benefit of newer versions like 0.15 is faster compile times, which is seen as a developer experience improvement but not essential now.
+- A CI PR was submitted to verify build consistency across Zig versions, improving reliability across the codebase (51:19).
+
+## Action items
+### Cayman Nava
+
+- Review Blast Z PR for Lodestar BUN bindings and provide feedback (07:43)
+- Review Navie Chan’s spec test framework PR and provide feedback (13:44)
+- Review Tuyen Nguyen’s setNode API changes in Persistent Merkle tree and provide feedback (50:52)
+- Review Navie Chan’s Zig build synchronization CI PR for usability (51:42)
+- Encourage team to experiment with Bun and Bun bindings locally and submit observations or issues (48:50)
+
+### Bing Hwang Tan
+
+- Look into running and passing BLS spec tests at Blast C layer (15:59)
+- Aid in integration of Blast bindings into Lodestar BUN repo and assist performance verification (36:00)
+
+### Tuyen Nguyen
+
+- Finalize unit tests within State Transition Z implementation and perform self-review for refactor opportunities post basic functionality (10:13)
+- Continue performance testing of Persistent Merkle tree operations focusing on validator property accesses and containers vs struct usage; provide benchmarking data (18:51)
+- Investigate profiling capabilities on Bun runtime for performance diagnostics, try running Bun on local Mac environment (37:19)
+- Review the Lodestar BUN repo issues and contribute on debugging BUN compatibility and performance (46:04)
+
+### Kai Chen
+
+- Continue work on Gossip Sub implementation focusing on publish-subscribe functionality before addressing resource cleanup and memory leak issues (23:42)
+- Share draft PR for peer review and feedback on libp2p Gossip sub implementation (28:42)
+
+### Navie Chan
+
+- Continue extending spec test coverage post current PR merge, focusing on Epoch transition tests (11:34)
+- Maintain non-OOP spec test codebase to keep low redundancy for Zig (14:30)
+- Finalize and publish the CI PR for checking Zig build status sync (51:19)
+
 # Lodestar Zig Roadmap Discussions #4  (Setepmber 18, 2025)
 Recording/Transcript: https://drive.google.com/drive/folders/1euf1lhQRUIfLwwPfAQFwgcvRBZZJCvfI?usp=drive_link
 

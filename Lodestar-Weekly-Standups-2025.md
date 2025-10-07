@@ -4,6 +4,137 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-36 (October 7, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8493
+
+Recording/Transcript: https://drive.google.com/drive/folders/15L7kT6mxC_1aiqzhTMvRmroKSxzQM_d-
+
+## Planning/Discussions
+
+### Fusaka Release Status and Holesky Fork
+
+**BPO1 Activation on Holesky:**
+- Holesky successfully activated BPO1 with no observed issues during the fork transition
+- The network upgrade proceeded smoothly without any client-side complications
+
+**Release Candidate Progress:**
+- Version 1.35 RC3 has been deployed to beta and production hosts approximately 12 hours ago
+- RC3 includes a critical regression fix (issue #8503) from Cayman that significantly improved peering behavior
+- Additional fixes included port issues and Nico's merge of blob sidecars serving post-Fulu functionality
+- Team planning to evaluate metrics data before final v1.35 release decision (today or tomorrow)
+
+**DevNet Infrastructure Issues:**
+- DevNet 3 Besu node experienced disk space exhaustion, which appears isolated to this single node
+- The issue is likely Fulu-related rather than affecting mainnet users, so may not block the 1.35 release
+- Matthew assigned to investigate the root cause, though it's not expected to be a release blocker
+- Observation that this seems specific to blob storage on DevNet rather than a general pruning issue
+
+**Release Strategy:**
+- Primary target audience for 1.35 is mainnet users rather than testnet operators
+- Sepolia may require a future 1.36 RC0 with refined Fusaka-related issues
+- Team to review post-fix metrics asynchronously and make final release decision
+
+### Glamsterdam (EPBS) Implementation Progress
+
+**Core Development Milestones:**
+- Container definitions for Glamsterdam have been merged but not yet wired in due to type system complexities
+- NC has merged the PR to fix type issues and wire in the containers
+- State transition implementation for EPBS is approximately 50% complete with a draft PR planned for later today
+
+**Implementation Challenges:**
+- EPBS spec tests are notably lacking, particularly around withdrawal functionality
+- This presents challenges for validation and testing of the implementation
+
+**FOCIL Development Status:**
+- FOCIL development has become stagnant across other client teams
+- Lodestar appears to be the only consensus layer client maintaining up-to-date FOCIL spec compliance
+- This limits interoperability testing capabilities, essentially making Lodestar a test client for execution layer teams
+- Current state prevents meaningful multi-client testing for FOCIL features
+
+### Bun Runtime Integration
+
+**Infrastructure Automation:**
+- Chiemerie has opened a PR in the Lodestar Ansible development repository to enable Bun deployment
+- The integration allows setting a "use bun" flag for automated system deployment using Bun instead of Node.js
+- This represents a significant step toward production-ready Bun deployments through existing infrastructure
+
+**Development Challenges:**
+- Tuyen encountered profiling issues when attempting to use Bun for development work
+- Remote profiling with flame graphs crashes consistently, limiting debugging capabilities
+- Small network tests work successfully, but larger workloads (like forking scenarios) cause crashes
+- This suggests memory or resource management issues that require further investigation
+
+**Deployment Timeline:**
+- Goal to merge Ansible integration within the next few days
+- Plan to deploy to a feature group for initial production testing and metrics collection
+
+## Updates
+
+**Cayman**
+- Successfully merged the state transition Zig initial refactor PR into the main branch
+- Updated to latest BLST-Z version, ensuring all dependencies are current
+- Added follow-up PR to integrate latest BLST improvements
+- Opened PR to add spec tests for BLST-Z as a sanity check for Zig consumers
+- Emphasized need to review NC's spec test framework PR before major code additions
+
+**NC**
+- Working on converting beacon state representation from struct-based to tree view architecture
+- Identified significant gaps in unit test coverage for tree view code in SSZ-Z
+- Planning to add comprehensive unit tests and ensure all APIs are ready for production use
+- Taking time off Thursday through next Tuesday, which may delay responses
+
+**Tuyen**
+- Persistent Merkle tree PRs reviewed by Cayman with ongoing improvements
+- Opened additional PR for set API optimizations (next node improvements)
+- These changes are not critical but provide nice-to-have performance benefits
+
+**Bing (Absent)**
+- Working on [moving C-ABI portions of state transition to lodestar-bun](https://github.com/ChainSafe/state-transition-z/issues/53)
+- Ran into some build issues with imports, specifically, specifying build options in multiple upstream dependencies seem to create a duplicate `options.zig` file during the build process, which zig disallows. 
+  - This is fixed by 'overriding' upstream dependencies by passing in a `shared_build_options` module from the module that consumes the dependencies, but last I was working on this I was trying to see how to let `zbuild` express this.
+
+**Matthew (Absent)**
+- Continued observation of Fusaka metrics on Holesky and caught several bungs in the byRange requests
+- Will re-evaluate and mark PR as ready for review if satisfactory.
+- Also updating ReqResp for earliest available slot and `MIN_EPOCHS_FOR_DATA_COLUMN_SIDECARS_REQUESTS`
+- Reading over backfill code in Lighthouse and Teku to prepare for integration as next big feature implementation
+
+
+### EPF Contributors Progress
+
+**Rahul**
+- Received review feedback from Cayman and Nico on era file PR, working on requested changes
+- Completed progressive containers implementation with passing spec tests
+- Waiting for new spec test release to address bugs in current test suite
+- Planning to work on remaining era file features and review compatible union SSZ work
+- Confirmed availability for DevConnect presentation if able to attend
+
+**Nena**
+- Working on node recreation with Kurtosis to achieve one-to-one assertion parity
+- Created new draft that builds nodes from Kurtosis service context with proper URL configurations
+- Main functions now include curtosis config, create node from curtosis, and beacon/validator/execution node recreation
+- Testing end-to-end parity with multi-fork tests, with fallback to simpler DAP tests if needed
+- Ensuring Kurtosis package handles CL/EL connection wiring correctly (different from Docker approach)
+
+**Kai**
+- Spent time supporting PQNet DevNet zero testing and debugging, with DevNet zero now running successfully
+- Working on tests for publish and subscribe functionality in Zig libp2p implementation
+- Refactoring code to use arena allocation for temporary objects during RPC handling
+- Goal to complete publish and subscribe functionality by end of week
+
+## Action Items
+
+- Team to review post-regression-fix metrics and make async decision on 1.35 release
+- Matthew to investigate DevNet 3 Besu node disk space issue (non-blocking for release)
+- Review and merge Chiemerie's Ansible Bun integration PR
+- Review NC's spec test framework PR before adding more Zig code
+- Nazar to ping team members for review on pending PRs
+- Team members to submit remaining passport and travel information for DevConnect
+- Continue EPBS state transition implementation work with draft PR
+- Complete review of Chiemerie's Zig mirror implementation for internal testing
+
+***
+
 # Lodestar Standup 2025-35 (September 30, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8467
 

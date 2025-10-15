@@ -4,6 +4,223 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-37 (October 14, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8508
+
+Recording/Transcript: https://drive.google.com/drive/folders/1EXAfX4aELYrzEEnYGJ3LKvUkIiuRv_pQ
+
+## Planning/Discussions
+
+### Sepolia Fork Status and Release Planning
+
+**Successful Sepolia Chain Stabilization:**
+- Sepolia fork completed successfully with the chain returning to normal operations
+- Post-fork issues resolved including respecting the blob limit and CGC (Custody Group Count) value handling raised by Barnabas
+- Minor outstanding tickets remain but are addressed by Matthew's PR (not yet merged)
+
+**Version 1.36 Release Planning:**
+- Phil initiated 1.36 milestone targeting the upcoming Hoodi fork scheduled for October 28th
+- Target timeline: Release Candidate by October 24th providing adequate preparation time
+- Mainnet fork potentially following in early December if Hoodi deployment succeeds
+- Two-week preparation window established for issue resolution and integration
+
+### Critical Fusaka Security Vulnerabilities
+
+**Sherlock Hackathon Findings:**
+- Three vulnerabilities identified during Sherlock security assessment
+- First vulnerability: Previously known and already addressed
+- Second vulnerability: Valid issue that has been resolved
+- Third vulnerability: Active sync deadlock issue currently under investigation by Matthew
+
+**Sync Deadlock Technical Analysis:**
+- **Root Cause**: Modified by-range sync code converted error to warning to allow syncing through empty epochs
+- **Issue Manifestation**: When requesting consecutive epochs (147-148) from Lodestar nodes, empty block arrays returned causing indefinite hang
+- **Investigation Findings**: Lodestar nodes serving empty responses for periods when blocks should be available
+- **Hypothesis**: Early network period may lack backfilled ranges, but unclear why empty array returned instead of "resource unavailable" error
+
+**Immediate Resolution Strategy:**
+- Revert warning back to error to resolve deadlock condition
+- Add investigation of proper empty epoch sync handling to technical debt backlog
+- Database investigation planned to understand why empty responses served for valid block ranges
+
+**Security Testing Impact:**
+- Protocol hardening test case failure: 32 missed slots scenario would not pass current implementation
+- Current Electra implementation passes the test, indicating regression introduced during refactoring
+
+### Database and Infrastructure Issues
+
+**Storage Backend Regression Analysis of Out of Disk Devnet-3 nodes:**
+- Potential regression in v1.35 where data store switched from LevelDB to filesystem backend
+- Nodes experiencing disk space exhaustion may be related to improper data store clearing
+- Cayman's hypothesis: Nodes running prior commits with filesystem-backed data store not clearing properly
+- Some nodes (Geth) magically returned to normal, while others (Nethermind) continue experiencing issues
+
+**Pruning Mechanism Verification:**
+- Nico highlighted need to verify pruning logs and functionality
+- Some nodes manually configured with edited min epochs retention settings require validation
+- Database integrity checks needed to ensure proper block storage and retrieval
+
+### EPBS/Glamsterdam Development Updates
+
+**Development Timeline Delays:**
+- EPBS coordination call indicates most client teams not ready for DevNet deployment by end of October
+- Potential delays expected for multi-client EPBS testing
+- Ongoing specification discussions about reverting trusted payment flow approach
+- Issues to be discussed in upcoming ACDC (All Core Devs Consensus) call
+
+**Current Implementation Status:**
+- Draft PR from NC side not yet ready for review
+- Specification uncertainties affecting development timeline across ecosystem
+
+### Bun Runtime Integration Challenges
+
+**Database Performance Issues:**
+- Critical bug identified in LevelDB Bun controller affecting `limit` and `reverse` option handling
+- Cayman opened PR to fix controller options respect
+- Performance degradation due to fully synchronous operations vs. async NAPI bindings
+- All operations occurring on main thread causing bottlenecks
+
+**Runtime Compatibility Problems:**
+- Async functions with randomness performing 7x slower under Bun compared to Node.js
+- BLS node crashes when subscribing to onSend events
+- Profiling limitations: 3-second maximum profile duration, crashes on longer workloads
+- Worker thread compatibility issues preventing comprehensive testing
+
+**FFI Boundary Optimization Needs:**
+- Current implementation crosses FFI boundary for every individual entry during batch operations
+- NAPI binding processes entire batches in single boundary crossing for better efficiency
+- [Nazar's "get many" PR](https://github.com/ChainSafe/lodestar-bun/pull/16) demonstrates improved approach for bulk operations
+
+**Infrastructure Deployment Considerations:**
+- Current Bun deployment uses pre-built JavaScript files instead of direct TypeScript execution
+- Mixed file type usage (TypeScript for Bun bindings, JavaScript for non-Bun) may cause stack trace confusion
+- Ansible scripts still using Bun 1.2.23 instead of latest 1.3 version
+
+**Community Engagement Opportunities:**
+- Jared (Bun lead maintainer) actively monitoring Lodestar repository
+- Phil planning outreach to Bun team for production environment migration support
+- Opportunity to compile pain points list for upstream development prioritization
+
+### Zig Build System Integration Issues
+
+**Cross-Module Dependency Conflicts:**
+- Critical build error when integrating state transition library into Lodestar Bun bindings
+- Issue caused by duplicate file usage across multiple modules due to different SSZ library versions
+- Resolution requires identical commits for both top-level and transitive SSZ dependencies
+
+**Dependency Management Challenges:**
+- Top-level SSZ dependency in Lodestar Bun must match exact commit used by state transition library
+- Build system enforces exact matching - slight differences cause compilation failure
+- Poor developer experience requiring manual synchronization of dependency versions
+
+**Documentation Needs:**
+- Issue documented only in private communications between Cayman and Bing
+- Need for accessible documentation or code comments for future reference
+- Proposal for developer FAQ or enhanced build file comments
+
+## Updates
+
+### Core Development Team
+
+**Matthew**
+- Investigated and identified root cause of sync deadlock vulnerability from Sherlock findings
+- Planning database investigation to understand empty block response behavior
+- Working on funding mechanism proposal for DevConnect discussions
+- Addressing remaining security issues including duplicate block ignore functionality
+
+**Nico**
+- Identified sync deadlock issue during security review process
+- Highlighted protocol hardening test case implications (32 missed slots scenario). We currently may not pass those, should check.
+- Monitoring EPBS development coordination and timeline discussions
+- Noted need for pruning mechanism validation across different storage backends
+
+**Cayman**
+- **Database Work**: Fixed LevelDB Bun controller bug for limit/reverse options, exploring LMDB and SQLite alternatives
+- **Zig Integration**: Resolved SSZ dependency conflict requiring exact commit matching across modules
+- **Infrastructure**: Identified deployment using JavaScript files instead of TypeScript, working on BLST bindings PR
+- **Bun Engagement**: Noted Jared's repository attention, supporting upstream compatibility improvements
+
+**Tuyen**
+- **Performance Analysis**: Identified 7x slower async randomness functions in Bun vs Node.js runtime
+- **Database Issues**: 30-second delays resolved by Cayman's limit/reverse fix
+- **Profiling Limitations**: Bun profiling crashes beyond 3 seconds, different approach needed for performance optimization
+- **Multi-file Support**: Working on Zig structure usage for improved block struct implementation
+
+**Nazar**
+- **FFI Optimization**: Identified efficiency issues with current LevelDB Bun binding approach
+- **Testing Integration**: Working on end-to-end test compatibility with Bun runtime
+- **Compatibility Advocacy**: Engaging with community on NodeJS vs Bun compatibility responsibilities
+- **Open PRs**: Multiple PRs pending review including differential binary syncing
+
+### Zig Development Progress
+
+**Bing**
+- Moved C-ABI functions from state transition to build lodestar-bun for better organization
+- Opened cleanup PRs removing duplicate code and constants across modules
+- Investigating memory allocation optimization opportunities within epoch/slot processing
+- Reviewing BLST bindings PR for potential improvements
+
+**Tuyen (Zig)**
+- Added multi-file input support using native Zig data structures
+- Restructured block struct with additional metadata to unblock state transition development
+- Removed unnecessary query usage at block level (already available at piece level)
+- Focusing on conventional hold/release patterns instead of acquire/release approach
+
+**Cayman (Zig)**
+- Working on spec test improvements with upcoming PR
+- Supporting cross-team integration efforts and dependency management
+
+### EPF Contributors Progress
+
+**Rahul**
+- **Era Files**: Successfully producing era files using Lodestar implementation
+- **SSZ Work**: Completed comparative union implementation, waiting for new consensus spec test release
+- **Next Steps**: Seeking guidance on CLI options for era file production (every 8192 slots vs on-demand)
+- **Future Contributions**: Completed assigned SSZ Zig components, requesting additional Zig development tasks
+
+**Nena**
+- **Simulation Framework**: Finalized first draft of node recreation framework entirely based on Kurtosis SDK
+- **Docker Migration**: Successfully removed Docker dependencies, now fully Kurtosis-based
+- **Multi-fork Testing**: Basic functionality working through epoch 3 of Bellatrix fork
+- **Current Blocker**: JSON RPC "unknown account" error in transaction signing due to EL genesis account recognition issues
+- **Documentation**: Writing comprehensive documentation for PR feedback and issue resolution
+
+**Kai**
+- **GossipSub Completion**: Finished heartbeat feature, completing all core GossipSub functionality
+- **Testing Infrastructure**: Each feature includes basic testing framework
+- **Next Phase**: Focusing on comprehensive testing and quick transport interop validation
+- **Performance Optimization**: Investigating spike test implementations from JS GossipSub for potential integration
+
+### Administrative Updates
+
+**Zig Roadmapping Session:**
+- Phil proposed scheduling Zig roadmapping session one hour earlier than usual
+- Focus on development priorities, dependency management, and integration challenges
+- Team coordination for optimal participation timing
+
+**Security and Compliance:**
+- Protocol hardening test cases require team attention for compliance validation
+- Cayman to receive access to security test cases for verification work
+
+**Development Process Improvements:**
+- Need for accessible documentation of complex build system issues
+- Proposal for developer FAQ or enhanced code comments for common problems
+- Focus on knowledge management for Zig-specific development challenges
+
+## Action Items
+
+- Matthew to revert by-range error handling to resolve sync deadlock vulnerability
+- Matthew to investigate database empty response behavior and storage backend issues
+- Phil to initiate 1.36 milestone and coordinate Hoodi fork preparation timeline
+- Phil to compile Bun pain points for upstream engagement with development team
+- Cayman to review BLST bindings PR and coordinate with Rahul on additional Zig tasks
+- Team to verify pruning functionality across different storage backends
+- Document Zig build system dependency management requirements for future reference
+- Schedule Zig roadmapping session with adjusted timing
+- Validate protocol hardening test case compliance post-security fixes
+
+***
+
 # Lodestar Standup 2025-36 (October 7, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8493
 

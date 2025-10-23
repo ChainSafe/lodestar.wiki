@@ -4,6 +4,201 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-38 (October 21, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8538
+
+Recording/Transcript: https://drive.google.com/drive/folders/1U4dBJx2cDQzUd9fgRYbqdUpCyugGqghb
+
+## Planning/Discussions
+
+### Fusaka Release Status and Metrics Restoration
+
+**Sepolia BPO1 Activation:**
+- Fusaka successfully activated on Sepolia for BPO1 fork with no issues reported
+- Nodes operating normally despite the network experiencing some forking behavior following canonical chain
+- Validator shutdowns planned by Nimbus and Lodestar teams at end of month providing final data collection opportunity
+- Matthew investigating a break in Holesky and unusual block building patterns for further analysis
+
+**Missing Metrics from Refactoring:**
+- Nico identified that recent refactoring removed critical metrics leaving the team "blind" to performance outcomes
+  - Key missing metrics include getblobs v2 effectiveness and reconstruction statistics
+- Matthew acknowledged the issue and actively working to restore all previously tracked metrics
+- Metrics restoration critical for understanding system behavior and validating optimizations
+
+**Release Candidate Planning:**
+- Phil planning to cut next Release Candidate by end of week
+- Potential inclusion of "partial super node" feature pending discussion resolution
+  - Agreed to have a feature to do partial reconstruction of blobs that we would like on demand
+  - Nomenclature to be decided for the flag
+  - See "Partial Super Node Architecture Proposal"
+
+### Signature Verification for Data Column Gossip
+
+**Technical Debate:**
+- Nico raised concerns about potential attack vectors if signature verification not performed on regossip data columns
+- Matthew recalled historical spec discussions indicating BLS signature verification not required for gossip objects (blocks, blobs, columns)
+- Current implementation only performs KZG signature verification on headers, not full BLS validation
+- Cayman characterized the lack of verification as "sketchy" given security implications
+
+**Specification Analysis:**
+- Matthew noted spec only explicitly requires signature checks during backfilling, not regular gossip propagation
+- Team consensus to conduct "homework" investigation into original rationale for this design decision
+- Need to determine if targeted validation changes should be implemented for specific security scenarios
+- Agreement to document findings and revisit implementation approach based on research
+
+### Partial Super Node Architecture Proposal
+
+**Initial Concept:**
+- Nico proposed "partial super node" where nodes subscribe to and store all 64 columns but only advertise the minimum required 4 custody columns
+- Goal to save bandwidth and CPU resources by avoiding full data matrix reconstruction while maintaining local data availability
+- Implementation would reduce p2p advertisement overhead while preserving ability to reconstruct full data locally when needed
+
+**Team Discussion and Decision:**
+- Matthew initially positive about the concept for resource optimization
+- Cayman advocated for simpler code and being a "good network participant" by advertising all 64 columns
+- Alternative approach: scale network capacity by running more validators rather than implementing bandwidth-saving heuristics
+- Team consensus shifted toward maintaining simplicity and full participation, deferring optimization unless necessary
+- Decision to prioritize straightforward implementation and network health over premature optimization
+
+### Infrastructure and Deployment Updates
+
+**Hoodi Fork Preparation:**
+- Phil and Chiemerie actively updating Hoodi nodes for upcoming fork next week
+- No major issues expected based on successful previous public testnet deployments
+- Infrastructure team confident in deployment process and node readiness
+
+**Sync Performance Improvements:**
+- Matthew reported progress on resolving by-range sync stall issue
+- Sync process now progressing cleanly through slot 18,000 with improved stability
+- Resolution of deadlock conditions identified in previous security reviews
+
+### EPBS/Glamsterdam Development Status
+
+**Limited Progress This Week:**
+- Navie reported minimal EPBS-related discussion among client teams this week
+- Focus remains on implementation work rather than specification changes
+- Client teams concentrating on passing operation spec tests and validation
+- NC planning to shift focus to operation spec test completion this week
+
+**Sync from Unfinalized Work:**
+- Nico mentioned open PR for syncing from unfinalized data as initial implementation
+- Feature safe to merge as it's not used by default, providing opt-in capability
+- Implementation provides foundation for more aggressive sync strategies in future
+
+### Bun Runtime and Tooling Improvements
+
+**Deployment Infrastructure:**
+- Cayman fixed bun install errors that were breaking Ansible deployments
+- New "bunfig" configuration implemented for isolated installs preventing cross-contamination
+- SQLite backend preliminary testing on feature-2 server showing comparable performance to LevelDB
+- Database backend alternatives expanding for production deployment flexibility
+
+**Zig BLST Integration Performance:**
+- Initial benchmarking showed Zig BLST integration significantly slower than existing NAPI bindings
+- Bing identified root cause: missing optimization flags causing C libraries (like Snappy) to build in debug mode
+- After adding release flags: Snappy performance now on par or better than NAPI baseline
+- BLST aggregation still ~20% slower even with optimizations, actively investigating remaining performance gap
+- Cayman planning ZBUD updates to allow passing compilation arguments to dependencies for proper release builds
+
+**NPM Publishing Workflow:**
+- Phil highlighted inconsistencies in npm publishing methods across different repositories
+- Working with infrastructure team to standardize before current authentication tokens deprecated
+- Need unified approach to package publication and version management
+
+## Updates
+
+### Core Development Team
+
+**Matt**
+- Investigating Holesky break and unusual block building patterns
+- Actively restoring metrics removed by recent refactors, particularly blobs v2 and reconstruction statistics
+- Progressing on by-range sync stall resolution with successful sync through slot 18,000
+- Coordinating with WIEP contributors on issue triage and contribution workflow
+
+**Nico**
+- Identified critical metrics gap from refactoring creating observability blind spots
+- Proposed partial super node architecture for resource optimization (deferred after discussion)
+- Opened PR for sync-from-unfinalized capability as initial implementation
+- Advocating for signature verification research to validate current gossip security model
+
+**Tuyen**
+- **Fork Choice Optimization**: Dramatically reduced compute-delta time from 180ms to 5ms by restructuring data handling
+- **Implementation Approach**: Decomposed single array into three separate arrays, eliminating undefined entries from inactive validators
+- **Performance Impact**: Optimization makes compute-delta low priority for native code offloading given negligible current cost
+- **Block Generation**: Successfully generated valid Electra block and performed step-transition tests, uncovering and fixing multiple bugs
+
+**Nazar**
+- **Database Work**: Compiling RocksDB with Zig interface to compare with LevelDB and leverage transaction support
+- **State Management**: Hierarchical differential state generation PR under review with additional PRs planned
+- **Coordination**: Working with Nina on refactoring legacy Docker-based function call in sync.ts
+- **Infrastructure**: Evaluating RocksDB transaction capabilities for improved state management
+
+**Cayman**
+- **Bun Deployment**: Fixed bun install errors breaking Ansible with new bunfig for isolated installs
+- **Database Testing**: SQLite backend on feature-2 showing comparable LevelDB performance in preliminary tests
+- **BLST Integration**: Identified debug build issue causing poor Zig BLST performance, resolved Snappy parity, investigating remaining 20% aggregation gap
+- **ZBuild Enhancement**: Planning updates to pass compilation arguments to dependencies for proper release builds
+- **Review Queue**: Will review Rahul's progressive types PR and coordinate on state transition work
+
+**NC**
+- **Spec Test Progress**: Recent PR merges and Tuyen's fixes bringing implementation closer to passing all spec tests
+- **TreeView Improvements**: Identified and fixed bugs in vector/list handling within TreeView implementation
+- **Optimization Work**: Improved dirty-child propagation mechanism to optimize commit updates and reduce unnecessary operations
+- **EPBS Focus**: Shifting attention to passing operation spec tests this week after dealing with Zig build issues
+
+**Bing**
+- **BLST Performance**: Discovered debug build issue causing poor initial performance, resolved Snappy parity after adding release flags
+- **Aggregation Investigation**: BLST aggregation still 20% slower with optimizations, actively debugging remaining performance gap
+- **Build Configuration**: Working to ensure proper release flags propagate through entire dependency chain
+
+### EPF Contributors Progress
+
+**Rahul**
+- **Fulu Integration**: Adding Fulu specifications to state transition implementation with PR awaiting review
+- **Spec Tests**: Working through failing consensus spec tests to validate implementation correctness
+- **Progressive Lists**: Confirming removal of limit from progressive lists as they're designed for unbounded dynamic growth
+- **DevConnect**: Preparing presentation on state transition work, requesting review assistance from Cayman
+
+**Nena (N R)**
+- **Node Integration**: Full node-per integration unblocked by merging fork parameters from Kurtosis migration branch to unstable
+- **Multi-Fork Success**: Successfully simulated entire chain for first time with multi-fork test capability
+- **Legacy Cleanup**: Identified remaining Docker-based function call in sync.ts requiring refactoring
+- **DevConnect Prep**: Preparing presentation materials and will post PR links in coordination thread
+
+**Kai**
+- **Interop Success**: Quick transport interop test with Go and Rust implementations succeeded without issues
+- **Memory Issue**: Identified use-after-free bug on exit in switch implementation currently under investigation
+- **Next Steps**: Planning broader interop testing and stabilization work after resolving memory management issue
+
+### Zig Development Progress
+
+**State Transition Work:**
+- Multiple PRs merged improving spec test pass rate
+- TreeView vector/list handling bugs identified and fixed
+- Dirty-child propagation optimization reducing unnecessary commit operations
+- Progressive lists confirmed as unbounded with limit removal
+
+**Build System Improvements:**
+- Optimization flag propagation issues identified and resolved
+- ZBUD updates planned to support passing compilation arguments to dependencies
+- Release build configuration standardization across all Zig dependencies
+
+## Action Items
+
+- Phil to cut next Release Candidate by end of week pending diff assessment
+- Matthew to complete metrics restoration and investigate Holesky break/unusual blocks
+- Phil/Matthew/Nico to research and document signature verification rationale for gossip objects
+- Phil to standardize npm publishing workflow across repositories before token deprecation
+- Nazar to complete RocksDB integration with Zig interface and finalize hierarchical differential state PRs
+- Cayman to update ZBUD for dependency argument passing and review Rahul's progressive types PR
+- Navie to add test runners for state transition Zig and continue TreeView improvements
+- Nina to coordinate with Nazar on sync.ts Docker refactoring and finalize DevConnect presentation
+- Bing to continue investigating 20% BLST aggregation performance gap
+- Rahul to remove progressive list limits and work through failing consensus spec tests
+- Team to evaluate partial super node concept after gathering more operational data
+
+***
+
 # Lodestar Standup 2025-37 (October 14, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8508
 

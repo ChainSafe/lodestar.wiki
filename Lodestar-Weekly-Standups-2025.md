@@ -4,6 +4,202 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-39 (October 28, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8583
+
+Recording/Transcript: https://drive.google.com/drive/folders/1kVWqBbAKK_mADWe-9ZoEiSQrFJNMhfhE
+
+### Fusaka Release and Holesky End-of-Life
+
+**Successful Network Activations:**
+- BPO2 for Sepolia completed successfully without reported issues
+- Version 1.36 RC1 deployed to nearly all Hoodi nodes with fixes incorporated
+- Holesky fork expected within 4 hours of standup with metrics collection afterward
+
+**Holesky Testnet Wind-Down:**
+- Holesky nodes end-of-life, planned deprecation by end of week
+- Current network participation down to 45% with validators being withdrawn
+- Team evaluating options for minimal testing node retention
+- Nico's testing with 100k+ validators in single client caused infinite slashing protection loops - so we will not consolidate more validators into a smaller group of servers
+- Matthew concerned about log readability with many validators on single host
+- Consensus to reduce validator set significantly, keep 1-2 nodes if needed for non-finality testing
+
+**Release Timeline:**
+- Following Hoodie, a mainnet Fusaka date around December 3 remains tentative, pending smooth testnet outcomes; metrics dashboards for Fusaka were updated, and follow‑up cleanup for byRange/byRoot error types is planned as a refactor
+- No urgent Fulu spec items for 1.36 RC1, optional features deferred to future releases
+- Some open issues remain (Nico noted several non-blocking items tagged as spec-fulu labels)
+
+
+### Signature Verification for Block Syncing
+
+**Sherlock Vulnerability Analysis:**
+- Open issues and verification approach: The remaining “stall” issue (internal ref 309) is under reproduction by Matthew; a signature verification PR exists but needs to pull state from a different source to access the pubkey cache during byRange; an optimization idea is to pass expected signatures alongside block roots to reduce repeated BLS work, while scoping where byRange verification is actually needed to avoid unnecessary paths
+- Matthew has PR for signature verification work but pulling state from wrong location for by-range sync
+- Public key cache needs to be sourced from different location for by-range syncing
+
+**Technical Implementation Discussion:**
+- Nico proposed optimization: pass expected signature with block route and use byte comparison
+- By-root syncing already has block data with signature, enabling byte-wise comparison after one BLS verification
+- By-range syncing lacks this data, raising question of whether verification needed at all
+- Matthew confirmed other clients (Teku, Lighthouse) verify everywhere; was following their pattern
+- Potential fallback to range sync during non-finality or checkpoint sync edge cases
+- Consensus to verify in main concern case: nodes following head receiving blocks via gossip then columns via by-root (attacker withhold scenario)
+
+### Semi Super Node Implementation
+
+**Deployment Strategy:**
+- Semi super node code merged and ready for testing
+- Proposal to deploy on Sepolia to gather bandwidth usage metrics (Post-meeting note: It may not be necessary to test this on a testnet because we have BPOs. Might be better to wait for mainnet and collect BPO metrics from there)
+- Goal to determine if semi super node feasible for home operators
+- Interest in bandwidth comparison with full super node performance
+
+**Operational Considerations:**
+- Even current super nodes reconstruct despite having 110+ columns available
+- Expected bandwidth usage roughly half of full super node
+- Main value: determine if semi super node sufficient for L2 blob serving plus cheaper reconstruction
+- Metric collection on Sepolia using Aztec node connection for validation
+
+**Argentina Planning:**
+- Second-to-last standup before team retreat in Argentina
+- Standups cancelled November 11th and 18th while team in Argentina
+- Tentatively scheduled November 25th standup (some members still traveling)
+- Most core team will attend Argentina off-site; EPF contributors also expected
+- Async updates available on Discord for non-attending members
+- Last Zig roadmapping session scheduled Thursday before Argentina trip
+
+## Updates
+
+### Release and Infrastructure
+
+**Matthew**
+- Investigated Holesky break and unusual block patterns
+- Updated metrics and dashboards post-refactor
+- Working on signature verification for by-range sync (pulling state from wrong location)
+- Cleaning up error messages and types for by-range/by-root routes
+- Reviewing EPF contributor PRs including Vedant's backfill work
+
+**Phil**
+- Planning to start new feature group running unstable + Lodestar Bun for consistent metrics
+- Need Docker image build workflow for Lodestar Bun deployment
+- Deprecating Holesky nodes by end of week while maintaining selective test capacity
+
+### Glamsterdam (EPBS) Development
+
+**NC**
+- Implemented beacon chain spec except execution payload handling: 80% of operation spec tests passing
+- Debugged remaining spec test failures
+- Reviewed EPBS specification discussions; minimal spec changes remaining
+- Attestation data field rename rejected (10k line code impact for cosmetic change)
+  - A proposed field rename in attestation data was rejected due to complexity and signing surface changes, maintaining the reused index semantics from Electra for practicality
+- Trustless payment EIP confirmed as part of EPBS (not separate)
+- FOCIL status unknown: only EPBS confirmed for Glamsterdam currently
+- Timeline decision expected Thursday including Fusaka mainnet launch confirmation
+- Lodestar estimates FOCIL atop of Glamsterdam as only a modest additional implementation effort if prioritized, though broader inclusion depends on setting Fusaka mainnet date and global timing commitments
+
+**Specification Status:**
+- Attestation data index reuse debate resolved (Electra: index=0, Glamsterdam: payload_status)
+- Teku proposed rename; rejected by consensus as too costly without sufficient benefit
+- Attestation data container unchanged since Phase Zero; changing would complicate signing paths
+- No major spec changes anticipated, detailed nuanced discussions in progress
+
+**FOCIL Integration Feasibility:**
+- Fossil not yet in confirmed scope for Glamsterdam
+- Team assessment: only few weeks implementation lift to add Fossil to Glamsterdam
+- Advocates considering mentioning Fossil support in blog posts if feasible
+- Depends on timeline decisions (next fork potentially June 2026)
+
+### Bun Runtime Integration
+
+**Cayman**
+- Latest LevelDB bindings work with latest Bun version: removed custom implementation
+- Soaking on feat-3 for ~day; mixed performance results:
+  - **Improvements**: state transition, block processing timing, epoch transitions, top validator performance
+  - **Regressions**: 10-20% fewer attestations, longer attestation processing, increased graft/prune signals
+- LevelDB old custom bindings had synchronous everything on main thread: net negative despite some speedups
+- Now same implementation works on both Node.js and Bun without workarounds
+- Only three meaningful differences: bytes-to-int, to/from hex, Snappy, hashtree implementations
+- Snappy showed little difference; hashtree reduction in hashing time significant
+
+**Bing**
+- BLST/aggregation benchmarks: A multithreaded aggregation PR shows 10–20% slower results than the prior implementation despite memory pool reuse and a global thread pool
+- Performance varies significantly by hardware: 10-20% slower on infrastructure vs. 200% slower on Cayman's machine
+- Will test on infrastructure nodes per Tuyen's guidance
+- Uncomfortable merging with current performance regression; wants root cause identified first
+
+**Infrastructure Improvements:**
+- Infra creating new feature group for consistent Lodestar Bun metrics collection
+- Need Docker image build workflow for Lodestar Bun deployment
+- Nico suggests exploring Bun native tooling for executable generation
+- Current custom executables work but large; potential optimization opportunity
+
+### Zig Development
+
+**Tuyen**
+- Fixed state transition spec test statistics (prior count incorrect)
+- Operation spec tests: passing sanity slots and blocks
+- Still working on Electra-specific tests and additional processing operations
+- Expects passing additional spec test categories once Electra work complete
+- No significant obstacles encountered; mainly time-intensive work
+
+**Last Zig Roadmapping Session:**
+- Scheduled Thursday before Argentina departure
+- Final planning session before team retreat
+
+### EPF Contributors Progress
+
+**Kai**
+- Completed QUIC transport interop testing with multiple clients and certificate types
+- All interop tests passed
+- Fixed two issues found during testing; submitted PR to libp2p-webtransport
+- Observed handshake latency issue: 1.5s with Lodestar dialer + Rust listener (longer than other cases)
+- Remaining work: GossipSub interop tests
+- Final presentation and report preparation required
+
+**Nina (N R)**
+- Discussing multi-fork syncing logic integration with Kurtosis
+- Pre-assertion pass achieved; now focusing on full simulation flow validation
+- Identified simulation tracker errors not printing properly despite signaling
+- Timing differences between previous version and Kurtosis (no actual delay like old job stop)
+- Some test errors remain despite adding delays; suggests multiple root causes
+- Debugging and syncing logs still in progress
+- DevConnect presentation preparation underway
+- Coordinating with Nazar on sync.ts refactoring
+
+**Vedant**
+- Backfill work PR awaiting review
+- Uncertain about correct branch for commits
+- Matthew reviewing this week; will coordinate timing to discuss PRs and commits
+- Completing more backfill tasks with dedicated focus
+- EPF project may not be fully completable but open to further contributions
+
+**Rahul**
+- Most updates blocked by PR reviews
+- Investigating remaining spec tests and Zig component integration with TypeScript
+- Picked up state transition Zig library issue
+- Will continue once reviews complete
+
+**Semi Super Node Metrics:**
+- Planning bandwidth usage testing on Sepolia using existing infrastructure
+- Track data to inform home operator feasibility assessment
+- Comparison metrics planned with full super node performance
+
+## Action Items
+
+- Phil to confirm Docker image build workflow for Lodestar Bun deployment
+- Matthew to fix signature verification by-range sync state sourcing
+- Matthew to investigate #309 sync stall vulnerability
+- Bing to test BLST performance on infrastructure nodes
+- Team to review Vedant's backfill PRs and coordinate PR timing
+- Cayman to continue monitoring Bun integration metrics
+- Navie to expand spec test pass rate beyond current 80%
+- Nina to debug simulation tracker error printing
+- Kai to prepare QUIC final presentation and report
+- Phil to confirm EPF presentation day agenda (November 18th)
+- Infrastructure team to create Docker workflow for Lodestar Bun
+- Team to gather semi super node bandwidth metrics on Sepolia
+
+***
+
 # Lodestar Standup 2025-38 (October 21, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8538
 

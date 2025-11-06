@@ -585,7 +585,7 @@ Philip Ngo provided a comprehensive overview of the planned Bun-focused day topi
 
 ### Zig Day Agenda Overview
 
-Philip Ngo detailed the planned structure for the Zig-focused day[1]:
+Philip Ngo detailed the planned structure for the Zig-focused day:
 
 **Baseline Knowledge Establishment**
 
@@ -890,7 +890,7 @@ Cayman noted and inquired about the repository renaming, prompting Kai Chen to e
 
 **Strategic Focus Areas**
 
-Kai outlined the narrowed implementation strategy developed in consultation with Bing Hwang Tan[1]:
+Kai outlined the narrowed implementation strategy developed in consultation with Bing:
 
 **Transport Layer Decisions**
 - **QUIC focus**: Committing to QUIC as the primary transport mechanism
@@ -1026,7 +1026,7 @@ Phil noted that Nazar has proposed a dedicated session on Bun FFI integration wi
 
 ### AI Workflow and Productivity Session
 
-Phil mentioned a planned session on AI workflows and team productivity[1], providing context for broader retreat planning:
+Phil mentioned a planned session on AI workflows and team productivity, providing context for broader retreat planning:
 
 **Session Objectives**
 - **Tool sharing**: Team members sharing how they use AI tools to improve productivity

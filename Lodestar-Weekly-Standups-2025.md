@@ -4,6 +4,262 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-40 (November 4, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8583
+
+Recording/Transcript: https://drive.google.com/drive/folders/1FUkM4xBg_DZtH3C7a3bzHyjXfbdGHvzO
+
+## Planning/Discussions
+
+### Fusaka Mainnet Release 1.36 RC3 and Production Bug Fixes
+
+**Critical Timing and Network Exposure Issues:**
+- RC3 cut to fix bugs discovered when deploying to Hoodi testnet for first time
+- Hoodi revealed timing issues never seen on Holesky or Sepolia due to more realistic network conditions
+- Matthew emphasized: "It was a timing issue and it's a bug...nothing to do with refactor work...didn't show up until you had a real network with lot of traffic"
+- Bug manifested was 20x worse on Hoodi compared to smaller testnets, thus amplified the issue to higher visibility
+
+**Lessons Learned:**
+- Hoodi's heterogeneous operator environment (slow/fast messages, various network conditions) critical for realistic testing
+- Need untrusted data to properly fuzz implementations
+- Mysterious zero values crossing proofs from EL (source unknown, possibly bad transactions from users)
+- Matthew identified worst offending IPs not from team's nodes but from poorly connected operators (island nodes, low latency)
+- Column arrival latency spread (first to last columns) revealed fundamental timing assumptions invalid
+
+**Fork Testing Process Critique:**
+
+The team had extensive discussion about improving the fork readiness process:
+
+**Current Problems:**
+- Insufficient time between Hoodi deployment and mainnet release
+- Blobs not scaled up on Hoodi to mainnet levels, making full validation impossible
+- Disconnect between EF expectations ("on testnet = no more code changes") and client reality
+- L2 teams need stable testnets while L1 devs need them for breaking/testing
+- DevNets run in co-located datacenters with unrealistic low latency
+
+**Proposed Solutions:**
+- Move to real testnets quicker but build in longer soak time (full month minimum)
+- Time for metrics analysis, log review, bug fixes, and patch releases
+- Success metrics beyond "good participation, good blocks" - need under-the-hood validation
+- Artificial network throttling in DevNets to simulate real-world latency
+- Better test infrastructure with realistic network topology and underpowered machines
+- Distribute DevNet nodes across multiple datacenters
+- PR incoming by Matthew to change the process allowing for more time to soak releases for mainnet in the last public testnet fork
+
+**Mainnet Fork Coordination:**
+- Mainnet Fusaka: December 3rd at 9:49 PM UTC (4:49 PM EST)
+- Matthew: Primary coordinator (on cruise with streaming package backup)
+- Cayman: Secondary coordinator
+- Chiemerie: Infrastructure point person
+- Team acknowledges possibility of patch releases post-fork given complexity
+
+**BPO Timeline Concerns:**
+- First two BPOs committed for December 15th and January 7
+- Nico: "impossible to remove BPOs at this point...would cause bunch of consensus failures"
+- BPOs not yet tested on Hoodi transitions. **Added post-meeting: BPO1 on Hoodi went on successfully**
+- Network should degrade gracefully (more reorgs, less throughput) if issues arise
+- Operators must update more frequently than historical once/twice yearly pattern
+
+### Glamsterdam (EPBS) Scope Discussion
+
+**Confirmed EIPs for Inclusion:**
+
+**EIP-8045: Exclude Slashed Validators from Proposing**
+- Simple change preventing slashed validators from proposing blocks
+- Currently they can propose invalid blocks; this excludes them entirely
+- No team objections
+
+**EIP Churn Limit Increase (3x activation/exit, separate consolidation churn):**
+- Reduces weak subjectivity period to ~6 days (with 10% safety decay target)
+- Improves liquidity and staking UX but security trade-off
+- Matthew: "Six days non-finality = big problem anyway"
+- Nico noted other clients don't enforce 10% decay (only Lodestar and Teku), so real-world period longer
+- Weak subjectivity only relevant for new nodes joining network
+- Team leaning toward acceptance given other clients' relaxed enforcement
+
+**EIP-8062: Withdrawal Fee for 0x01 Validators (Partial Sweep Fee):**
+
+**Rationale:**
+- Incentivize migration to 0x02 (compounding) validators
+- Support fast finality roadmap by reducing validator count
+- Charge 0.25% fee on partial sweep withdrawals for 0x01 validators
+- Estimated 48 ETH/year for operator with 100k validators at current rates
+
+**Technical Implementation:**
+- Fee charged during automatic sweep (every time balance exceeds 32.5 ETH)
+- Balance decrease on CL side (effectively burned)
+- No precedent for CL-side fees before this EIP
+
+**Team Concerns:**
+- Navie: "No precedent on protocol to charge fee except transaction fee...on CL side, no precedence"
+- Matthew questioned actual consolidation incentive vs. just converting to 0x02 without merging validators
+- Nico explained sweet spot around 150 ETH where consolidation hits balance thresholds faster
+- Large operators (Coinbase, Lido) primary target; small operators less relevant
+- Lido planning H1 2026 consolidation rollout for node operators
+
+**Team Sentiment:** Mixed but leaning positive for large operator targeting
+
+**EIP-8068: Neutral Effective Balance Design:**
+
+**Problem Statement:**
+- Current hysteresis allows gaming: withdraw to 32.75 ETH while retaining 33 ETH effective balance
+- Contradicts consolidation goals by providing better yield for unconsolidated validators
+- Only viable for large operators who can quickly gather swept ETH into new 32 ETH validators
+- Small operators experience capital inefficiency (1.25 ETH floating doing nothing)
+
+**Technical Concerns:**
+- Changes validator struct (unchanged since Phase 0)
+- Nico: "sounds horrible...probably not going to be pretty"
+- Similar complexity to recent attestation struct changes
+- Unversioned validator APIs will require fork awareness everywhere
+- Will inflate beacon state size with new flag
+- Boolean becomes 32 bytes in Merkle tree (struct of arrays would be better)
+
+**Alternative Approach:**
+- Matthew and Nico suggested social engineering vs. forcing through protocol changes
+- Appeal to operators' Ethereum alignment rather than complex math
+- Question whether operators even calculated through these edge cases
+
+**Team Sentiment:** Hesitant due to implementation complexity; prefer withdrawal fee approach if choosing one
+
+**EIP-8070: FOCIL + Sparse Blob Pool:**
+- Requires new Engine API changes
+- Matthew concerned get_blobs_v2 becomes even less efficient with blob pool
+- Should be combined with CL cell-level propagation
+- Significant additional scope on top of EPBS implementation
+
+**Execution Layer Changes:**
+- Multiple gas repricings EIPs
+- Team planning dedicated Glamsterdam day during Argentina to review all EIPs comprehensively
+
+**EIP-8071: Prevent using consolidations as withdrawals **
+- Mikail's consolidation cancellation EIP (loophole to exit ETH faster)
+- Team supports closing this edge case
+
+### Testing and Release Communication
+
+**Operator Notification Strategies:**
+- Discussion of mailing list for critical updates
+- Survey data showed operators follow Discord, GitHub, and beaconcha.in notifications
+- Proposal to add blog post language: "Due to complexity and difficulty replicating mainnet, patch releases expected; monitor for updates first few months"
+- Reality check: some operators don't update except at hard forks
+- BPO forks require more frequent updating than historical pattern
+
+## Updates
+
+### Core Development
+
+**Matthew**
+- Working on bringing up timing/network testing critique for AllCoreDevs Thursday call
+- Advocating for realistic network conditions in DevNets (latency simulation, distributed datacenters)
+- Analyzing IP addresses of worst offending nodes for invalid proofs
+- Identified issue: column arrival spread of 2+ seconds causing multiple get_blobs_v2 calls per slot
+
+**Cayman**
+- Confirmed secondary coordinator role for mainnet fork
+- Participated in testing process improvement discussions
+- Suggested artificial network throttling in DevNets across multiple datacenters
+
+**Nico**
+- Started investigating EPBS implementation, particularly block production changes
+- Noted state transition and block production both "pretty massive" scope
+- Reviewing Glamsterdam EIP complexity and implementation trade-offs
+- Pointed out validator struct change implications across entire codebase
+
+**NC**
+- Debugging EPBS state transition function implementation
+- Passing EPBS transaction spec tests and operation spec tests
+- PR ready for review
+- Raised concern about lack of precedent for CL fees
+
+### Bun Runtime and Database Work
+
+**Nazar**
+- **RocksDB Integration:** PR open for review showing 2-3ms improvement per get call on Mac
+- Requesting team test on network deployments for production validation
+- **Vitest Migration:** Upgrading to latest version with built-in Bun support to enable e2e tests
+- **Critical Bug Discovery:** Found Bun issue with mixed ESM/CJS exports
+  - Named exports not resolved correctly when package has both export types
+  - Failure mode: no crash, just undefined imports (runtime-only detection)
+  - Affects many npm packages; reported to Bun team
+  - Phil noted new private ChainSafe-Bun Discord channel for escalated issues
+
+**Bing**
+- **BLST Performance:** Linux comparable/faster at lower sizes; Mac still underperforming
+- Leaving PR as-is for now; root cause of Mac slowdown still unknown
+- Switching focus back to state transition work
+- Completed quick review of Zig spec test PR
+
+### Zig State Transition Development
+
+**Tuyen**
+- Fixed operation and sanity spec tests based on feedback
+- Implemented runner for epoch processing
+- Now passing operation spec tests
+- Starting transition spec test fixes this week
+
+**Kai** (EPF Contributor)
+- Focusing on EPF presentation and final report
+- Cannot attend Argentina; presenting in office hours instead
+- Started reviewing Lodestar Zig code and state transition implementation
+- Planning to begin merkle proof spec tests this week
+
+**Rahul** (EPF Contributor)
+- Received extensive reviews from Kai, Matthew, and Nico
+- ERA PR near completion; Matthew wants to review some deeper implementation details
+- Bumped SSZ spec tests to v1.6
+- Fixed breaking tests by updating constants; all now passing
+- Second PR awaiting review
+- Matthew: "ERA PR looks really good. You're doing an awesome job"
+
+### Kurtosis Migration and Testing
+
+**Nina (N R)** (EPF Contributor)
+- Focusing on final EPF presentation preparation
+- Coordinating with Nazar on presentation highlights
+- Testing correctness of Kurtosis migration
+- Validating that new setup doesn't compromise code reusability or developer knowledge
+- Running parallel simulations: old runner vs. Kurtosis runner to compare outputs
+
+**Vedant** (EPF Contributor)
+- **Peer Management:** Maintaining backfill-specific peer metadata locally (backfill class)
+- Implemented peer removal based on metadata and random good peer selection
+- Testing validation and storage with previous backfill DBs
+- **Current Focus:** Integrating new DB changes
+  - Exploring state storage/updating strategies (only one backfill state vs. previous ranges)
+  - Handling gaps and concurrent blob/column state updates
+  - Reviewing Prysm codebase for implementation patterns
+- Most work local testing; will push commits after validation
+
+## Administrative Notes
+
+**Mainnet Fork Preparation:**
+- December 3rd at 9:49 PM UTC (4:49 PM EST)
+- Coordinator roles assigned
+- Infrastructure team on standby
+- Expectation: potential patch releases in first few months post-fork
+
+**Glamsterdam Planning:**
+- Dedicated EIP review day planned during Argentina off-site
+- Team to use ethereum-roadmap-faq.com for comprehensive EIP list
+- Focus on finalizing client position on all proposed EIPs
+- Blog post targeted within two weeks
+
+## Action Items
+
+- Matthew to present realistic DevNet testing requirements at AllCoreDevs Thursday
+- Team to review RocksDB PR and test on network deployments
+- Nazar to escalate Bun mixed export bug via private Discord channel
+- Team to finalize Glamsterdam EIP positions during Argentina dedicated session
+- Nico to evaluate EPBS block production scope and implementation strategy
+- NC to address review feedback on EPBS state transition PR
+- Kai to present EPF work in office hours for those not attending Argentina
+- Phil to coordinate mainnet fork logistics with Chiemerie and infrastructure team
+- Team to draft operator communication language for 1.36 blog post acknowledging potential patches
+- Vedant to push backfill peer management commits after local validation complete
+
+***
+
 # Lodestar Standup 2025-39 (October 28, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8583
 

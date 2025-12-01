@@ -4,6 +4,172 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-41 (November 25, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8612
+
+Recording/Transcript: https://drive.google.com/drive/folders/1cjS2FbFmRO8Vda1EmPoD59KfwK9GiDVB
+
+## Planning/Discussions
+
+### Strategic shift: Lodestar-Z as a full Zig client with JS wrapper
+
+- The team formally confirmed the post-retreat decision to pivot from a “hybrid” TS/Zig path to a **full Zig client with a JavaScript wrapper** as the long‑term architecture. The former `state-transition` repo has been renamed to **Lodestar-Z**, reflecting this direction.
+- Target architecture is **“Zig core + JS wrapper”**: all performance‑critical consensus logic (state transition, fork choice, DA, etc.) live in Zig, with a relatively thin JS/TS surface for APIs and ecosystem integration.
+- There is broad support from EPF and protocol stakeholders (Stokes, Barnabás, Terry, Justin, Kevin, etc.) for Lodestar positioning itself as **Ethereum’s primary Zig consensus client**.
+- A key open task is to **survey existing Lodestar users** (staking providers, infra, integrators) to understand which **JS APIs and extension points must be preserved** so that moving more logic into Zig does not break existing workflows.
+- Matt will cross‑check with grant contacts (e.g. Greg; earlier discussions with Alex) to ensure this new direction **still satisfies EF grant mandates**, but the primary constraint is user and ecosystem needs, not just EF expectations.
+
+### Bun strategy: deprecating FFI, trialing Bun via N-API with a kill date
+
+- The team decided to **deprecate the Bun FFI integration**. During the Argentina retreat they ran into too many **non‑deterministic and hard‑to‑debug issues** with Bun’s low‑level FFI (e.g., inconsistent behavior, unpredictable fixes timeline), making it too risky as a foundational runtime.
+- To avoid **vendor lock‑in** and minimize time spent chasing runtime bugs, Lodestar will continue to **experiment with Bun only via an N‑API based path** (“bun nappy”) rather than its FFI layer.
+- A **hard decision deadline** is set: by **June 2026 or the Glamsterdam fork date (whichever is later)** the team will explicitly decide whether to **drop Bun entirely** if it has not demonstrated clear, stable benefits.
+- Until that decision point:  
+  - Bun work continues but is reframed as **“bindings & integration”** rather than a core standup topic; updates will focus on shared bindings (N-API / napi-z) and what’s actually wired into Lodestar.
+  - If significant positive results do not materialize, Bun work will be ramped down and eventually removed.  
+
+### Positioning & content: Marketing Lodestar as the Zig consensus client
+
+- Given the new narrative (“Lodestar as Ethereum’s Zig client”), the team wants to **intentionally communicate this direction** via a dedicated **Lodestar dev blog** and broader content strategy.
+- Cayman has been prototyping a **Lodestar dev blog** that will serve as a “scratchpad” for:  
+  - Deep dives on **Zig comptime SSZ** implementation.  
+  - Design notes and postmortems on **Lodestar-Z modules** (state transition, tree views, DA, etc.).  
+  - Documentation of the **Zig migration journey** and lessons learned.
+- The goal is to use content to **attract contributors** and signal Zig competence to the ecosystem. The team explicitly plans to **leverage AI** to bootstrap drafts and structure, while engineers ensure technical correctness.
+- All Zig components in Lodestar-Z are intended to follow **TigerBeetle-style API and style‑guide patterns**, both for code quality and as a recognizable “brand” of engineering discipline.
+
+### Lodestar-Z roadmap and resourcing
+
+- The retreat produced a **Gantt‑style roadmap** for Lodestar-Z work over the next few quarters. Key Zig workstreams mentioned:
+  - **Beacon state restructuring** in Zig, led by Cayman.  
+  - **Metrics & benchmarking infrastructure** for Lodestar-Z, led by Bing.  
+  - Continued build‑out of **state-transition-z** and plumbing it into the JS client.  
+- Strategic target: have **state-transition-z running in production on mainnet by mid‑2026**, ideally **behind a feature flag during Glamsterdam rollout**. The stretch goal is to gain operational experience hot‑swapping JS vs Zig components (“swap components in SOP ship without turning the rudder”).
+- The roadmap explicitly assumes:  
+  - **NC and Nico fully dedicated to Glamsterdam/EPBS work** for early 2026.
+  - **Nazar** owns **fast confirmation rule** implementation on the Lodestar side.
+
+### Fast confirmation rule (FCR) and QUIC / P2P upgrades
+
+- **Fast confirmation rule (FCR)**:  
+  - Consensus-specs PR **4747** defines an algorithm to obtain a **“safe block” within < 36 slots** with high probability of non‑reorg.
+  - Phil noted Barnabás is leading the spec; Nazar previously said the **implementation effort should not be huge**, and it will primarily live in **fork choice and block processing pipeline**, both currently JS.
+  - The immediate plan is to implement FCR in **TS/JS fork choice** and pipeline first; Zig implementations can follow once those components migrate. Expect a period where **both JS and Zig layers need to be touched**.
+- **QUIC and P2P upgrades**:  
+  - There is external pressure (e.g., from Sigma Prime) to **deprecate mplex** and **move to QUIC** for libp2p, which Lodestar must adopt “ASAP”.
+  - Phil mentioned they intend to reuse an existing **Rust QUIC implementation** wired via N‑API / napi-z; remaining work is largely on **dependency updates and deployment/testing on Lodestar infra**.
+  - Additional **cell-level DAS P2P upgrades** that **do not require a hard fork** must run in parallel with fork work; Raul is expected to lead some of this P2P work.
+
+### Cell-level DAS work and timelines
+
+- Nico highlighted **cell-level DAS** work tracked in **consensus-specs PR 4558**, noting it also entails required **gossipsub changes**.
+- There is an EF‑shared timeline suggesting:  
+  - **Lodestar begins implementation around Nov 25**.  
+  - **All clients release by January 25**, which the team considers **very optimistic**.
+- Nico expects many other “Fulu people” (teams heavily involved in Fusaka work) to already be working on cell-level DAS. Matt volunteered to **start Lodestar’s implementation ASAP**, and asked Nico to surface the relevant Discord threads and R&D references so he can follow along.
+
+### Release planning: v1.37 maintenance release before Fusaka mainnet
+
+- Phil proposed a **v1.37 maintenance release before the Fusaka mainnet fork**, giving operators a few days to roll out fixes.
+- Content planned for 1.37:  
+  - Performance **regression fixes identified by Tuyen**, most already merged into `unstable`. One remaining PR, #8628, is a key target to include.
+  - A **“skip slots” feature** Nico is implementing, requested by at least one large consumer (Obol). This allows certain use cases to skip processing of some slots under controlled conditions.
+- Nico reported that head accuracy is **not significantly improved** yet by existing fixes; there is a more advanced optimization idea for super nodes:  
+  - **Import half the columns, then reconstruct in the background**, improving head import speed while still eventually reconstructing full matrices.
+  - Implementing this requires **splitting DB writes out of the block‑input pipeline**, adjusting pruning (block input currently pruned once block import finishes), and adding another async step. Matt confirmed this is **non‑trivial** and touches delicate pruning and pipeline assumptions.
+- Given the complexity and short timeline, the team agreed:  
+  - **Do not rush complex super-node optimizations into 1.37**.  
+  - Prefer **“worse performance over broken performance”**: the priority is a safe, boring maintenance release rather than clever but risky changes.
+  - There is some slack: the most aggressive BPO activation (higher blobs per block) does not happen until **January 9**, so deeper performance work can land in **1.38** after Fusaka mainnet, once there’s more time to review and test.
+- Final consensus:  
+  - Still **cut 1.37 before Fusaka mainnet** with low‑risk fixes (regressions, skip slots).  
+  - Avoid anything that materially increases code complexity or risk in block input / DA paths.
+
+### Glamsterdam / EPBS strategy and spec slicing
+
+- There were no major spec changes since the retreat, but Phil and Matt restated the **team’s emerging stance on EPBS** for Glamsterdam:
+  - **EPBS as written is effectively “three EIPs in one”**:  
+    - Pipelining & slot restructuring.  
+    - Trustless payment / bid mechanisms.  
+    - Associated builder/validator behavior changes.  
+  - The team is inclined to **split EPBS into at least two spec pieces**:  
+    1. **Pipelining + slot restructuring**: core consensus changes to unblock higher throughput and future scaling.  
+    2. **Bid/payment and trustless payments**: the complex economic & builder machinery.  
+- Proposed approach:
+  - **Implement and merge the pipelining/slot restructuring part first** into `unstable` as a coherent chunk.  
+  - Use that as a base to **rebase Fossil** and parallelize upcoming work (e.g., 6‑second slots, other scaling EIPs).  
+  - Keep **trustless payments and bid logic out of early DevNets (DevNet-0/1)** and initial spec‑test scope, delaying that debate until later in the fork cycle.  
+- Matt intends to raise this in the next **EPBS breakout (Dec 5)**, expecting a **contentious but broad discussion**, including Teku (Stephen), EthDreamer, Potuz, etc.
+- As part of second‑phase EPBS work, Matt described a concrete design sketch:  
+  - **Make 0‑3 (“O3”) validators non‑attesters and non‑proposers**, so their balances do not affect consensus security.  
+  - In that model, their balances can bypass normal deposit/withdraw queues since they no longer contribute to effective stake, potentially addressing builder concerns about **re‑upping balances** on builder keys.
+  - This is an example of a **spec change that should be pushed to the “second half” of development**, after pipelining is implemented.  
+
+### Zig roadmap & ecosystem concerns
+
+- Next **Zig roadmap session** is proposed for **December 4 at 13:00 UTC** (pre‑ACD), with a shift away from status updates toward **design/problem‑solving** (e.g., tree‑view design, unblocking Zig devs across December).
+- Kai reported:  
+  - Several **tree-view API PRs** are nearly complete.  
+  - Next task from the retreat is to **apply tree-view into Lodestar**, but he’s unsure whether to assume an **N‑API wrapper** or continue with current FFI style.
+- Matt’s guidance:
+  - Likely future is **N‑API‑based bindings**, but Kai should **keep progressing with current work** and not block on binding choice.  
+  - Lodestar already has a **`napi-z` wrapper library** (last updated ~4 months ago), which Nazar plans to refresh. Kai can use that repo as a reference for N‑API patterns.
+  - Kai proposed **strengthening tests** in `napi-z` by adding **reference‑count assertions**; he observed behavior changes that were not caught because refcounts weren’t checked. Everyone agreed that’s a good improvement.
+- Zig language concerns:
+  - Kai and Nico emphasized the **heavy breaking changes between Zig versions** (e.g., 0.15 → 0.16), meaning upgrades can require large code rewrites.  
+  - Teams typically maintain **two branches** (latest stable vs latest dev) rather than mixing different Zig versions per module; mixing compilers per‑module is generally discouraged.  
+  - The team is “**eagerly awaiting Zig 0.16**” and plans to **stick to it for a while** once adopted to reduce churn.  
+  - Nico referenced comments from Ghostty’s author (Michael) that he would **not recommend Zig yet for “serious, money‑making enterprise software”**, since he treats Ghostty as a passion project and Zig’s ecosystem is still maturing. This raised concerns about time spent “**fighting the language**” vs implementing Ethereum.
+- Despite concerns, the team reaffirmed Zig as **the best viable option**:  
+  - C/C++ are undesirable from a safety/ergonomics standpoint.  
+  - Rust would mean competing directly with Lighthouse in its own ecosystem.  
+  - Nim and others are not compelling for Lodestar’s goals.  
+  - Staying purely in TypeScript risks being squeezed out as other consensus clients move further into native territory.
+
+## Updates
+
+### Phil
+
+- Led the recap of retreat decisions:  
+  - **Lodestar-Z direction**, Zig core + JS wrapper.  
+  - **Bun FFI deprecation** and re‑scoping to N‑API with a June 2026 decision horizon.  
+  - **Content/marketing plan** (dev blog, videos, deep dives) to build the “Lodestar as Zig client” narrative.
+- Outlined medium‑term engineering priorities:  
+  - **Fast confirmation rule** (consensus-specs PR 4747).  
+  - **QUIC** adoption and **cell-level DAS P2P** updates.  
+  - **Optional execution proofs** support, pending clearer scoping.
+- Confirmed intention to:  
+  - Target **v1.37 maintenance release** before Fusaka mainnet, provided Nico’s skip-slots feature and #8628 land in time.  
+  - Avoid risky DA/super-node optimizations in this release; treat 1.37 as **operator convenience + low‑risk fixes**, with deeper performance improvements deferred to 1.38.
+
+### Matthew
+
+- Emphasized need to:  
+  - **Survey existing JS consumers** for required APIs and extension points before aggressively moving surface areas into Zig.
+  - Ensure the Zig‑first direction aligns with **EF grant obligations** by syncing with Greg in New York.
+- On cell-level DAS & timelines, Matthew:  
+  - Agreed to **start implementation ASAP**, tracking discussion in consensus‑specs PR **4558** and related Discord/R&D threads surfaced by Nico.
+- On v1.37 and super-node optimization:  
+  - Confirmed that **“import half columns then reconstruct in background”** optimization requires significant **refactoring of the block‑input pipeline**, particularly around **DB write and pruning semantics** (block input currently pruned after import).  
+  - Strongly recommended **not squeezing complex pipeline changes into 1.37**, aligning with Phil’s preference for stability.
+
+### Nico
+
+- Provided context on **cell-level DAS** expectations and EF timelines (Nov 25 start, Jan 25 releases, considered overly optimistic).
+- Confirmed **skip slots** feature is in progress and is **requested by OAL**, so should be shipped reasonably soon; 1.37 is a good candidate if the PR is ready before RC cut.
+- Raised broader **Zig ecosystem concerns**:  
+  - Frequent breaking changes and upgrade overhead.  
+  - External commentary (e.g., Ghostty author) about Zig’s suitability for production.  
+  - Nonetheless concluded Zig is **still the best strategic choice** given other ecosystem constraints.
+
+### Kai
+
+- Reported nearing completion of the **tree-view API** in Lodestar-Z and is preparing to integrate it into Lodestar.
+- Asked for guidance about bindings: whether to build around **N‑API wrappers** vs continuing with current FFI; consensus is to **not block on this now**, but long‑term direction favors N‑API.
+- Plans to **enhance tests in `napi-z`** by adding **refcount assertions** to catch subtle behavior changes that current tests miss.
+
+***
+
 # Lodestar Standup 2025-40 (November 4, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8583
 

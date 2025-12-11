@@ -4,6 +4,134 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-42 (December 2, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8612
+
+Recording/Transcript: https://drive.google.com/drive/folders/1-QFtpwne4wfAUy8rURfIl6Mw1FtHiyk9
+
+# Lodestar Standup 2025-49 (December 2, 2025)
+
+## Planning/Discussions
+
+### EIP advocacy priorities for Dec 5 EPBS breakout call
+
+- **Stable Containers** (EIP-7688):
+  - Lodestar has **implemented stable container v1**, but the spec has moved to **progressive containers**, which is a different design. The team's existing TS code will largely be discarded; however, **Rahul has already implemented progressive containers in the Zig SSZ library**, though it's not yet in production.
+  - On the TS side, the team is "**at square one**" for progressive containers, but has gained substantial EIP knowledge that can inform community discussions.
+  - Key uncertainty from other teams: concern about **serialization breakage**. Cayman clarified that **serialization doesn't change**; only a **new merkleization format is added**. This is more testable than large systems like beacon state because you can fuzz and unit-test the generic machinery independently.
+  - The implementation complexity is **straightforward**: no unique consensus risk, and the machinery is small enough for targeted fuzz testing and spec-test validation.
+  - Decision status: **CFI has not yet been formally set**, but sentiment is to **keep the door open** (neither explicitly DFI nor require it). The approach is to let implementation progress drive inclusion:
+    - If EPBS progress is good early on, stable containers could land on **DevNet-3**, become **SFI on DevNet-4**.
+    - If EPBS development is slower, containers may land later or be deferred to a future fork.
+  - We should advocate for stable containers, particularly addressing complexity concerns and demonstrating Lodestar's implementation experience.
+
+### Fusaka release and 1.38 planning
+
+- **v1.37 successfully released**; infrastructure updates are nearly complete. Main remaining work is **storage expansion** on nodes to handle blobs, but this doesn't need to happen immediately during the fork
+- **v1.38 roadmap**:
+  - **Node.js 24 integration** is the headline feature, with preliminary metrics showing **better GC and improved performance**. However, Nico found concerning heap usage spikes and benchmark crashes, suggesting **memory issues need investigation before merging**.
+  - **Network thread optimization work** (discovered from Tuyen's profiling in Argentina):
+    - The network thread is underutilized with high variance (periods of heavy work interspersed with idle time).
+    - Performance improvements in the thread would increase mesh peering, which **increases message volume**, creating a potential **local maximum problem**: current network thread degradation leads to poor peering → fewer messages → less work → looks "better" → improving the thread worsens apparent performance by increasing peer connections and message load.
+    - Potential solutions discussed:
+      - **Transfer bytes** from network thread to main thread (vs. copying) to reduce GC pressure on network thread.
+      - **Reintroduce snappy compression** (faster Zig implementation now available; prior revert needs investigation).
+      - **Reduce mesh peer limits** (e.g., from max 12 to 8) to limit message influx after network thread improvements.
+      - **Offload deserialization/memory allocation** to a dedicated worker thread via shared array buffers, separating network I/O from payload processing.
+    - Consensus: defer deep network tuning until **after Node.js 24 is stable**; it provides more GC headroom for experimentation.
+  - Release timing: targeting **early January 2026**, with possible **pre-release (1.38-rc0) at end of this week** using Node.js 24 patch, though there's hesitancy to ship pre-releases so close to the Fusaka mainnet fork (prefer to "not rock the boat").
+  - **Low-risk, high-value focus**: prioritize **Node.js 24** over complex networking changes to minimize risk near the fork.
+
+### Glamsterdam / FOCIL work
+
+- **State transition spec tests**: passing 1.6.1 spec tests but with caveats—known bugs in implementation still present, suggesting **test suite isn't comprehensive yet**.
+- **Fossil rebase**: Nico will **rebase Fossil implementation** on top of the latest EPBS pipelining work **today**. This is a prerequisite for ongoing EPBS/Fossil work.
+- NC is currently on vacation, so no major updates on EPBS implementation velocity this week.
+
+### Bindings & integration refocus (Bun deprecation context)
+
+- Following the Nov 25 retreat decision to **deprecate Bun FFI** and focus on **N-API instead**, the team is reframing Bun discussion as **"bindings & integration updates"** rather than broad Bun work.
+- No specific updates this week on bindings, but the roadmap is **clearer post-retreat**: focus on N-API experiments with a **June 2026 decision deadline** on whether to continue Bun support at all.
+
+### Lodestar-Z architecture: decoupling beacon node from state transition
+
+- **Tuyen raised a critical architectural design issue**: the tight coupling between **beacon node and state transition logic** needs decoupling to support the Zig migration cleanly.
+- He's opened an **epic issue** documenting a progressive decoupling strategy, with the goal of being able to:
+  - Run state transition independently (either pure Zig or via JS wrapper).
+  - Swap between implementations at runtime (e.g., TS vs. Zig state transition).
+  - Test state transition in isolation from full node logic.
+- **Priority**: "sooner rather than later" because the decoupling work is substantial and will unblock cleaner Zig integration going forward.
+
+## Updates
+
+### Matthew
+
+- Preparing to advocate for stable containers, having discussed complexity and risk with the team.
+- Will coordinate with Cayman and Phil on **post-retreat strategic planning** shortly after standup, synthesizing decisions from Buenos Aires for the team.
+
+### Nico
+
+- Investigated **Node.js 24 heap usage concerns**:
+  - Observed anomalously high heap spikes and benchmark crashes.
+  - Uncertain whether the issue is Node-specific heap or overall process memory; **further investigation needed** before merging to unstable.
+  - Acknowledged that **RSS memory usage looks similar** to current releases, suggesting the issue may be a reporting artifact or GC-related rather than a genuine leak.
+- **Fossil rebase work** underway; will complete **today**.
+- Reviewed ongoing **state transition spec tests** for Glamsterdam, noting incomplete test coverage despite passing 1.6.1 tests.[1]
+
+### Cayman
+
+- **Stable containers deep dive**: explained **progressive container design** (no serialization change, only new merkleization format), implementation straightforwardness, and risk mitigation through unit testing and fuzz testing.[1]
+- **Network thread analysis** from Tuyen's Argentina profiling: articulated the **local maximum problem** where current poor network thread performance paradoxically helps overall metrics by limiting message influx; improving it would increase load and worsen apparent performance unless other bottlenecks are addressed.
+- **Lodestar dev blog deployed**: fully operational GitHub Pages site where team members can post technical commentary, engineering insights, and Zig/protocol thoughts informally. Low-friction markdown-based approach; CI auto-deploys PRs; supports RSS feeds, tags, and author management. Encourages posts on EPBS commentary (e.g., "trustless payments complexity"), Zig experiences, SSZ optimizations, and other tidbits.
+  - Authors are opt-in via `authors.yaml`; blog posts are markdown files in `blog/` subdirectory; assets go in date-based subdirectories for organization.
+  - Goal is to **build social awareness** of Lodestar as Ethereum's Zig client and attract contributors via low-effort, high-reach content.
+
+### Bing
+
+- **Metrics implementation**: started implementing metrics in Lodestar-Z using a library discovered; opened a draft PR for approval (not complete). Only aggregation metrics implemented so far.
+- **Snappy frame support**: began implementing Snappy compression support in Lodestar-Z to improve network performance; will open a PR **today** after local testing.
+
+### Rahul
+
+- **Block processing benchmarks**: added benchmarking infrastructure to state transition; has open PRs to close.[1]
+- **Progressive types PR**: opened a large PR on Lodestar-Z progressive types, currently in a single commit; asked whether to break it into four smaller PRs (one per type). Cayman approved keeping it as a single PR for now, promised detailed review (may take a week or more due to other commitments).
+- Coordinating with Bing on benchmark work; **will push block processing PR today or tomorrow**.
+- **Access request**: requested commit access to the Lodestar dev blog repo to contribute posts.
+
+### Kai
+
+- **RAM and finality spikes tests**: submitted a PR reviewed by Tuyen with fixes applied.
+- **Refactor: remove `should` re-argument**: opened a refactor PR for review before pushing related tree-view API PRs. PR includes **memory leak detector** to catch incorrect N-API reference counting in tests, requested team review on whether it's needed.
+- **ZBUD profiles support**: Cayman wants to add conditional compilation profiles to ZBuild (e.g., debug vs. production settings). Kai volunteered to **implement this work** if it's a priority; Cayman enthusiastically accepted.
+
+### Tuyen
+
+- **No technical updates this week**, but did open **epic issue for decoupling beacon node and state transition**—substantial work to enable clean Zig integration, classified as "sooner rather than later" priority.
+- Reviewing PRs; flagged API strictness issue: at fork boundaries, new state types may contain the same fields plus extras; wants to explore allowing partial copies and letting consumers initialize remaining fields (planned for **tomorrow**).
+
+### Cayman (Dev Blog showcase)
+
+- **Lodestar dev blog launch**: publicly deployed at a custom GitHub Pages domain. Structure:
+  - All posts are markdown files in `blog/` directory; authors managed in `authors.yaml`.
+  - Tags and metadata at the top of each file (author, date, tags); draft posts flagged with `draft: true`.
+  - CI auto-builds and deploys on PR merge; GitHub Actions pipeline handles npm build and Pages deployment.
+  - RSS feed available for subscribers.
+  - Examples of desired content: EPBS complexity commentary, SSZ optimization journeys, Zig development anecdotes, protocol design critiques, etc.
+  - Low-friction, social-first approach to showcase Lodestar as a thought leader in Zig client development.
+
+### Action Items & Next Steps
+
+- **Matt**: advocate for stable containers; sync with Cayman and Phil post-standup on retreat summary.
+- **Nico**: finalize **FOCIL rebase today**; investigate **Node.js 24 heap issues before merging to unstable**.
+- **Cayman**: review **Rahul's progressive types PR** (timeline TBD); post on Lodestar dev blog about **persistent Merkle tree library**.
+- **Bing**: finish **snappy frame support PR** and open today; update metrics implementation in Lodestar-Z.
+- **Kai**: implement **ZBuild profiles support**; ensure PR on memory leak detector passes team review.
+- **Tuyen**: explore **fork-boundary API copying strategy tomorrow**.
+- **All**: consider posting to **Lodestar dev blog** on topics aligned with Zig leadership narrative; access provided on request.
+- **Overall planning**: Phil, Matt, and Cayman to **synthesize and document** full post-retreat decisions for team circulation (pending completion).
+
+***
+
 # Lodestar Standup 2025-41 (November 25, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8612
 

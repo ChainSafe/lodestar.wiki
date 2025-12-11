@@ -4,12 +4,111 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-43 (December 9, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8673
+
+Recording/Transcript: https://drive.google.com/drive/folders/1eHX3sp9kM5WjtppY0OwYORbDSW1qkoIm
+
+## Planning/Discussions
+
+### Fusaka / BPO1 fork activation & performance
+
+- **BPO1 fork successfully activated** approximately 30 minutes before standup, with network stability metrics consistent with prior forks.
+- **Peer behavior observations**:
+  - Anomaly: one epoch before fork, the network sees a large spike in **Prysm peers**, then loses them at fork activation (same pattern observed during Fulu fork; root cause unclear).
+  - Temporary peer loss (~50 peers) that recovers over time.
+  - Mesh peers dip slightly but return to normal.
+- **Validator performance degradation**:
+  - **Non-super-node validators performing well** post-Fusaka overall.
+  - **Super-node validators showing head import performance issues**, with Lodestar's Lido validators dropping from **top-15 to top-40 in performance rankings** over the first week post-Fusaka (despite similar effectiveness to other clients).
+  - Higher **head epoch miss ratio** on some validators, indicating block import delays.
+- **Mitigation**: **v1.38 release** is critical to address super-node performance via Node.js upgrade and network thread optimizations
+
+### v1.38 release planning & publishing infrastructure blocker
+
+- **v1.38 RC targeted for today** to unblock release cycle.
+- **Content for v1.38**:
+  - **Node.js 24 upgrade** (primary performance driver).
+  - **Snappy compression PR** on network thread (Cayman).
+  - **Buffer transfer PR** from network thread to main thread to reduce GC pressure (improves metrics).
+  - **Obol DVT changes** (PR #8669 for submitting beacon committee selections, not urgent; can land in next release).
+- **Critical infrastructure blocker**: **NPM token revocation**.
+  - NPM is **revoking classic access tokens effective today** (Dec 9).
+  - Current release workflow relies on classic tokens; **cannot publish releases until trustless publishing is configured**.
+  - **Dependency chain**: PNPM PR (requires local review & testing) → Lerna upgrade → trustless publishing enabled.
+  - **Nazar's workaround**: upgrade Lerna within existing Yarn setup **today** to unblock publishing pipeline immediately; defer full PNPM migration work for later.
+  - **Timeline**: RC publishable once Lerna is patched (today); stable release after 3 days of testing (likely **Friday release**).
+
+### Glamsterdam / EPBS status post-Dec-5 breakout
+
+- **No formal decision yet** on EPBS scope; still in discussion phase.
+- **Client teams expected to finalize opinions for ACD** (Ethereum Consensus Devs) discussion; no expectation for Lodestar to publish a formal position statement.
+- **Matt mentioned**: Lighthouse expected to publish a detailed position; Lodestar will share informal opinions on ACD rather than a public blog post.
+
+## Updates
+
+### Phil
+
+
+- Plans to cut **v1.38 RC today** pending Lerna publishing fix.
+
+### Matt
+
+- **Attending Base scaling summit** in New York with Phil; no detailed technical updates this week.
+
+### Nico
+
+- Observed **super-node head import performance regressions** post-Fusaka (Lido validators dropped from top-15 to top-40).
+- Emphasized **Node.js 24 is critical** for addressing these regressions.
+- Will watch EPBS breakout recording to form opinion for ACD; no expectation to publish formal statement.
+
+### Nazar
+
+- **PNPM PR open** (requires local review/testing from team members before merge).
+- **Lerna PR ready** for upgrade within existing Yarn setup.
+- **Workaround strategy**: upgrade Lerna today to unblock publishing; defer PNPM full migration work for later.
+
+### Tuyen
+
+- **Network thread optimization PRs**:
+  - Snappy compression upgrade PR on network thread (in review).
+  - Buffer transfer PR: **transfers data from network thread to main thread** instead of copying, reducing GC load on network thread; **metrics look better**, will validate with full measurements **tomorrow**.
+
+### Kai
+
+- **Conditional compilation PR**: submitted PR to ZBUD repo supporting **conditional variable configurations** (dev vs. production profiles).
+- **Tree-view API PR rebase**: rebased tree-view API PR after prior feedback; **requesting more reviews** before approval.
+
+### Bing
+
+- **Snappy frame support**: opened PR for **Snappy frame support in Snappy Zig repo**; available for review (not urgent).
+- **Metrics implementation**: bare-bones **metrics in Lodestar-Z** now complete; will move PR out of draft **soon** for community review.
+
+### Rahul
+
+- **Type enhancement API**: submitted small PR to **enhance function in container types**, allowing use of old types as supersets of new types (useful for fork-boundary type compatibility).
+- **Blinded beacon block header tests**: submitted PR for test coverage; **requesting review help**.
+
+### Vedant (EPF fellow)
+
+- **Spec tests progress**: spec tests coverage expanded through Fulu; **currently completing pinup era** (a growth challenge); overall **status very good** compared to typical integration.
+
+## Key Decisions & Action Items
+
+- **Nazar**: upgrade **Lerna in existing Yarn today** to unblock publishing; coordinate with reviewers for PNPM PR local testing.[1]
+- **Phil**: cut **v1.38 RC today** once Lerna is patched.[1]
+- **Tuyen**: follow up with metrics measurements **tomorrow** for network thread optimizations (buffer transfer PR).[1]
+- **Kai**: incorporate review feedback on **tree-view API PR**.[1]
+- **Bing**: move **metrics PR out of draft** for community review; continue **Snappy frame PR review** (low priority).[1]
+- **Rahul**: incorporate feedback on **type enhancement and blinded block header PRs**.[1]
+- **Team**: watch EPBS breakout recording to form personal opinions for **upcoming ACD discussion** (no formal publication expected).[1]
+
+***
+
 # Lodestar Standup 2025-42 (December 2, 2025)
-Agenda: https://github.com/ChainSafe/lodestar/discussions/8612
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8648
 
 Recording/Transcript: https://drive.google.com/drive/folders/1-QFtpwne4wfAUy8rURfIl6Mw1FtHiyk9
-
-# Lodestar Standup 2025-49 (December 2, 2025)
 
 ## Planning/Discussions
 

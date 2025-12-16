@@ -26,7 +26,7 @@ Recording/Transcript: https://drive.google.com/drive/folders/1_kKFz9bybiMxMqpbmX
 - Will resolve apples-to-apples comparison issues (unstable was running 2x validators vs. beta/stable).
 - Expected completion by end of week.
 
-### QUIC Integration:**
+### QUIC Integration:
 - **Quic republished** with latest NAPI-RS bindings; encountering **repeated segfaults** during gossip startup (appears to happen ~startup, syncs, then crashes before head).
 - Matt will investigate core dump next week (Node.js v24).
 - Decision: debug NAPI-RS integration first (~unknown effort) vs. full Zig rewrite (~significant effort); consensus to debug first.

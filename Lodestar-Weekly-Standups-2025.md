@@ -38,7 +38,7 @@ Recording/Transcript: https://drive.google.com/drive/folders/1_kKFz9bybiMxMqpbmX
 - **Key ongoing discussions:**
   - **Justin's PR** on communicating proposer preference (min-bid, fee recipient) to builders via P2P. See: https://github.com/ethereum/consensus-specs/pull/4777 and https://github.com/ethereum/consensus-specs/pull/4788
   - **Stake builders vs. validating builders** discussion still ongoing; **minimum 1 ETH deposit** required to initialize builder (not minimum stake).
-  - **Builders as separate entity in spec** now endorsed (Nico pushed for this design change).
+  - **Builders as separate entity in spec** now endorsed (Nico pushed for this design change). See: https://github.com/ethereum/consensus-specs/pull/4788
 
 **Implementation Progress:**
 - **EPBS state transition PR merged** two weeks ago.

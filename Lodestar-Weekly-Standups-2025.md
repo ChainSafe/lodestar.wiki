@@ -4,6 +4,188 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2025-44 (December 16, 2025)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8693
+
+Recording/Transcript: https://drive.google.com/drive/folders/1_kKFz9bybiMxMqpbmXKW0EbVWkGsIw9s
+
+## Planning/Discussions
+
+### v1.38 Release & Performance Improvements
+
+- **v1.38 released yesterday** with significant performance improvements from **Node.js v24 upgrade** and **Snappy compression**.
+- Post-Fusaka super-node performance gains achieved through optimizations.
+- **v1.39 release** targeted for first or second week of January, including Obol user improvements.
+
+### Infrastructure and Project Updates
+- Production nodes will be checked for deployment of latest v1.38.0 before the holidays
+- Updates will include execution layer upgrades especially for Gnosis Chain which will undergo a hard fork on December 22: See more in Gnosis section
+- Phil will put together a roadmap issue and/or a blog post on the new Lodestar dev blog relating to 2026 workflows for the project
+**Chiemerie's PR:**
+- **Testnet infrastructure restructuring PR** incoming (Phil's branch) for standardized naming and validator distribution.
+- Will resolve apples-to-apples comparison issues (unstable was running 2x validators vs. beta/stable).
+- Expected completion by end of week.
+
+### QUIC Integration:**
+- **Quic republished** with latest NAPI-RS bindings; encountering **repeated segfaults** during gossip startup (appears to happen ~startup, syncs, then crashes before head).
+- Matt will investigate core dump next week (Node.js v24).
+- Decision: debug NAPI-RS integration first (~unknown effort) vs. full Zig rewrite (~significant effort); consensus to debug first.
+
+### Glamsterdam / EPBS Development Status
+
+**Spec & Consensus Updates:**
+- **No frozen spec for DevNet-0 yet**; too many active discussions (expected end of January at earliest, possibly DevNet One or Two before freeze).
+- **Key ongoing discussions:**
+  - **Justin's PR** on communicating proposer preference (min-bid, fee recipient) to builders via P2P. See: https://github.com/ethereum/consensus-specs/pull/4777 and https://github.com/ethereum/consensus-specs/pull/4788
+  - **Stake builders vs. validating builders** discussion still ongoing; **minimum 1 ETH deposit** required to initialize builder (not minimum stake).
+  - **Builders as separate entity in spec** now endorsed (Nico pushed for this design change).
+
+**Implementation Progress:**
+- **EPBS state transition PR merged** two weeks ago.
+- **NC's latest PR**: covers **all gossip topics** in networking spec (data sidecar excluded; will be separate PR).
+- API spec details being worked out between client teams and builder ecosystem participants.
+
+**Partial Messages / Cell Sampling:**
+- **Partial message implementation delayed** (soft fork, not hard fork); currently low priority across client teams.
+- Only one or two teams have partial implementation; no devnet planned yet.
+- Matt will follow up on timeline; expect end of January at earliest.
+- **Get Blobs V3** discussion ongoing on ACD; unclear implementation priority.
+
+### Gnosis Hard Fork (for Dec 22, 2025)
+
+**Context:**
+- Gnosis executing **irregular state transition** to mitigate Balancer hack effects (similar to DAO hack on Ethereum).
+- **Execution layer clients implemented censoring logic** (rejecting transactions to/from attacker address).
+- **Only big operator validators** received patched images; solo validators orphaned via reorg.
+- Lodestar had **no access to patched images**, same as solo stakers.
+
+**Team Decision:**
+- **Continue supporting Gnosis** for now; upgrade to v1.38 before Dec 22 fork.
+- **Make public stance known** criticizing the approach (hidden images, operator favoritism, lack of transparency).
+- **Hidden images to big operators** concern raised: major operators received patched images for onboarding while solo validators were excluded (reflects centralization risk).
+- Maintain **500 Gnosis validators** for testing purposes.
+- Nico will not invest additional time fixing Gnosis-specific bugs; focus on opinion/advocacy only.
+- Other client teams appear to support; dropping support would give bad optics and potentially force existing users to switch clients.
+
+**Rationale:**
+- If we completely exit, we lose leverage and reputation in that ecosystem ("voice vs. exit").
+- Gnosis had history with ChainSafe (Dapplion era); continued support maintains goodwill.
+- This sets precedent for why Ethereum's immutability and community consensus matter.
+
+### Trust-less Publishing & Package Management
+
+- **NPM classic token revocation complete** (Dec 9); all releases now require trustless publishing.
+- **PNPM PR requires local testing/reviews** before merge.
+- **Branch protection enforcement** being added to all trustless publishing repos (require PR approver, prevent direct main pushes).
+- https://github.com/ChainSafe/lodestar/issues/8544 documents all repos requiring branch protection setup.
+
+### Bindings & Constantine Crypto Library
+
+**Cayman's exploration:**
+- Investigating **Constantine library** (written by Nimbus ex-dev) as fastest BLS library alternative.
+- Supports BLS, KZG, potentially GPU backends.
+- **Blocker**: written in Nim, requires Nim toolchain for builds.
+- **Not yet security audited**; interesting but not production-ready.
+- Will make PR upstream once Nim build system issues resolved.
+
+### NAPI-Bun Runtime Strategy
+
+- **Bun is "nice to have, not urgent"**; not on critical path.
+- Continue exploration only if measurable benefits (5%+ speed improvement, feature parity with Node.js).
+- **Cayman position**: already hands full with other priorities; no proactive investment in Bun compatibility justified until value demonstrated.
+- **Agentic acquisition of Bun** doesn't change team's approach.
+
+### Fast Confirmation Rule
+
+- No update from Nazar (absent); Phil requesting async status on spec development & implementation.
+
+### Pre-Merge Sync from Genesis
+
+- **Decision: Remove support** for syncing beacon node from genesis with merge transition.
+- Currently broken; no clients (EL) support pre-merge state anymore.
+- Spec tests for merge transition will be excluded from test runner.
+- No real-world use case; taking two weeks to sync obsolete data not justified.
+
+## Updates
+
+### Phil Ngo
+
+- Released **v1.38** with Node.js v24 and Snappy improvements; metrics show strong gains.
+- Coordinating **Gnosis hard fork preparations** (updating validators to v1.38).
+- Preparing **2026 workstream documentation** (based on Buenos Aires HackMD) for posting to dev blog.
+- Setting up **branch protection on trustless publishing repos**.
+
+### Matthew
+
+- Investigating **QUIC segfault** via core dump (Node.js v24).
+- Checked **security finding from Frederick**; appears to be fixed by unrelated prior bug fix; will notify for report release.
+- Wants to **explore Zig bindings during holiday** (play with language, understand interface design).
+- **ChainSafe Slack integration request**: suggested bridging Lodestar Developer & General Discord channels to Slack (requires server for thread support); low priority, discussion with Peter on Thursday.
+- **Town halls**: willing to attend (~once monthly) to maintain visibility, would ask team to also commit.
+- **Partial messages follow-up**: will reach back out to specification authors.
+
+### Nico
+
+- **Strong position on Gnosis fork**: will not spend additional time on Gnosis bugs (except configs); criticizes hidden operator images and solo validator exclusion.
+- Supports continuing support for ecosystem reputation but will not invest engineering time.
+- Flagged pre-merge genesis sync as unsupported; consensus to remove.
+
+### Tuyen
+
+- **Lodestar-Z updates**:
+  - Removing `indexPerKey` and using `perKeyToIndex` from beacon state directly.
+  - Will tackle config handling similarly.
+  - Holding on major refactors until **Nico's yarn of (unspecified PR)** lands (large change with ripple effects).
+  - Need to extract **pubkey index map** during beacon chain construction (cannot pull from beacon state constructor anymore due to progressive containers breaking tree location indexing).
+
+### Cayman
+
+- **Zapi bindings for Lodestar-Z**: in-progress; exposing tree view similar to beacon state view (PR soon).
+- **Constantine crypto library exploration**: most compelling BLS/KZG library; Nim dependency is blocker.
+- Appreciates **Nazar's trustless publishing assistance** (lot of work dealing with slow publish loop).
+- Frustrated with **testnet validator distribution inequality** (2x on unstable); Chiemerie's fix will help.
+- Prefers **continuing Gnosis support** (voice vs. exit); optics matter, and engineers don't currently have blocking work.
+
+### NC
+
+- **EPBS networking spec PR**: covers gossip topics (data sidecar separate).
+- **Builders as separate spec entity**: good design change.
+- Discussing **builder onboarding strategy** (mass exodus at fork vs. gradual post-fork).
+
+### Kai
+
+- **Tree-view PR rebased** with review comments addressed.
+- Some functions not working with latest types; suggesting design changes.
+- **Pinged Cayman** for review.
+- Working on **node pool serialization/deserialization**.
+- **Conditional options PR** (tree-build) review comments addressed.
+
+### Bing
+
+- **Metrics PR almost ready**: example server with two endpoints (publish metrics, trigger test state transition for metric collection).
+- **Z build namespace issues**: trying to use metrics dependency alongside Lodestar metrics module (name collision); working with Cayman async on solution.
+
+### Rahul
+
+- **Epoch & block transition benchmarking PR** merged; needs re-benchmarking after tree-view merge.
+
+### Jeff
+
+- **Blinded block header test PR** submitted; Tuyen already reviewed; adding more test coverage.
+
+## Key Decisions & Action Items
+
+- **Gnosis fork support**: upgrade prod infrastructure to v1.38, with particular attention to EL minimums for Gnosis, make critical stance public (hidden images, operator centralization).
+- **Nazar**: Upgrade Lerna in existing Yarn (unblock publishing); continue PNPM PR local testing coordination.
+- **Matt**: Debug QUIC segfault via core dump (next week); reach back out on partial messages timeline; explore Zig during holiday break; discuss Slack/town halls with Peter Thursday.
+- **Cayman**: Finalize Constantine PR upstream; review Kai's tree-view changes; discuss Z build namespace solution with Bing async.
+- **Tuyen**: Review pending large yarn refactor; tackle config handling in Lodestar-Z; extract pubkey index map to beacon chain constructor.
+- **All team members**: Trustless publishing now live; report any issues to Phil.
+- **Kai**: Address tree-view PR design feedback (common data structure typing approach).
+- **Phil**: Post 2026 workstrategies to dev blog; finalize branch protection setup.
+
+***
+
 # Lodestar Standup 2025-43 (December 9, 2025)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8673
 

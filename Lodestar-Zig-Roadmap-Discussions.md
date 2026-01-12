@@ -1,3 +1,121 @@
+# Lodestar Zig Roadmap Discussions #8  (December 4, 2025)
+Recording/Transcript: https://drive.google.com/drive/folders/1F5F0qIoisGqVhJVIV6nWyIYqMKUlzjmr?usp=drive_link
+
+The December 4th Zig roadmapping session focused on planning work priorities for December and early 2026, with emphasis on the state transition migration from TypeScript to Zig. The session was framed as a planning/roadmap discussion rather than status updates, following suggestions from the Buenos Aires retreat.
+
+### **State Transition Migration Strategy (Issue #8650)**
+
+Tuyen presented the comprehensive migration plan outlined in the mega epic issue #8650:
+
+**Current Architecture:**
+- State transition currently implemented in TypeScript
+- Beacon node also implemented in TypeScript
+- Uses `CachedBeaconStateAllForks` data structure that embeds the entire beacon state in memory
+
+**Migration Challenge:**
+- When switching to Lodestar-Z state transition, the entire `CachedBeaconStateAllForks` structure will no longer be available
+- Need to decouple the current TypeScript state transition from this structure
+
+**Migration Approach:**
+- Create a new interface/field containing only basic information (slot, checkpoint, epoch)
+- Gradually explore different flows and add more data as needed
+- Implement lazy loading since not all data will be in memory
+- Nine separate issues created to guide the migration for each flow
+
+**Current Progress Assessment:**
+- **Lodestar-Z side:** Close to passing spec tests (significant progress)
+- **Lodestar TypeScript side:** No progress yet on decoupling
+- **Priority:** Focus needs to shift to the Lodestar (TypeScript) side, particularly bindings work
+
+### **Tree View Testing Requirements**
+
+**Critical Testing Need:**
+- Need extensive tests for SSZ Tree View implementation
+- Must ensure Tree View and regular struct types produce identical results for:
+  - Hash tree root computation
+  - Serialized data output
+
+**Testing Strategy:**
+- Port existing tests from Lodestar TypeScript version
+- Find reusable test patterns that work across different type representations
+- Build confidence in Tree View correctness before full integration 
+
+**Blocker:** Tree View API needs to be completed first before extensive testing can begin
+
+### **Work Assignments for December/January**
+
+**Bindings Work:**
+- Originally assigned to Nazar (not present at meeting)
+- Requires coordination with Nazar on project details
+
+**State Transition Restructuring:**
+- Assigned to Cayman
+- Rationale: Provides opportunity to review the entire state transition implementation
+- Cayman has comprehensive understanding and can restructure before Tree View integration
+
+**Use Shuffling Cache for Gossip Validation Work:**
+- Tuyen expressed interest in picking this up during holiday time
+- Suitable for independent work during slower holiday period
+
+**Fulu Fork Implementation:**
+- Rahul working on this (PR #71 for Lodestar-Z)
+- Near completion with some spec tests still failing
+- Priority: Complete Fulu implementation and ensure all spec tests pass
+
+**Progressive Data Structures (PR in Draft):**
+- Rahul's work on Progressive List, BitList, Containers, and Compatible Union
+- Currently in draft; ready for review but not yet marked as such
+- Single PR approach (not divided by type) approved by Cayman
+
+**Blinded Beacon Chain Tests:**
+- Assigned to Jeff (issue #110)
+- Good entry point for new contributor to familiarize with codebase [1]
+
+### **Benchmarking Work**
+
+Rahul reported progress on performance benchmarking:
+- Working on block processing benchmarks
+- Working on epoch processing benchmarks
+- Both expected to be completed within the week
+- One additional benchmark identified but not yet started
+
+### **Spec Test Coverage**
+
+- Discussion about missing spec test runners
+- Kai (grapebaba) had been working on adding missing runners, Rahul volunteered to help
+- Tuyen indicated most important tests are already present
+- Recommendation: Focus on Fulu implementation rather than adding more test runners
+
+### **Communication & Marketing Strategy**
+
+**DevLog Initiative:**
+- Team encouraged to spend time in December thinking about potential blog post topics
+- Begin writing in January as work progresses
+
+**Marketing Support:**
+- ChainSafe communications team (Ben and Evan) available to help
+- Can assist with:
+  - Compiling brain dumps into blog posts
+  - Grammar and spelling review
+  - Marketing push for technical content
+- Goal: Commercialize Lodestar as a Zig implementation for Ethereum (from Buenos Aires retreat)
+
+### **Issue Management**
+
+- Many stale issues identified from initial naive state transition implementation
+- Tuyen to review and close irrelevant issues
+- Team encouraged to reopen if anything incorrectly closed
+
+## Key Takeaways
+
+1. **Priority Shift:** Need to focus more on Lodestar TypeScript side (decoupling from `CachedBeaconStateAllForks`) rather than only advancing Lodestar-Z
+2. **Testing Critical:** Extensive Tree View testing required before integration confidence
+3. **Work Distribution:** Clear assignments for holiday period to maintain momentum
+4. **Communication:** Increased emphasis on external communication about Zig development work
+5. **Next Steps:** Complete Fulu implementation, finish Tree View API, begin state transition restructuring
+
+***
+
 # Lodestar Zig Roadmap Discussions #7  (October 30, 2025)
 Recording/Transcript: https://drive.google.com/drive/folders/1s8s6sIJtaEqTGd5BpTFEOHlwtWXBSACj
 

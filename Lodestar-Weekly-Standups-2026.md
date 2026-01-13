@@ -4,6 +4,215 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2026-02 (January 13, 2026)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8727
+
+Recording/Transcript: https://drive.google.com/drive/folders/1881nmUIk8mqDoIrrkGyHncdaf2HR-D-M
+
+## Planning/Discussions
+
+### **PNPM Migration Finalization**
+
+The team successfully merged the PNPM migration, with most developers adjusting their automated systems to work with the new workflow.
+
+**Outstanding Issues:**
+- One remaining issue with SeaMonkey on Lodestar General channel, being resolved by Nazar
+- Team confirmed access to EF Steel Server (DevOps Discord) for coordination with ETH Panda Ops
+
+**Security Recommendation:**
+- Phil strongly encouraged all team members to enable forced commit signing on GitHub to display verified commits and prevent impersonation attacks
+- A ChainSafe developer was recently impersonated on GitHub
+- Blog post on supply chain attack mitigation coming soon
+
+### **v1.39 Release Planning**
+
+**Release Schedule:**
+- RC (Release Candidate) scheduled for **Friday, January 17th**
+- Currently minimal content in the release pipeline, primarily Obol updates from Nico
+- Deadline: Anyone with features requiring reviews for v1.39 should notify Phil immediately
+
+### **QUIC Implementation Issues**
+
+**Status:**
+- No progress on capturing core dump to debug QUIC segfaults
+- Matt attempted to complete this yesterday but was unsuccessful; will try again tonight or tomorrow
+
+### **Glamsterdam Implementation Progress**
+
+**Spec Updates:**
+- Minor spec changes last week, not significant enough for [blog post publication](https://devlog.lodestar.casa/gloas-fork-choice)
+- Bug fix in partial withdrawal sweep merged
+- Discussion on builder bid and withdrawal sweep for builder balance
+
+**Fork Choice Implementation (NC):**
+- **Major PR:** [First draft of EPBS fork choice implementation completed](https://github.com/ChainSafe/lodestar/pull/8616)
+- **Critical Risk:** This PR rewrites a significant portion of the fork choice logic in Lodestar, making it "a little bit dangerous"
+- **Key Difference from Other EPBS Work:** Unlike state transition code (which is guarded by fork-specific conditionals), fork choice code is intertwined with the current production code" with minimal isolation between forks
+
+**Deployment Strategy:**
+- Team agreed to merge if confident, with extensive testing:
+  - Spec tests
+  - Feature group deployment on Fulu testnet
+  - Mainnet deployment with monitoring
+  - Collect feedback iteratively
+- **Concern:** Long-running feature branches like previous Fulu branch create merge conflicts
+- **Preference:** Short-lived branches for urgent deadlines vs. long-maintained branches with regular commits
+- **Timeline:** DevNet-0 timeline still not announced; waiting to assess urgency
+
+**Testing Infrastructure Needs:**
+- Current test infrastructure doesn't support EPBS testing
+- Need builder integration for Fulu fork groups
+- Plan to adapt existing Electra-to-Fulu transition PR to test only two forks (Fulu → Glamsterdam)
+
+### **Bindings & Integration Updates**
+
+**ZAPI (N-API Zig) Library:**
+- Cayman and Nazar completed review call on higher-level interfaces
+- **Decision:** Nothing blocking moving forward with **lower-level library** for bindings
+- Trade-off: More code required, but provides visibility into what's happening (easier debugging vs. QUIC's thousands of lines of auto-generated hidden code)
+- Nazar will prototype intermediate/higher-level interface ideas
+
+**Lodestar TypeScript Refactoring (Tuyen):**
+- **Three PRs ready for review:**
+  1. [Remove support for producing blocks pre-Electra](https://github.com/ChainSafe/lodestar/pull/8721)
+  2. [Avoid `clone` and `commit` calls in current codebase](https://github.com/ChainSafe/lodestar/pull/8728)
+  3. [Generalize beacon state repository](https://github.com/ChainSafe/lodestar/pull/8732)
+- **Two remaining blockers:**
+  1. Refactor shuffling cache (Matt and Rahul working on this)
+  2. Remove dependency on calling fork-specific APIs like `clone` and `commit`
+- **Big Integration PR:** After these 5 PRs merge, Tuyen will create large branch converting everything to `CachedBeaconStateView` interface
+- **Goal:** Complete before Tuyen's vacation (~ mid-Feb).
+
+### **PR Review Workflow Discussion**
+
+The team had an extensive discussion about improving PR review culture and notifications:
+
+**Current Challenges:**
+- GitHub notifications can be noisy for developers following many repos
+- Not everyone proactively checks PR notifications daily
+- Time-sensitive/blocking PRs need better visibility
+
+**Proposed Solutions:**
+- **Culture shift:** Proactively check two main repos (Lodestar and Lodestar-Z) daily for new PRs
+- **Urgent PRs:** Post in core Lodestar team's Discord `lodestar-private` channel when reviews are blocking
+- **Mobile workflow:** Nazar suggested using GitHub mobile app to triage notifications immediately
+- **Fresh start:** Team discussed clearing all stale notifications to start with clean slate
+
+**Agreement:**
+- Daily proactive review culture for main repos
+- Discord notifications for urgent/blocking PRs
+- Post PR links in lodestar-private channel when reviews needed
+
+### **Lodestar-Z Tree View Integration**
+
+**Major Progress:**
+- Cayman and Kai (grapebaba) tag-teaming refactor of state transition to use Tree Views since end of last week
+- **Completed:** Updated `BeaconStateAllForks` struct → entire state transition (processing slots, blocks, epochs)
+- **Current Phase:** Working through spec test failures (past compilation phase, now runtime failures)
+- **Goal:** Finish this week to avoid long-running vulnerable state with large open PR
+
+**Design Philosophy:**
+- **Minimal patch approach:** Did not optimize or redesign Tree View internals before integration
+- **Rationale:** Didn't have enough information to understand how design affects implementation without actual usage
+- **Next Phase:** After refactor is completed, team will have data to inform Tree View optimizations and redesigns based on real performance and semantic impacts
+
+**Tree View Implementation Discussion:**
+- Team planned to discuss Tuyen's and Kai's competing Tree View approaches on [Thursday roadmapping call](https://github.com/ChainSafe/lodestar/discussions/8738)
+- **Kai's approach:** Focuses on memory ownership management (not optimization), making ownership UX more correct
+- **Current state:** Using original design to make spec tests work first, then will evaluate improvements from working baseline
+
+### **State Diff Feature Discussion**
+
+The team had a lengthy debate about priorities for Nazar's state diff work:
+
+**Arguments For:**
+- Feature provides performance optimization for state storage
+- Already significant work invested with multiple PR iterations
+- Can be implemented as feature flag (opt-in, not default behavior)
+- Doesn't depend on state layout/algorithm changes—only needs raw bytes between two states
+
+**Arguments Against (Cayman's position):**
+- Not on critical path for 2026 goals discussed at Buenos Aires retreat
+- Adds additional constraint when focus should be on Zig state transition integration and migration
+- Similar to gossip sub partial messages: adds complexity at inopportune time
+- "Nice to have" optimization vs. required feature
+- Risk of premature optimization that locks in backwards compatibility before Zig transition is complete
+
+**Historical Context:**
+- Previous workflow issue: Large PR was split into smaller pieces for review, but this created moving-target branch that takes longer to review
+- Team acknowledged this stop-start-restart approach was challenging for Nazar
+- Different from N Historical States approach: That work was fully completed, then merged piece-by-piece into unstable protected by feature flags
+
+**Decision:**
+- **No immediate decision made**
+- Team will "sleep on it" and revisit next week
+- Nazar to evaluate remaining effort (3-4 days vs. more)
+- If minimal effort, may proceed; if substantial, defer until later in 2026 when bandwidth increases
+
+### **State Transition & EPBS Coordination**
+
+**Timeline Projection:**
+- Matt projected Zig state transition could be ready for merging **end of February to end of March**, possibly before end-of-April interop
+- **Ambitious goal:** Native state transition running on DevNets for Glamsterdam (even if not DevNet-0)
+- This would represent "knock it out of the park" achievement
+
+**v2.0 Major Version Considerations:**
+- If state-transition on mainnet becomes the point of major upgrade to v2.0, there's an entire GitHub milestone of breaking changes to consider to implement simultaneously
+- Phil reminded team to keep this in mind for planning
+
+## Updates
+
+**Cayman**
+- Completed ZAPI low-level interface review with Nazar
+- Tag-teaming Tree View integration with Kai; state transition refactor now compiling and running spec tests
+
+**Tuyen**
+- Merged latest mainnet changes into Tree View branch 
+- Enhanced `clone` API reviewed and merged by Bing
+- Two PRs ready for review (remove pre-Electra block production, generalize beacon state repository)
+
+**Bing**
+- Pair review with Cayman on Tree View implementation was fruitful
+- Discovered misnamed tests (integration tests that should be module tests)
+- Opened cleanup PRs to reorganize test structure
+- Metrics PR ready for review (will use Era file blocks, not urgent)
+- Opened PR to simplify bit list and bit vector types (can be delayed until Tree View merges to avoid conflicts)
+
+**Jeff**
+- Updated blinded block tests
+- PR reviewed by Tuyen and Bing
+- Working on bug discovered this morning, knows the root cause and fixing it
+
+**Vedant**
+- Struggling with backfill test scenarios affecting implementation logic
+- Fixing bugs iteratively on both testing and implementation sides
+- Scheduled call with Matt to resolve issues
+
+**Nazar**
+- Resolved PNPM issue with SeaMonkey on Lodestar General
+- **Proposal:** Add CI pipeline to check Docker builds (external team caught Docker build failure that CI missed)
+- Standalone CI job (not blocking build/test pipeline)
+
+**NC**
+- Completed first draft of EPBS fork choice implementation (major PR)
+- Will fix remaining spec test failures in the PR
+
+**Matt**
+- Coordinating Zig/Glamsterdam work timing for Thursday discussion
+
+### **Action Items**
+
+- **Matt:** Capture QUIC core dump for debugging (tonight or tomorrow)
+- **Phil:** Submit interop attendance list (confirmed: no blockers from main team except Matt)
+- **Team:** Enable forced commit signing on GitHub
+- **Team:** Post urgent/blocking PRs in Discord private channel
+- **Nazar:** Add Docker build check to CI pipeline
+- **Nazar:** Evaluate remaining effort for state diff feature for next week's discussion
+- **Cayman & Kai:** Continue Tree View integration; target completion this week
+- **Tuyen:** Get PRs reviewed for beacon state refactoring
+
+***
+
 # Lodestar Standup 2026-01 (January 6, 2026)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8699
 

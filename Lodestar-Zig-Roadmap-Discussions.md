@@ -1,3 +1,131 @@
+# Lodestar Zig Roadmap Discussions #9  (January 15,2026)
+Recording/Transcript: https://drive.google.com/drive/folders/1cWKfdh8VwN7hqqVxoOmvxrG_OjnYVZZf
+
+
+The 15 Jan 2026 Lodestar–Zig roadmap meeting focused on planning the  near‑term integration for the Zig state transition, critical path items including bindings, metrics, benchmarks and tree‑view implementation models and optimizations considering follow‑on native integrations.
+
+## High‑level roadmap and timelines
+- This meeting confirms that the Zig state transition effort is ahead of the original June target and is now tracking towards an aggressive end-of-January integration milestone.
+- The team’s **critical path** is getting the Zig state transition integrated into Lodestar, with bindings as the key blocker; slow (100ms) bindings are acceptable for short‑term testing if it does not block integration.
+- Deferring higher‑risk or speculative treeview refactors (ownership models, specialization) until baseline performance data is collected.
+- Starting architectural planning for a “second integration point” (likely regen + fork choice + DB or block import pipeline) that does not depend on Zig 0.16's IO features, to avoid rework.
+
+### Target by **end of January**:
+- All tree‑view state transition spec work complete and passing.
+    - All treeview‑backed state transition logic merged.
+	- Any low‑risk optimizations merged where possible.
+	- Lodestar ready structurally to host the native state transition.
+- Delivering first cut of ZAPI (Zig N-API) bindings from Zig to Lodestar's TypeScript implementation within 1-2 weeks.
+    - `BeaconState` (union over fork‑specific treeviews).
+    - `BeaconConfig`
+    - `NodePool` (Merkle node pool).
+    - Core operations: create state, run state transition, access caches/getters.
+    - At least basic JS tests calling into Zig successfully
+- PRs reviewed and merged so Lodestar is ready for Zig state transition.
+- Initial bindings skeleton implemented, with basic JS tests crossing the native boundary, even if bindings are not polished.
+
+### Early **February** (before Lunar New Year vacations):
+- Wire up CI workflows, build and publishing for the native library and artifacts.
+- Create a feature flag that runs the native Zig state transition.
+    - Run JS spec tests and begin basic benchmark/metrics validation on a feature branch.
+- During the Lunar New Year timeframe the native state transition will run in a feature group for extended testing and metrics collection.
+
+
+## PTO / Scheduling 
+
+- Team PTO around **Lunar New Year (17 Feb)** constrains how much work can be done in February.
+- The plan assumes:
+    - Core integration work (bindings, initial feature‑flagged integration, baseline performance) lands before most of the team goes offline.
+    - While people are on holiday, the feature group runs, effectively providing a long‑running soak test window.
+
+
+## State transition testing
+
+- The goal is to reach a point where Lodestar can use the Zig state transition by default in production, reducing dual implementations and easing EPBS/Gloas work later in the year.
+- Back‑testing will be performed over full eras, to avoid latent bugs.
+- The team expects that most interop/fork complexity will come from **beacon node / fork‑choice / network** rather than the state transition itself, but wants very high confidence in the Zig transition before production.
+
+
+## Metrics, microbenchmarks, and Perf workflows
+
+- Two main **benchmarking hooks** are in play:
+    - Rahul’s **microbenchmarks** (e.g., processBlock) for focused performance measurements.
+    - Bing’s **metrics PR** and example code that runs a full ERA file implementation, which can drive more realistic Perf sessions while also measuring end‑to‑end state transition timings via Lodestar metrics.
+- Cayman described a recommended **Perf workflow**:
+    - Build in `release-safe` with `strip = false` to retain debug symbols.
+    - Run Perf on either standalone Zig microbenchmarks or on the integrated JS+native process so both JS and Zig stacks appear in flame graphs.
+    - Use Perf sampling output and flame graphs to identify excess copying, excessive allocations, ect. that can be directly targeted.
+- Current preliminary findings from tree‑view benchmarks:
+    - Process block microbenchmark is ~500 ms per block in the current tree‑view implementation, considered. 
+    - ~90% of time is in processing attestations; ~20% of the total time is just copying structs, with a lot of overhead from creating/destroying cache objects.
+    - Microbenchmarks currently **discard caches** between runs, so they simulate a cold cache scenario; in real usage, caches would be warm, so additional, more realistic benchmarks are needed.
+    - Benchmarked at ~80ms after short debug after meeting ended, single block, not accounting for warm memory pool.
+
+
+## Tree‑view implementation, semantics, and performance
+
+- Tree‑view work is functionally in good shape: **all spec tests pass using tree‑view state**, and the PR is close to merge, pending reviews and conflict resolution with metrics work.
+- Implementation detail:
+    - The tree‑view data now stores **pointers**, not values, so get/set operations correctly propagate changes through the structure.
+    - A central **TreeViewData** owner manages cached nodes and sub‑trees; child getters return borrowed data, not owned values.
+- Ownership semantics and the “rotate” pattern:
+    - Many operations (e.g., rotating current to previous epoch participation) conceptually **move** a subtree from one slot to another.
+    - With the current pointer‑based model, getters return borrowed views; when a full subtree needs to move, the code must **clone** to create an owned tree‑view, otherwise double‑free or other lifetime issues occur.
+    - This clone is currently cheap; if developers treat borrowed data as owned, they can trigger memory bugs.
+- Kai’s PR:
+    - Proposes a **store‑based ownership model**, where a central store explicitly tracks ownership of tree views, so callers do not have to manually reason about borrow vs transfer semantics.
+    - This would reduce foot‑guns at the cost of additional complexity in the store and indirection.
+- Tuyen’s PR:
+    - Not aimed at immediate speedups but at introducing **specialization hooks** per tree‑view type, enabling targeted optimizations analogous to TypeScript‑side optimizations for specific containers and nodes.
+    - Also seen as a better foundation for adding new container types (e.g., container nodes not present in the current Lodestar implementation) and future tree‑view improvements.
+- Decision for now:
+    - Both the Kai and Tuyen tree‑view PRs are kept **open but not merged** until after more data is collected from benchmarks and performance.
+- The team will first:
+    - Merge the core tree‑view PR that passes all spec tests.
+    - Merge Bing’s metrics work.
+    - Run Perf on realistic workloads (full era replay, microbenchmarks) to understand hot spots and then decide whether Kai’s ownership model and/or Tuyen’s specialization path are necessary.
+
+
+## Bindings design and ownership
+
+- Bindings are identified as **the** critical path item: without them, integration cannot proceed; with even suboptimal bindings, integration can proceed and performance can be iterated later.
+- Plan and responsibilities:
+    - Cayman will prepare a **bindings skeleton** (directory structure at the root of Lodestar-Zig, initial N-API/N-API‑async shapes, etc.), so others can build from a consistent structure.
+    - Rahul and Jeff will primarily implement the bindings, with Bing as a mentor/reviewer; the goal is an initial bindings implementation by end of next week, with a more conservative “by end of the following week” target baked into the Gantt chart.
+- Technical approach considerations:
+    - Likely to use **NAPI async** and the Node.js libuv thread pool for off‑thread I/O/compute, particularly for database access and any future IO‑like operations, avoiding the need to rely on Zig 0.16’s (unreleased) IO abstractions for now.
+    - For database integration specifically, I/O will go through existing C bindings, making the Zig side essentially a wrapper around a C library, sidestepping Zig IO evolution.
+
+
+## Next integration targets beyond state transition
+
+- With state transition + beacon state + caches (pubkey cache, epoch cache, etc.) as the **first integration point**, the team started to scope out the **next phases**
+    - Option A: Native **regen module**: implies needing a native fork‑choice implementation, state caches, and database access.
+    - Option B: Native **block import pipeline**: moves more of the beacon node’s block processing path into Zig.
+- Matt and Cayman highlighted promising next‑phase candidates that:
+    - Have **clear interface boundaries** and can co‑exist with TS components:
+        - Database interface and its Zig wrapper.
+        - Fork‑choice interface and associated state caches.
+        - Regen on top of those.
+    - **Do not depend** on Zig 0.16’s new IO model (to avoid rewriting when 0.16 lands).
+- Longer‑term planning:
+    - March–April expected to be heavily **fork / Gloas / Glamsterdam** focused (EPBS, interop work), shifting Cayman and Tuyen toward fork‑related tasks and leaving Bing and Kai as primary drivers for continued Zig roadmap (e.g., regen, DB, fork‑choice).
+    - Native networking or a full Zig beacon node are later steps,due to Zig 0.16 IO and possibly BLS thread pool work.
+
+
+## Planned engineering collaboration
+
+
+- **Joint PR review calls** (e.g., Cayman + Bing reviewing tree‑view code together) were called out as highly effective for both code quality and team cohesion.
+- A **Perf‑driven working session** scheduled, once benchmarks and metrics are in place, to:
+        - Walk through Perf traces together.
+        - Align on ownership models and performance strategies.
+        - Build shared “muscle memory” around profiling and optimization.
+- Additional follow‑ups:
+    - Add a **feature flag** PR (likely building on Tuyen’s branches) once bindings exist and a minimal publishable native package is available, so the Zig transition can be toggled on/off in Lodestar.
+    - Keep the roadmap Gantt chart up to date in the repo via PRs so timing and responsibilities remain visible to the team.
+***
+
 # Lodestar Zig Roadmap Discussions #8  (December 4, 2025)
 Recording/Transcript: https://drive.google.com/drive/folders/1F5F0qIoisGqVhJVIV6nWyIYqMKUlzjmr?usp=drive_link
 

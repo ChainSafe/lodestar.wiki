@@ -1,4 +1,4 @@
-# Lodestar Zig Roadmap Discussions #9  (January 15,2026)
+# Lodestar Zig Roadmap Discussions #9  (January 15, 2026)
 Recording/Transcript: https://drive.google.com/drive/folders/1cWKfdh8VwN7hqqVxoOmvxrG_OjnYVZZf
 
 

@@ -4,6 +4,156 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2026-03 (January 20, 2026)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8741
+
+Recording/Transcript: https://drive.google.com/drive/folders/10ojhBrviq5qgDXnqIKqcC4jQNDojbYjS
+
+Lodestar standup on 20 Jan 2026 focused on pnpm migration fallout, Fast Finality implementation status, Lodestar Z + nAPI progress, backfill work, and a proposed “connected validators” API/logging strategy.
+
+## pnpm migration, Docker, and 1.39 metrics
+
+- Yarn → pnpm change removed the incidental `node_modules/.bin/lodestar` symlink that some downstream Docker-based deployments (e.g. an EF wrapper Dockerfile) were calling directly, because pnpm does not hoist all bin scripts the way Yarn did.
+- Team agreed this behavior was never an official public interface: the supported entrypoint is the repo‑root `./lodestar` wrapper, which is independent of package‑manager internals.
+- They decided **not** to add `@chainsafe/lodestar-cli` as a root dependency or introduce a root `bin` solely to recreate the old symlink; instead, this is treated as not product breaking but operationally breaking and will be handled via release notes telling source builders and derivatives to:
+    - Nuke existing Yarn‑structured `node_modules` and caches before running `pnpm install`.
+    - Switch scripts from `node_modules/.bin/lodestar` to the top‑level `./lodestar` entrypoint.
+- Chiemerie will run playbooks to delete old source trees and `node_modules` on the teams internal hosts to prevent mixed Yarn/pnpm trees; developers are asked to rebase branches on pnpm and use the standard `make start-beacon-and-validators` playbook.
+- A Docker build CI check still does not exist; adding a Docker build job remains an open action item to prevent future image regressions.
+- Discussion of 1.39 metrics was deferred due to the server used for A/B tests going down quitely last week.
+- Lodestar Z metrics PR should be merged and exported via nAPI as a `getMetrics()`-style string, similar to the current network thread metrics export.
+
+
+## State diff in JS and native transition focus
+
+- Nazar reported on the historical JS‑level “state diff” feature branch: fully finishing it in the current JS stack would cost ~3–4 weeks of work.
+- Given the roadmap, the team prefers to not complete the JS implementation and instead:
+    - Merge the two existing open PRs into a dedicated feature branch.
+    - Archive that branch as design and code reference for a future native implementation of state diff within Lodestar Z.
+- Rationale:
+    - The state transition is moving natively; duplicating work in JS now would delay higher‑priority items like Fast Confirmation timelines.
+    - Nazar has implemented state diff twice already and expects the native version to be faster to build with the existing knowledge when the time is right.
+- Matt asked whether native state diff might be needed early for native state storage; consensus was that it is a valuable feature but should follow after the current production‑driven priorities.
+
+
+## Glamsterdam status
+
+- Navie re‑watched the ACDT call and reported rough consensus to freeze the net zero spec, with a few open PRs on the consensus spec repo whose inclusion status is still unclear.
+- On Lodestar’s side:
+    - Navie is still addressing review comments on the fork‑choice PR
+    - A draft PR implements stake‑builder deposit and withdrawal logic and passes state‑transition spec tests, though local issues were found; Navie does not fully trust current spec test coverage and will iterate before requesting full review.
+    - Gossip validation changes from recent P2P spec tweaks still need to be reflected in the Lodestar gossip PR.
+- Timeline:
+    - Navie reiterated an end‑of‑February 2026 target for Lodestar’s devnet-0 implementation readiness.
+    - Testing call feedback: Prysm appears ahead but also skeptical that end‑February is realistic; Lodestar’s incremental approach may place it ahead of other clients, but cross‑client readiness could slip beyond that date.
+- Lodestar is being used as one of the consensus clients in external testing for BAL devnets; testing teams expressed appreciation for Lodestar’s support and infra.
+
+
+## Native Lodestar (Lodestar Z + nAPI) progress
+
+### nAPI bindings and cached beacon state
+
+- A dedicated napi branch in the `lodestar-z` repo hosts ongoing bindings work by Cayman, Rahul, and Jeff.
+- Current nAPI bindings:
+    - Global singletons for pubkey cache, pool, and config.
+    - A `BeaconStateView` binding that can deserialize a state from SSZ bytes into a tree and exposes ~half of the planned getters (slot, latest block header, etc.).
+- State transition and other native paths are still being wired in; there are no hard blockers, but the exact shape is still forming.
+- Performance notes:
+    - Creating/caching beacon state is costly:
+        - Public‑key decompression is expensive (already a bottleneck in JS Lodestar).
+        - Deserializing a full state into a tree plus building a cached beacon state currently takes ~8 seconds on Cayman’s machine, *assuming* the pubkey index is already cached.
+    - Cayman added a feature in Lodestar Z to save and load pubkey caches from disk, reducing startup from ~30s to ~100ms for repeated runs; integration into production Lodestar is still to be evaluated.
+- Design trade‑offs:
+    - Currently each BeaconState property getter is a separate nAPI call; this is correct but potentially chatty.
+    - Future optimization options discussed:
+        - Prepopulate immutable or rarely changing fields as cached JS‑side values rather than repeated native calls.
+        - Introduce more aggregated getters where profiling shows call overhead is non‑trivial.
+
+
+### Fork handling at compile time
+
+- Cayman described a proposed refactor “STF comp‑time fork”:
+    - Today, Lodestar Z mirrors JS by using **runtime** fork dispatch for forked types (beacon state, block, execution payload, etc.), checking fork type on many operations inside the transition.
+    - In reality, a node runs in one fork at a time, with rare fork boundaries; most work is in the current fork.
+    - Proposal: make `fork` a comptime parameter in Zig and use a fork‑wrapper type to resolve the concrete types for that fork, so each fork will have 6 or 7 versions, but each one will run faster because it doesnt have to dynamically check its fork type each time.
+- Consequences:
+    - Pros: removes repeated runtime fork checks, avoids mismatches between beacon state / block / payload header fork types in code, and more closely models the actual invariants.
+    - Cons: multiple compiled versions (one per fork) for many functions, but the number of forks is small (~6–7), so binary size growth is acceptable.
+    - A top‑level dynamic fork value would still exist to choose the fork once, then call into the fully specialized transition for that fork.
+- Discussion acknowledged nested fork‑specific operations; Cayman’s model uses a single dynamic switch at the top and a purely fork‑specific interior, avoiding nested runtime fork switches.
+
+
+### Tree / memory work, metrics, and timers
+
+- Recently merged:
+    - Tree‑view PR landed in `main` in Lodestar Z, a large structural change enabling more efficient, structured access to SSZ trees of beacon state.
+- In progress:
+    - Kai:
+        - Cleaned up memory leaks on an error‑handling branch using `errdefer` and other resource‑management patterns.
+        - Added benchmarks that show process attestation dominates runtime due to many tree‑view reads for slashing protection data; two performance issues were opened to explore caching strategies.
+        - Rebasing the load state PR which is required for Lodestar integration.
+    - Bing:
+        - Reviewed Rahul and Jeff’s bindings PRs.
+        - Refactoring a large `utils` directory for better structure post tree‑view.
+        - Finalizing the metrics PR and resolving conflicts so metrics can be exposed and then bound through nAPI.
+    - Jeff:
+        - Implemented `inner_shuffle_list` and addressed review feedback.
+        - Adding more `getValidator` and other getters in the nAPI bindings; hit issues with large data around withdrawal epochs that require follow‑up fixes.
+        - Starting on a “clock” abstraction for Lodestar Z, prompted by a co‑working session with Matt.
+- Timers and I/O:
+    - Matt, Jeff, and Kai highlighted timers as a major architectural question: current JS Lodestar uses timers widely (gossip, libp2p, slots), but Zig has no I/O layer yet (waiting on version 0.16).
+    - One suggestion is integrating **libuv** for event loop, callback queue, and worker pool, giving a robust timing and async work foundation; prior Docker/cgroups issues with libuv need re‑evaluation.
+    - This is recognized as a multi‑month concern that must not block other Lodestar Z work; clock PR will be the first visible product of this exploration.
+
+
+## Gossip, shuffling, backfill, and connected validators API
+
+### Gossip and shuffling integration
+
+- Tuyen:
+    - Opened PRs simplifying gossip message validation and consuming shuffling from node (awaiting final approvals).
+    - Consolidated work into a feature branch; static integration currently fails with ~10 compile errors, targeted for resolution to produce a definitive latest BeaconState layout that others can depend on tomorrow.
+- Validator pubkey cache integration:
+    - In Lodestar Z, there is a single pubkey cache implementation; Lodestar intends to consume that from Lodestar Z rather than maintaining distinct caches for JS vs native, but the exact wiring is still being designed.
+
+
+### Backfill and DB consistency
+
+- Vedant:
+    - Focused on debugging end‑to‑end tests for backfill logic, discovering inconsistencies between backfill DB and block archive (missing blocks and gaps).
+    - Adjusted getDevBeaconNode testing utilities: when no anchor state is passed, current behavior always rebuilds from genesis, which is wrong for “restart from partially backfilled DB” tests.
+    - Introduced an `initStateFromDb` path to initialize from existing DB state when restarting, allowing correct test coverage of partial backfill and restart flows.
+    - Large backfill PR (~2,000 lines) is under Matt’s review; Vedant requested additional review particularly on the testing architecture.
+
+
+### Connected validator indices visibility
+
+- Context: Infastructure has a request for a tool for exposing which validator indices are currently connected to a beacon node to prevent issues when migrating validators (to prevent slashing conditions).
+- Operational need (from Chiemerie / DevOps):
+    - When shifting validators between nodes or using fallback nodes, infra needs near‑real‑time, machine‑readable confirmation of which validators are attached to which beacon nodes to avoid double attestation and to perform safe changeover.
+    - The current validator monitor has a 3‑epoch removal delay, making it ~18 minutes before disconnected validators disappear, which is too slow for operational tooling.
+- Options/requirements discussed:
+    - An API endpoint returning validator indices per node (intended to be polled epoch‑by‑epoch or every minute and fed into a custom dashboard).
+    - Faster convergence than 3 epochs; something like “within 1 epoch” or “within several slots” was considered acceptable.
+- Design ideas:
+    - Use the *proposal cache* (which tracks epoch) rather than the slower‑updating validator monitor; API could expose only the latest epoch’s data (or last 1–2 epochs) to reduce lag.
+    - Implementation options:
+        - Log‑based: emit per‑epoch log lines listing connected indices; use Loki to query one epoch at a time for dashboards. The team reconsidered earlier concerns: volume per epoch is limited enough that Loki queries are likely fine.
+        - Metric‑based: a single metric with a large label containing indices; technically allowed, but considered less attractive than structured logs or a JSON API.
+    - Security/infra:
+        - Public API exposure is not desired; typical deployment would allow internal polling from a restricted IP via firewall rules, or rely on log aggregation (Loki) that already collects beacon logs.
+- Next steps:
+    - Philip suggested opening a direct discussion with Chiemerie to capture the exact operational workflow, constraints (multi‑cloud, validator/beacon separation), and whether an internal HTTP API or Loki‑based approach better fits the current infra.
+
+
+### Miscellaneous
+
+- Performance reviews: Matt reminded everyone to complete performance review forms by the end of the week; peer feedback is encouraged and expected.
+- Interop / visas: Interop attendance list has been sent; Matt is coordinating with the EF on Twe’s visa, and asked whether anyone else needs visa support (none reported).
+- Security hygiene: Team reminded to enable **forced commit signing** on GitHub; anyone who has not yet done so is asked to enable it.
+
+***
+
 # Lodestar Standup 2026-02 (January 13, 2026)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8727
 

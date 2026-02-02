@@ -4,7 +4,7 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
-# Lodestar Standup 2026-04 (February 3, 2026)
+# Lodestar Standup 2026-04 (January 27, 2026)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8777
 
 Recording/Transcript: https://drive.google.com/drive/folders/1CBYvulEsGUxbG--xIAZHqYBfp8BW8lC4

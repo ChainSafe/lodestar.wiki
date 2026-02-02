@@ -4,6 +4,484 @@ The Lodestar team hosts planning/standup meetings weekly on Tuesdays at 3:00pm U
 
 ***
 
+# Lodestar Standup 2026-04 (February 3, 2026)
+Agenda: https://github.com/ChainSafe/lodestar/discussions/8777
+
+Recording/Transcript: https://drive.google.com/drive/folders/1CBYvulEsGUxbG--xIAZHqYBfp8BW8lC4
+## Planning/Discussions
+
+### v1.39 Release Decision
+
+The team identified slow archive block writing anomalies in metrics, particularly on stable-semi and beta-super nodes.
+
+**Key Findings:**
+- Archive block writing times showing spikes on specific VMs
+- Affected nodes had been running for 850-900+ days continuously
+- Issue not visible across all machines (isolated to specific hosts)
+- Nico's RC4 semi-super node (64 columns) showed no anomalies
+- Wrong head vote metrics improved slightly on v1.39
+
+**Root Cause Analysis:**
+- Potentially related to VM uptime ("ghost in the machine")
+- Nazar suggested checking IO rate correlation with block archival times
+- Team agreed issue may be infrastructure-related rather than code-related
+
+**Decision:**
+- Team approved release for post-standup deployment
+- Plan to reboot long-running nodes to test if issue resolves
+- No code changes necessary; metrics otherwise healthy
+
+**Release Notes:**
+- Include Obol change and migrate source installs documentation
+
+### QUIC Implementation Debugging
+
+Matt continued investigation into Quic segfaults with no resolution.
+
+**Technical Details:**
+- **Issue:** Double-free occurring in Rust garbage collector
+- **Problem:** Unable to identify which object is being double-freed
+- Cannot determine correct location to insert memory "forget" instruction
+- Spent multiple hours debugging without success
+
+**Next Steps:**
+- Matt to upload core dump for Cayman's analysis
+- Team to discuss alternative plans if debugging fails (deferred to next week)
+
+### Docker Build CI Pipeline
+
+**Proposal:** Add CI pipeline to catch Docker build failures that external teams have identified but current CI misses.
+
+**Enhanced Requirements (Nico's suggestion):**
+- Not just sanity check for build success
+- Publish Docker images with feature branch tags to GitHub
+- Enable easier testing of experimental branches
+- Standalone job (non-blocking to main build/test pipeline)
+
+**Current State:**
+- Currently only ETH Panda Ops publishes unstable branch images
+- New pipeline would extend coverage to all branches
+
+### Fast Confirmation Rule (FCR)
+
+Nazar provided update on recent breakout call.
+
+**Spec Refinement:**
+- Reiterated discussions from Buenos Aires retreat
+- Specs refactored to remove unnecessary complexity
+- Team alignment achieved on specification
+
+**Implementation Timeline:**
+- Target: 60-90 day delivery window
+- **Main Concern:** Correctness of algorithm during chain forks, not implementation difficulty
+- "Good path" (happy case) is straightforward; fork recovery logic is complex
+- All consensus client teams committed to dedicating resources to deliver within timeline
+
+**Technical Challenge:**
+- Happy path implementation: Easy
+- Chain forking scenarios: Complex recovery logic for fast confirmation state
+- Priority: Algorithmic correctness over speed of delivery
+
+### **Glamsterdam (EPBS) Implementation Progress**
+
+**Spec Milestone:**
+- **Alpha.1 designated as DevNet-0 specification**
+- Any subsequent changes will target DevNet-1 or later devnets
+
+**NC's Progress:**
+- Improved EPBS fork choice PR based on feedback
+- **New PR:** Draft block import pipeline specifically for EPBS
+  - Requires block data columns AND execution payload before block import
+  - Almost ready for review
+
+**Merge Strategy Discussion:**
+
+**Builder Struct Refactoring PR:**
+- Nico reviewed; can merge today
+- Required for Nico to complete block production work (significant spec changes affecting this area)
+
+**Gossip PR:**
+- Should merge soon
+
+**Fork Choice PR:**
+- **Risk:** Changes existing architecture, impacts Fulu code
+- **Decision:** Keep on feature branch initially
+- Test on Fulu feature group before merging to unstable
+- Tuyen noted implementation not yet complete; wants to follow all flows before testing
+- Can test on DevNet worst-case if not merged to unstable
+
+**Other PRs:**
+- Most are isolated and safeguarded behind Glamsterdam fork logic
+- Only fork choice poses integration risk
+
+**Timeline:**
+- DevNet-0 still targeting end of February 2026
+- Team has time for thorough testing before DevNet launch
+
+### **Bindings & Integration Architecture**
+
+**Beacon State View Methods:**
+- Jeff and Rahul working through remaining 5-6 methods/getters
+- Most methods and getters completed
+- Rahul's PR ready for review (Bing completed review)
+- Jeff's PR still in draft
+
+**Bug Fix - Field Name Casing:**
+- Jeff discovered bug in `sszValueToNapiValue` function
+- Zen returns snake_case but TypeScript expects camelCase
+- Fix merged
+
+**BLST Bindings Strategy:**
+
+Bing raised important architecture decision regarding dual BLST library usage:
+
+**Current State:**
+- TypeScript implementation uses `blst-ts`
+- Native state transition will use `blst-z` (Zig implementation)
+
+**Problem:**
+- Without migration, Lodestar would require two different BLST library versions simultaneously
+- Maintenance burden and potential inconsistencies
+
+**Proposed Solution:**
+- Switch ALL TypeScript BLST usage to Zig bindings (`blst-z`)
+- Ensures single BLST implementation across entire codebase
+- Requires BLST bindings work to include:
+  - Signature sets
+  - Signature set verification
+  - Metrics
+
+**Signature Set Refactoring (Cayman's Proposal):**
+
+After reviewing bindings code with Bing (recording posted in chat), Cayman identified significant optimization opportunity:
+
+**Current Implementation:**
+- Signature sets contain: `BLSPubKey` object, message as `Uint8Array`, signature as `Uint8Array`
+- Main thread aggregates all pub keys
+- Serializes aggregated pub key
+- Sends three `Uint8Array`s to worker
+- Worker deserializes pubkey
+
+**Proposed Refactoring:**
+- Change signature set interface from pub keys to **validator indices**
+- Most signature sets are for inducted validators (identifiable by index)
+- Benefits:
+  - Avoid aggregation work on main thread
+  - When using `blst-z` with shared pub key index across workers, can skip deserialization
+  - Workers can directly access pub keys from shared index
+
+**Implementation Path:**
+- Refactor can be done **before** native bindings (independent change)
+- Similar to `BeaconStateView` interface preparation
+- Without bindings: Cache remains part of BLS multi-threaded controller, converts indices to pub keys internally
+- With bindings: Implementation changes to send indices directly to workers with shared pub key index
+
+**Team Consensus:**
+- Matt and Tuyen confirmed they'd discussed similar idea
+- All agreed this is the right approach
+- Cayman will write up issue to document the proposal
+
+### Lodestar-Z Architecture Updates
+
+**Comp-Time Fork Feature (Cayman):**
+
+Major PR almost ready for review after working session with Bing (recording in chat).
+
+**Core Innovation - Compile-Time Fork Switching:**
+- Fork sequence now compile-time known parameter in lower-level state transition logic
+- All fork switching happens at compile time vs. runtime
+- Results in "baked in" logic for each fork
+- Each fork gets specific compiled code path
+
+**Benefits:**
+1. **Type Safety:** Operate on correct execution payload type for each fork without dynamic switching or wrapper objects
+2. **Clarity:** Know exact block body type being handled (fork-specific, known ahead of time)
+3. **No Runtime Overhead:** Conditionals like `if (phase0)` stripped away at compile time, don't exist in machine code
+
+**Performance:**
+- Benchmarks show no performance difference (not primarily performance optimization)
+- Binary size likely slightly larger (6-7 different fork versions)
+
+**Code Organization:**
+- Still uses same conditional structure (`if Altair do this`)
+- Difference: Compiler strips away irrelevant branches for each fork
+- Not full function duplication per fork
+
+**Function Decomposition:**
+- Refactored lower-level logic to pass specific parameters vs. whole state
+- Example: `getFinality Delay` now takes `currentEpoch` and `finalizedEpoch` (two numbers) instead of entire `CachedBeaconState`
+- Easier reasoning about function behavior
+- State objects are "very big and hard to reason about"; primitives are clearer
+
+**Performance Considerations (Matt's Question):**
+- Not doing copies of large objects, only primitives (numbers, booleans—`u32`/`u64`)
+- All structs still passed by reference
+- Pointer size equivalent to primitive size, so minimal overhead
+
+**Blinded vs. Full Blocks:**
+- Condensed double-wrapper structure into single selection
+- Old: `BeaconBlock` union (fork selection) → `Block` wrapper (full vs. blinded)
+- New: Single selection for fork AND block type
+- Compile-time known block type enables correct code generation
+
+**Blinded Block Discussion:**
+
+Team debated whether blinded blocks needed in state transition at all:
+
+**Nico's Position:**
+- Blinded type not in CL spec; it's builder API construct
+- With Glamsterdam (ePBS), blinded execution payload header disappears
+- Builder sends payload header, but in ePBS just block hash of execution block
+- No separate blinded object needed post-ePBS
+
+**Matt's Concern:**
+- Should support backward compatibility (at least current fork + 1-2 back)
+- DevNets often start 1-2 forks back
+- Example: Gnosis still on Electra; need to support lagging networks
+
+**Nico's Clarification:**
+- "Support" means block production capability on that fork
+- Clients typically drop old fork support right after activation
+- Syncing always has full blocks, never blinded (blinded only for builder flow at chain head)
+
+**Resolution:**
+- Keep blinded support in current PR
+- Remove separately later if truly unneeded
+- Worth keeping for pre-ePBS DevNet testing
+- Can test builder flow transitions with Lodestar-Z
+
+**Hygiene Principle:**
+- Support at least current fork, arguably 1-2 back
+- Enable testing scenarios: Genesis at older fork → current fork → next fork
+- Test all code paths including builder flow
+- Remove once confidence established (similar to Node.js version support)
+
+### Kai's Lodestar-Z Contributions
+
+- Assisted Cayman with comp-time fork refactoring within state transition
+- Reviewing lazy TODOs related to Tree View in state transition module
+- Posted two draft PRs for TODO tasks
+- Will rebase once comp-time fork branch merges
+
+### **Tree View Integration Status (Tuyen)**
+
+**Recent Merges:**
+- Merged latest mainnet changes into Tree View branch
+- Enhanced `clone` API reviewed and merged by Bing
+
+**PRs Ready for Review:**
+1. Remove support for producing blocks pre-Electra
+2. Avoid `clone` and `commit` calls in current codebase
+3. Generalize beacon state repository
+
+**Remaining Blockers (2 items):**
+1. Refactor shuffling cache (Matt and Rahul working on this)
+2. Remove dependency on fork-specific APIs like `clone` and `commit`
+
+**Big Integration PR:**
+- After 5 PRs merge, Tuyen will create large branch converting everything to `CachedBeaconStateView` interface
+- **Goal:** Complete before Tuyen's vacation
+
+### Vedant's Backfill Implementation
+
+- Most work completed
+- Main tests done
+- Working through low-priority tests
+- Struggling with test scenarios affecting implementation logic
+- Fixing bugs iteratively on both testing and implementation sides
+- Scheduled call with Matt to resolve issues
+
+### **Async DB Write Feature**
+
+**Status:**
+- PR open with two completed reviews
+- Needs updates to respond to all review comments
+
+### Cell-Level Deltas (BPO Implementation)
+
+**Implementation Status:**
+- Review process started for initial implementation from contributor
+- Code quality: "Very vibe cody" (works but needs heavy refactor)
+- Passes tests but implementation needs significant improvement
+- Teku team in same position: "Sort of works but doesn't really work"[1]
+
+**Timeline:**
+- **Estimated effort:** Couple weeks of work to get production-ready
+- Lodestar and Teku at same implementation stage
+- Nimbus hasn't implemented yet
+
+**Spec Discussions:**
+
+Barnabas pushed for rapid deployment:
+- Suggested: If BPO launching in a month, stop spec changes and "debug on mainnet"
+- **Response:** Proposal "didn't go over very well" in discussion
+- Issue at hand: Not optimization but potentially **critical to spec** (breaks peering if not correct)
+
+**Technical Complexity:**
+- Calls run 1.5 hours each time
+- Implementation very complicated
+- Major serialization bottleneck: **Execution API needs SSZ**
+
+**SSZ Engine API Critical Need:**
+
+**Problem:**
+- EL serializing to JSON → CL deserializing takes "forever" to cross boundary
+- At 21 blobs (next BPO target): 300-400ms serialization delay
+- Team expects to receive most columns anyway, reducing BPO benefit without SSZ
+
+**Buy-In Status:**
+- All CL teams support SSZ Engine API
+- **Gap:** Not many EL developers in Cell Level Deltas BPO calls
+- Discussion happening in Discord threads
+
+**Implementation Path (Cayman):**
+- Don't need full SSZ library for fixed schemas
+- "Just write the bytes out and put a little offset at the beginning"
+- Even AI can generate this code
+- Should be simple for single endpoint
+
+**Nico's Concern:**
+- Need to revamp entire Engine API, not just one endpoint
+- Current state: Deposit requests in EL payload are SSZ-serialized, then hex-encoded and embedded in JSON ("stupid design")
+- ELs already doing "really stupid SSZ"
+- Should move to full binary Engine API
+
+**Coordination Challenge:**
+- Chicken-and-egg problem: Need spec before implementation, but need concrete spec with tests for confidence
+- Similar to REST API: "Hits different when there's tests, when it's concretely written"
+- Proposed solution: **Engine API v2** or **Engine API Best** that clients can opt into
+
+**BPO Timeline Uncertainty:**
+- No clear mainnet timeline
+- Implementation not as straightforward as initially expected
+- SSZ Engine API dependency blocking real benefits
+
+### Obol Operator Node Recruitment
+
+Phil requested volunteer to run Opal Chiron software for mainnet operations.
+
+**Background:**
+- Currently 4 of 5 operators (Faith recently left team)
+- Need one additional operator for buffer/redundancy
+- Minimum viable: 4 operators; target: 5 for downtime protection
+
+**Requirements:**
+- Must be full-time ChainSafe employee
+- Run Obol operator node with personal setup
+
+**Alternatives Discussed:**
+- **Cloud instance:** Possible but risk of phishing attacks
+- **Hamid (Bangkok):** Good internet in Bangkok, runs multiple servers/NUCs locally
+- **Berlin office:** Rack with spare capacity available
+- Geographic distribution highly desired for metric collection
+
+**Next Steps:**
+- Matt to message Hamid on Telegram
+- Otherwise Phil will arrange alternative solution
+
+### **Team Transition Announcement**
+
+Matt made formal announcement regarding Robbie's role transition:
+
+**Background:**
+- Originally transitioning Robbie into project management role
+- Through "fate and circumstance," goals shifted
+
+**New Direction:**
+- Robbie moving into developer role
+- Remaining through end of February 2026
+- Will transition to open source developer role after February
+
+**February Activities:**
+- Video knowledge-sharing sessions (not courses)
+- Elicit discussions similar to recent productive team conversations
+- Goals coming from Peter
+- Team requested to give Robbie time and space when he reaches out
+
+## Updates
+
+**Cayman**
+- Comp-time fork PR almost ready for review (worked with Bing; recording posted)
+- Core innovation: Compile-time fork-specific code generation eliminates runtime conditionals
+- Decomposed state transition functions to pass specific parameters vs. whole state objects
+- Will review core dump for QUIC debugging
+
+**Tuyen**
+- Merged mainnet changes into Tree View branch
+- Two PRs ready for review (remove pre-Electra block production, generalize beacon state repository)
+- Two remaining blockers before big `CachedBeaconStateView` integration PR
+- Target completion before vacation
+
+**Bing**
+- Reviewed Jeff and Rahul's beacon state view PRs (significant effort in those PRs)
+- BLST bindings partially complete; still needs signature sets and verification
+- Raised concern about dual BLST library problem (TypeScript using `blst-ts`, native using `blst-z`)
+- Recommended migrating all TypeScript BLST usage to Zig bindings
+
+**Jeff**
+- Working on remaining 5-6 beacon state view methods/getters with Rahul
+- Fixed bug in `sszValueToNapiValue` (snake_case vs. camelCase field names)
+- Draft PR still in progress; Rahul's PR ready for review
+
+**Rahul**
+- PR reviewed by Bing; 5-6 functions remaining
+- Working on compact multi-proof implementation and bindings
+
+**Kai**
+- Assisted Cayman with comp-time fork refactoring in state transition
+- Reviewing lazy TODOs for Tree View in state transition module
+- Posted two draft PRs for TODO tasks
+- Will rebase after comp-time fork branch merges
+
+**Vedant**
+- Main backfill work and tests mostly complete
+- Working through low-priority tests
+- Encountering test scenario challenges affecting implementation logic
+- Scheduled debugging call with Matt
+
+**NC**
+- Improved EPBS fork choice PR implementation
+- Started block import pipeline work for EPBS (requires data columns + execution payload before import)
+- Draft PR almost ready for review
+
+**Nico**
+- Reviewed NC's builder struct refactoring PR (can merge today)
+- Identified need to complete block production work (significant spec changes)
+- Only runs semi-super node (64 columns) for RC4 testing—no archival anomalies observed
+
+**Matt**
+- Unable to resolve QUIC double-free in Rust garbage collector after multiple hours
+- Will upload core dump for Cayman's analysis
+- Reviewing cell-level deltas implementation (requires heavy refactor)
+- Attending Cell Level Delta calls (1.5 hours each, very complex discussions)
+- Made formal announcement of Robbie's role transition
+
+**Nazar**
+- Provided Fast Confirmation Rule breakout call update
+- Docker build CI on to-do list (not yet started)
+- Will implement with feature branch tagging per Nico's suggestion
+
+**Robby**
+- Transitioning from project management track to developer role
+- Remaining through end of February
+- Will facilitate video knowledge-sharing sessions
+- Moving to open source developer role after February
+
+### **Action Items**
+
+- **Phil:** Release v1.39 post-standup; reboot long-running nodes to test archival anomaly
+- **Matt:** Upload QUIC core dump for Cayman's analysis; message Hamid about Obol operator node
+- **Cayman:** Analyze QUIC core dump; write issue documenting signature set refactoring proposal
+- **Nazar:** Implement Docker build CI with feature branch image publishing
+- **Team:** Support Robby's knowledge-sharing initiatives through end of February
+- **NC:** Continue EPBS fork choice and block import pipeline implementation
+- **Nico:** Merge builder struct refactoring PR; continue block production work
+- **Tuyen:** Get beacon state refactoring PRs reviewed; complete Tree View integration before vacation
+- **Jeff & Rahul:** Complete remaining beacon state view methods/getters
+- **Vedant:** Debug call with Matt on backfill test scenarios
+
+***
+
 # Lodestar Standup 2026-03 (January 20, 2026)
 Agenda: https://github.com/ChainSafe/lodestar/discussions/8741
 
